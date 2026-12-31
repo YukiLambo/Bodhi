@@ -213,7 +213,7 @@ function Personal() {
         <input id="name" className="field mt-2" maxLength={20} value={state.settings.name} onChange={(e) => updateSettings({ name: e.target.value })} placeholder="你希望如何被稱呼" />
         <label htmlFor="temple" className="mt-4 block text-t15 font-semibold">我的道場</label>
         <input id="temple" className="field mt-2" maxLength={30} value={state.settings.temple} onChange={(e) => updateSettings({ temple: e.target.value })} placeholder="常往的寺院或道場" />
-        {state.settings.avatar && <button className="btn-ghost mt-4" onClick={() => updateSettings({ avatar: '' })}>移除頭像照片</button>}
+        {state.settings.avatar && <button className="btn-ghost mt-4" onClick={() => updateSettings({ avatar: '' })}>改用預設頭像</button>}
       </section>
       <Look />
       <section className="card divide-y divide-line/10 !py-1.5">
@@ -265,7 +265,7 @@ export default function Mine() {
         </div>
         <button className="relative shrink-0" aria-label="更換頭像照片" onClick={() => file.current.click()}>
           <span className="grid h-[84px] w-[84px] place-items-center rounded-full border-4 border-mute/70 text-t22 font-semibold text-mute">
-            <Avatar settings={state.settings} icon={34} className="h-full w-full" />
+            <Avatar settings={state.settings} className="h-full w-full" />
           </span>
           <span className="glass glass-thick !absolute -bottom-0.5 -right-1.5 grid h-9 w-9 place-items-center rounded-full"><Camera size={18} className="icon" /></span>
         </button>

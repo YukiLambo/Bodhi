@@ -1,6 +1,6 @@
 /* 菩提 Bodhi Service Worker：App 殼層快取優先，支援離線使用 */
-const CACHE = 'bodhi-v8';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/favicon.svg', './icons/seal.svg', './gold.jpg', './xuan.webp', './breath/closed.jpg', './breath/open.jpg', './splash/start.jpg', './splash/end.jpg'];
+const CACHE = 'bodhi-v9';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/favicon.svg', './icons/seal.svg', './gold.jpg', './xuan.webp', './avatar.webp', './breath/closed.jpg', './breath/open.jpg', './splash/start.jpg', './splash/end.jpg'];
 const VIDEOS = ['./splash/light.mp4', './breath/lotus.mp4'];
 
 self.addEventListener('install', (e) => {
