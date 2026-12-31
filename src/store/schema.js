@@ -4,7 +4,7 @@
  * 設計上預留串接 Firebase Firestore：
  *   users/{uid}                 → settings, favorites
  *   users/{uid}/entries/{date}  → entries[date]（日記）
- *   users/{uid}/activity/{date} → activity[date]（讀經、微練習、情緒急救紀錄）
+ *   users/{uid}/activity/{date} → activity[date]（讀經、微練習、當下覺察紀錄）
  * 每筆 entry / activity 皆以 yyyy-MM-dd 為鍵、帶 updatedAt，便於日後增量同步。
  */
 export const STORAGE_KEY = 'jz.v1';
@@ -34,7 +34,7 @@ export const defaultReminders = {
   half: { on: true, time: '20:00' }, // 初一、十五（前一晚）
   six: { on: false, time: '20:00' }, // 六齋日（前一晚）
   feast: { on: true, time: '20:00' }, // 佛菩薩聖誕（前一晚）
-  temple: { on: false, time: '20:00' }, // 寺院法會（前一晚）
+  temple: { on: false, time: '20:00' }, // 傳統法會（前一晚）
   plan: { on: true, time: '20:30' }, // 計劃當日功課未完成
 };
 

@@ -2,7 +2,7 @@ import intros from '../data/intros.json';
 import scriptures from '../data/scriptures.json';
 import { splitLabel } from './cbeta';
 
-export const guideOf = (id) => scriptures.find((s) => s.cbeta === id);
+export const guideOf = (id) => scriptures.find((s) => s.cbeta === id || s.also?.includes(id));
 
 /** 典籍所屬部類的名稱 */
 function groupOf(tree, id) {

@@ -62,7 +62,7 @@ export default function Settings() {
 
       {canVibrate() && (
         <section className="card">
-          <Row title="呼吸震動" desc="情緒急救時，以震動引導吸氣和吐氣">
+          <Row title="呼吸震動" desc="當下覺察時，以震動引導吸氣和吐氣">
             <Toggle on={state.settings.haptics !== false} onChange={(v) => updateSettings({ haptics: v })} label="呼吸震動" />
           </Row>
         </section>

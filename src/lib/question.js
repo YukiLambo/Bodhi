@@ -1,5 +1,9 @@
-import scriptures from '../data/scriptures.json';
-import { fromKey, dayOfYear } from './date';
+import questions from '../data/questions.json';
+import verses from '../data/dailyVerses.json';
+import { dayOfYear, fromKey } from './date';
 
-export const QUESTIONS = scriptures.flatMap((s) => s.sections.map((x, i) => ({ prompt: x.reflectionPrompt, from: `《${s.shortTitle}》第 ${i + 1} 段` })));
-export const dailyQuestion = (key, shift = 0) => QUESTIONS[(dayOfYear(fromKey(key)) + shift) % QUESTIONS.length];
+/** 今日一問：365 則，每則取意於同日的「每日一偈」。shift 為「換一題」的位移。 */
+export const dailyQuestion = (key, shift = 0) => {
+  const v = verses[(dayOfYear(fromKey(key)) - 1 + shift * 97) % verses.length];
+  return { prompt: questions[v.id], from: v.source, verse: v.text };
+};

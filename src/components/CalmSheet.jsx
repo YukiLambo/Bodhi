@@ -4,12 +4,12 @@ import { Bookmark, ChevronRight, PenLine, Phone, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from './Sheet';
 import kit from '../data/emergencyKit.json';
-import { BEATS, TOTAL, fullness, phaseOf } from '../data/breath';
+import { BEATS, CYCLE, TOTAL, fullness, phaseOf } from '../data/breath';
 import { playBeats } from '../lib/haptics';
 
 const WORDS = { in: ['吸氣', '慢慢吸滿'], hold: ['屏息', '停留在這裏'], out: ['吐氣', '把緊繃輕輕放下'], end: ['很好', '感受此刻的身體'] };
 
-/** 全黑冥想畫面：蓮花影片的節奏已按 breath.js 剪好（吸 4 秒、停 2 秒、吐 4 秒） */
+/** 全黑冥想畫面：蓮花影片的節奏已按 breath.js 剪好（每次 15 秒，重複 4 次） */
 function Breathing({ vibrate, onDone, onClose }) {
   const [round, setRound] = useState(0);
   const [t, setT] = useState(0);
@@ -17,21 +17,59 @@ function Breathing({ vibrate, onDone, onClose }) {
   const [film, setFilm] = useState(true);
   useEffect(() => {
     const v = video.current;
+    let id;
+    let stop = () => {};
+    let start = 0;
+    let cycle = 0;
+    let gone = false;
+    const step = () => {
+      const s = Math.min(TOTAL, (performance.now() - start) / 1000);
+      setT(s);
+      if (s >= TOTAL) return;
+      const c = Math.floor(s / CYCLE);
+      if (v && c !== cycle) {
+        // 每次呼吸由合攏的蓮花重新播放，節奏不會走樣
+        cycle = c;
+        v.currentTime = s % CYCLE;
+        v.play().catch(() => {});
+      }
+      id = requestAnimationFrame(step);
+    };
+    const begin = () => {
+      if (start || gone) return;
+      start = performance.now() - (v?.currentTime || 0) * 1000;
+      if (vibrate) stop = playBeats(BEATS);
+      step();
+    };
+    setT(0);
     if (v) {
       v.currentTime = 0;
-      v.play().catch(() => setFilm(false)); // 省電模式等情況不准播放：改用靜態蓮花縮放
+      // 影片開始播放才計時；省電模式等情況不准播放時，改用靜態蓮花縮放
+      v.play().then(begin).catch(() => { if (!gone) { setFilm(false); begin(); } });
     }
-    const start = performance.now();
-    const stop = vibrate ? playBeats(BEATS) : () => {};
-    let id;
-    const step = () => {
-      const s = Math.max(0, Math.min(TOTAL, (performance.now() - start) / 1000));
-      setT(s);
-      if (s < TOTAL) id = requestAnimationFrame(step);
+    const late = setTimeout(begin, v ? 2500 : 0);
+    // 由其他 App 返回時，對準當下的呼吸
+    const back = () => {
+      if (document.hidden || !start || !v) return;
+      const s = (performance.now() - start) / 1000;
+      if (s < TOTAL) { v.currentTime = s % CYCLE; v.play().catch(() => {}); }
     };
-    step();
-    return () => { cancelAnimationFrame(id); stop(); };
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      gone = true;
+      clearTimeout(late);
+      cancelAnimationFrame(id);
+      document.removeEventListener('visibilitychange', back);
+      stop();
+    };
   }, [round, vibrate]);
+  // 練習期間保持螢幕亮着
+  useEffect(() => {
+    let lock;
+    let gone = false;
+    navigator.wakeLock?.request('screen').then((l) => { if (gone) l.release(); else lock = l; }).catch(() => {});
+    return () => { gone = true; lock?.release().catch(() => {}); };
+  }, [round]);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     const prev = document.body.style.overflow;
@@ -47,11 +85,11 @@ function Breathing({ vibrate, onDone, onClose }) {
   const [label, sub] = WORDS[phase];
   const full = fullness(t);
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="呼吸十秒" className="dark fixed inset-0 z-50 flex animate-fadeIn flex-col items-center justify-center overflow-hidden bg-black px-6 text-[#f6e8c8]">
+    <div role="dialog" aria-modal="true" aria-label="呼吸六十秒" className="dark fixed inset-0 z-50 flex animate-fadeIn flex-col items-center justify-center overflow-hidden bg-black px-6 text-[#f6e8c8]">
       <button onClick={onClose} aria-label="關閉" className="btn-icon bead absolute right-5 top-[calc(env(safe-area-inset-top)+16px)]"><X size={20} className="icon" /></button>
       <div className="relative aspect-square w-[min(112vw,62dvh)] shrink-0" aria-hidden="true">
         {film ? (
-          <video ref={video} src="./breath/lotus.mp4" poster="./breath/closed.jpg" muted playsInline preload="auto" onError={() => setFilm(false)} className="h-full w-full object-cover" />
+          <video ref={video} src="./breath/lotus-slow.mp4" poster="./breath/closed.jpg" muted playsInline preload="auto" onError={() => setFilm(false)} className="h-full w-full object-cover" />
         ) : (
           <img src="./breath/open.jpg" alt="" className="h-full w-full object-cover" style={{ transform: `scale(${0.8 + 0.2 * full})`, opacity: 0.65 + 0.35 * full }} />
         )}
@@ -86,7 +124,7 @@ function Hotline() {
   );
 }
 
-/** 當下覺察／情緒急救：選擇感受 → 呼吸十秒 → 經文與小行動。start 為預先選定的感受 id。 */
+/** 當下覺察：選擇感受 → 呼吸六十秒 → 經文與小行動。start 為預先選定的感受 id。 */
 export default function CalmSheet({ open, onClose, start }) {
   const { logActivity, go, toggleFavorite, state, notify } = useApp();
   const [step, setStep] = useState(1);
@@ -105,7 +143,7 @@ export default function CalmSheet({ open, onClose, start }) {
 
   if (open && step === 2) return <Breathing vibrate={state.settings.haptics !== false} onDone={breathed} onClose={onClose} />;
   return (
-    <Sheet open={open} onClose={onClose} eyebrow={`第 ${step} 步，共 3 步`} title={['此刻，你感覺如何？', '先一起呼吸十秒', '給此刻的你'][step - 1]}>
+    <Sheet open={open} onClose={onClose} eyebrow={`第 ${step} 步，共 3 步`} title={['此刻，你感覺如何？', '先一起呼吸六十秒', '給此刻的你'][step - 1]}>
       {step === 1 && (
         <ul className="divide-y divide-line/10">
           {kit.map((e) => (

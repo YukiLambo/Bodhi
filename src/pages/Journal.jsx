@@ -11,6 +11,8 @@ import { dailyQuestion } from '../lib/question';
 import { MERIT_TAGS, HABIT_TAGS, PRECEPTS, RITUALS, isEntryMeaningful } from '../store/schema';
 import { CALM, MOODS } from '../data/moods';
 import { giveOn } from '../data/funds';
+import RITES from '../data/rites';
+import Sheet from '../components/Sheet';
 
 /** 可展開的日記項目 */
 function Block({ title, hint, done, startOpen = false, children }) {
@@ -84,7 +86,8 @@ function JournalForm({ date, incoming, children }) {
           {!asked && (
             <div>
               <p className="text-t17">{dayPrompt.prompt}</p>
-              <button className="field mt-2.5 text-left text-mute" onClick={() => set({ answers: [...draft.answers, { ...dayPrompt, answer: '' }] })}>寫下我的回答</button>
+              <p className="mt-1 text-t14 text-mute">{dayPrompt.verse}{dayPrompt.from}</p>
+              <button className="field mt-2.5 text-left text-mute" onClick={() => set({ answers: [...draft.answers, { prompt: dayPrompt.prompt, from: dayPrompt.from, answer: '' }] })}>寫下我的回答</button>
             </div>
           )}
         </div>
@@ -324,7 +327,7 @@ function Moods({ date }) {
       <button className="mt-1 flex h-11 w-full items-center justify-center gap-1 text-t15 font-medium" onClick={() => setAll(!all)}>{all ? '收起' : '更多心情'}{all ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       {date === dayKey() && cur.mood in CALM && (
         <button className="fill mt-2 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => setCalm(true)}>
-          <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸十秒</span><span className="text-t14 text-mute">給「{cur.mood}」的自己一點空間</span></span>
+          <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸六十秒</span><span className="text-t14 text-mute">給「{cur.mood}」的自己一點空間</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
       )}
@@ -334,6 +337,23 @@ function Moods({ date }) {
 }
 
 /** 日記：月曆、佛日、心情與日記同在一頁 */
+function RiteSheet({ id, onClose }) {
+  const { go } = useApp();
+  const r = RITES.find((x) => x.id === id);
+  if (!r) return null;
+  return (
+    <Sheet open onClose={onClose} eyebrow={r.when || '日期由各寺公布'} title={r.t}>
+      <p className="text-t17 font-semibold">{r.s}</p>
+      <p className="mt-3 text-t16">{r.about}</p>
+      <button className="fill mt-5 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => { onClose(); go('scriptures', { canon: { w: r.w, j: r.j || 1 } }); }}>
+        <span className="flex-1"><span className="block text-t14 text-mute">相關典籍</span><span className="text-t17 font-semibold">{r.wt}</span></span>
+        <ChevronRight size={20} className="shrink-0 text-mute" />
+      </button>
+      <p className="mt-4 text-t14 text-mute">{r.when ? '各寺舉行的日子或有前後，' : '舉行日期與登記方法，'}以寺院公布為準。</p>
+    </Sheet>
+  );
+}
+
 export default function Journal() {
   const { nav, go, state } = useApp();
   const p = nav.payload || {};
@@ -341,6 +361,7 @@ export default function Journal() {
   const [date, setDate] = useState(p.date || today);
   const [incoming, setIncoming] = useState(p.prompt || p.emotion ? p : null);
   const formRef = useRef(null);
+  const [rite, setRite] = useState(null);
 
   useEffect(() => {
     if (nav.payload?.date) setDate(nav.payload.date);
@@ -359,7 +380,7 @@ export default function Journal() {
   const f = dayInfo(date);
   const soon = upcoming(date > today ? date : today, 5);
   const act = state.activity[date];
-  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '情緒急救'].filter(Boolean);
+  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '當下覺察'].filter(Boolean);
 
   return (
     <div className="space-y-4">
@@ -373,7 +394,7 @@ export default function Journal() {
             {f.items.map((x) => (
               <li key={x.t} className="flex gap-3">
                 <i className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${x.kind === 'feast' || x.kind === 'temple' ? 'bg-gold' : 'bg-ink'}`} />
-                <div><div className="text-t17 font-semibold">{x.t}</div><div className="text-t15 text-mute">{x.s}</div></div>
+                <div><div className="text-t17 font-semibold">{x.t}</div><div className="text-t15 text-mute">{x.s}</div>{x.id && <button className="-ml-1 flex h-10 items-center gap-0.5 px-1 text-t15 font-medium" onClick={() => setRite(x.id)}>認識這個法會<ChevronRight size={16} /></button>}</div>
               </li>
             ))}
           </ul>
@@ -396,12 +417,27 @@ export default function Journal() {
             <li key={x.k + x.t}>
               <button className="row" onClick={() => { pick(x.k); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                 <span className="w-[54px] shrink-0 text-center"><span className="block text-t13 text-mute">{+x.k.slice(5, 7)} 月</span><span className="num block text-t22 font-bold leading-tight">{+x.k.slice(8)}</span></span>
-                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t15 text-mute">{x.kind === 'temple' ? x.s : `農曆${x.lunar}`}</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t15 text-mute">{x.kind === 'temple' ? `農曆${x.lunar}，${x.s}` : `農曆${x.lunar}`}</span></span>
               </button>
             </li>
           ))}
         </ul>
       </section>
+      <section className="card">
+        <h2 className="text-t19">認識傳統法會</h2>
+        <p className="mt-1 text-t15 text-mute">以下法會沒有固定日期，由各寺自行擇日，以寺院公布為準。</p>
+        <ul className="mt-1 divide-y divide-line/10">
+          {RITES.filter((r) => !r.when).map((r) => (
+            <li key={r.id}>
+              <button className="row" onClick={() => setRite(r.id)}>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{r.t}</span><span className="text-t15 text-mute">{r.s}</span></span>
+                <ChevronRight size={20} className="shrink-0 text-mute" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <RiteSheet id={rite} onClose={() => setRite(null)} />
     </div>
   );
 }
