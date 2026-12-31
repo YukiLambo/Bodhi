@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cbeta": "bash scripts/cbeta/fetch.sh"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "date-fns": "^3.6.0",
+    "firebase": "^13.5.1",
     "lucide-react": "^1.94.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

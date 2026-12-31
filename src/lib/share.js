@@ -15,8 +15,10 @@ export async function shareText({ title, text }) {
   }
 }
 
-export function downloadJSON(data, filename) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+export const downloadJSON = (data, filename) => downloadText(JSON.stringify(data, null, 2), filename, 'application/json');
+
+export function downloadText(text, filename, type) {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

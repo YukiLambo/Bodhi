@@ -11,7 +11,8 @@ export const STORAGE_KEY = 'jz.v1';
 export const SCHEMA_VERSION = 1;
 
 export const defaultSettings = {
-  theme: typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  theme: 'system', // system | light | dark
+  name: '',
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂
   scoring: false, // 功過格計分（僅居士精進版）
   customItems: [
@@ -19,7 +20,18 @@ export const defaultSettings = {
     { id: 'c2', label: '念佛一百聲' },
   ],
   fontScale: 1,
-  showPlain: true,
+  verseTip: true, // 每日一偈卡片上的提醒建議
+};
+
+export const defaultReminders = {
+  verse: { on: false, time: '08:00' }, // 每日一偈
+  morning: { on: false, time: '07:00' }, // 早上禮佛
+  evening: { on: false, time: '21:00' }, // 晚上禮佛
+  half: { on: true, time: '20:00' }, // 初一、十五（前一晚）
+  six: { on: false, time: '20:00' }, // 六齋日（前一晚）
+  feast: { on: true, time: '20:00' }, // 佛菩薩聖誕（前一晚）
+  temple: { on: false, time: '20:00' }, // 寺院法會（前一晚）
+  plan: { on: true, time: '20:30' }, // 計劃當日功課未完成
 };
 
 export const defaultState = () => ({
@@ -28,6 +40,15 @@ export const defaultState = () => ({
   favorites: [], // { id, text, source, savedAt }
   entries: {}, // [date]: Entry
   activity: {}, // [date]: { read: string[], practice: boolean, sos: string[], updatedAt }
+  moods: {}, // [date]: { mood, dream }
+  marks: {}, // [段落 id]: { note, hl, text, source, open, at }
+  verse: {}, // [偈語 id]: { liked, comments: [{ text, at }] }，目前僅存於本機
+  plans: {}, // [計劃 id]: { start, done: { [date]: true }, ended }
+  savedPlans: [], // 計劃 id
+  reminders: { ...defaultReminders },
+  reminded: {}, // [提醒 key]: date，避免同日重複提示
+  gives: [], // 布施記錄
+  lastRead: null, // { kind: 'guide' | 'canon', id, i, j, t }
 });
 
 export const emptyEntry = (date) => ({
@@ -82,3 +103,6 @@ export const isEntryMeaningful = (e) =>
     Object.keys(e.precepts || {}).length ||
     Object.values(e.custom || {}).some(Boolean)
   );
+
+export const isActiveDay = (state, k) =>
+  isEntryMeaningful(state.entries[k]) || !!state.activity[k]?.practice || !!state.activity[k]?.read?.length || !!state.moods?.[k]?.mood || Object.values(state.plans || {}).some((p) => p.done?.[k]);

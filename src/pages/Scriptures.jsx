@@ -1,207 +1,124 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Heart, Minus, Plus, Eye, EyeOff, PenLine, ChevronRight, Library, BookMarked } from 'lucide-react';
+import { AArrowDown, AArrowUp, BookA, ChevronLeft, CircleQuestionMark, Languages, Lightbulb } from 'lucide-react';
 import { useApp } from '../store/AppStore';
-import PageHeader from '../components/PageHeader';
 import GlossarySheet from '../components/GlossarySheet';
+import ReadPanel, { useReading } from '../components/ReadPanel';
+import Sheet from '../components/Sheet';
+import Canon from './Canon';
+import Knowledge from './Knowledge';
 import scriptures from '../data/scriptures.json';
-import library from '../data/library.json';
 import { segmentText } from '../lib/glossary';
 
-const LAYERS = [
-  { key: 'plain', label: '白話翻譯' },
-  { key: 'insight', label: '核心真諦' },
-  { key: 'question', label: '生活一問' },
-];
-
-function SectionCard({ scripture, section, index, onTerm, highlight }) {
-  const { state, toggleFavorite, notify, go } = useApp();
-  const { showPlain, fontScale } = state.settings;
-  const [layer, setLayer] = useState(showPlain ? 'plain' : null);
-  useEffect(() => setLayer(showPlain ? 'plain' : null), [showPlain]);
-  const favId = `${scripture.id}-${index}`;
-  const fav = state.favorites.some((f) => f.id === favId);
-  const segs = segmentText(section.original, section.glossaryKeys);
-
+/* ───────── 附導讀的經典 ───────── */
+function Section({ s, index, picked, layer, mark, onPick, scale }) {
   return (
-    <article id={`sec-${index}`} className={`card scroll-mt-24 transition-shadow duration-600 ${highlight ? 'shadow-glow' : ''}`}>
-      <div className="mb-3 flex items-center justify-between">
-        <span className="num text-xs tracking-[0.2em] text-gold">{String(index + 1).padStart(2, '0')}</span>
-        <button
-          onClick={() => notify(toggleFavorite({ id: favId, text: section.original, source: `《${scripture.title}》` }) ? '已收藏金句' : '已取消收藏')}
-          className={`p-1 transition-colors ${fav ? 'text-accent' : 'text-mute hover:text-ink'}`}
-          aria-label="收藏金句"
-        >
-          <Heart size={17} className="icon" fill={fav ? 'currentColor' : 'none'} />
-        </button>
-      </div>
-      <p className="sutra text-ink" style={{ fontSize: `${19 * fontScale}px` }}>
-        {segs.map((s, i) =>
-          s.term ? (
-            <span key={i} role="button" tabIndex={0} className="glossary-term" onClick={() => onTerm(s.term)} onKeyDown={(e) => e.key === 'Enter' && onTerm(s.term)}>
-              {s.text}
-            </span>
-          ) : (
-            <span key={i}>{s.text}</span>
-          ),
-        )}
-      </p>
-
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {LAYERS.map((l, i) => (
-          <button key={l.key} onClick={() => setLayer(layer === l.key ? null : l.key)} className={`chip ${layer === l.key ? 'chip-on' : 'text-mute'}`}>
-            <span className="num">{'①②③'[i]}</span> {l.label}
-          </button>
-        ))}
-      </div>
-
-      {layer && (
-        <div key={layer} className="mt-4 animate-fadeUp border-t hairline pt-4" style={{ fontSize: `${15 * fontScale}px` }}>
-          {layer === 'plain' && <p className="leading-body text-ink/90">{section.plain}</p>}
-          {layer === 'insight' && (
-            <div>
-              <div className="eyebrow mb-1.5 !text-accent">這句話想破除的執著</div>
-              <p className="leading-body text-ink/90">{section.coreInsight}</p>
-            </div>
-          )}
-          {layer === 'question' && (
-            <div className="rounded-2xl bg-dai/10 p-4">
-              <div className="eyebrow mb-1.5 !text-dai">生活一問</div>
-              <p className="font-serif leading-sutra">{section.reflectionPrompt}</p>
-              <button className="btn-primary mt-4 !bg-dai" onClick={() => go('journal', { view: 'form', prompt: section.reflectionPrompt, from: `《${scripture.shortTitle}》第 ${index + 1} 段` })}>
-                <PenLine size={16} className="icon" /> 寫進今日日記
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+    <article id={`sec-${index}`} className="scroll-mt-24">
+      <button onClick={() => onPick(index)} aria-pressed={picked} className={`-mx-3 flex w-[calc(100%+24px)] gap-3 rounded-2xl px-3 py-2 text-left ${picked ? 'fill' : ''}`}>
+        <span className="num pt-[0.75em] text-[13px] text-mute">{index + 1}</span>
+        <span className="sutra flex-1" style={{ fontSize: `${20 * scale}px` }}>
+          <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}>{s.original}</span>
+        </span>
+      </button>
+      {layer.plain && <p className="ml-6 mt-1 text-mute" style={{ fontSize: `${16 * scale}px` }}>{s.plain}</p>}
+      {mark?.note && <p className="ml-6 mt-2 border-l-2 border-ink/30 pl-3 text-[15px]">{mark.note}</p>}
     </article>
   );
 }
 
-function Reader({ scripture, focusIndex, onBack }) {
-  const { state, updateSettings, logActivity } = useApp();
+function Reader({ scripture, focusIndex }) {
+  const { state, updateSettings, logActivity, patch, back, go } = useApp();
+  const { fontScale, showPlain } = state.settings;
+  const { picked, zen, pick, hide, close } = useReading();
   const [term, setTerm] = useState(null);
-  const [hl, setHl] = useState(focusIndex);
+  const [sheet, setSheet] = useState(null); // insight | terms
   const logged = useRef(false);
+  const idOf = (i) => `${scripture.id}-${i}`;
+  const remember = (i) => patch('lastRead', { kind: 'guide', id: scripture.id, i });
 
   useEffect(() => {
-    if (!logged.current) {
-      logActivity({ read: scripture.id });
-      logged.current = true;
-    }
-  }, [scripture.id, logActivity]);
+    if (logged.current) return;
+    logged.current = true;
+    logActivity({ read: scripture.id });
+    remember(focusIndex ?? 0);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (focusIndex == null) return;
-    const t = setTimeout(() => document.getElementById(`sec-${focusIndex}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
-    const t2 = setTimeout(() => setHl(null), 2600);
-    return () => {
-      clearTimeout(t);
-      clearTimeout(t2);
-    };
+    if (!focusIndex) return;
+    const t = setTimeout(() => document.getElementById(`sec-${focusIndex}`)?.scrollIntoView({ block: 'start' }), 80);
+    return () => clearTimeout(t);
   }, [focusIndex]);
 
-  const { fontScale, showPlain } = state.settings;
   const setScale = (d) => updateSettings({ fontScale: Math.min(1.4, Math.max(0.85, +(fontScale + d).toFixed(2))) });
+  const s = picked != null ? scripture.sections[picked] : null;
+  const terms = s ? segmentText(s.original, s.glossaryKeys).filter((x) => x.term).map((x) => x.term) : [];
+  const onPick = (i) => {
+    pick(i);
+    remember(i);
+  };
 
   return (
-    <div>
-      <div className="sticky top-0 z-30 -mx-5 mb-2 px-5 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] glass !border-x-0 !border-t-0">
-        <div className="flex items-center justify-between gap-2">
-          <button onClick={onBack} className="btn-ghost !px-3" aria-label="返回">
-            <ArrowLeft size={16} className="icon" />
-          </button>
-          <div className="flex items-center gap-1.5">
-            <button className="btn-ghost !px-3" onClick={() => setScale(-0.1)} aria-label="縮小字體">
-              <Minus size={15} className="icon" />
-            </button>
-            <span className="num w-10 text-center text-xs text-mute">{Math.round(fontScale * 100)}%</span>
-            <button className="btn-ghost !px-3" onClick={() => setScale(0.1)} aria-label="放大字體">
-              <Plus size={15} className="icon" />
-            </button>
-            <button className={`btn-ghost ${showPlain ? '!text-accent' : ''}`} onClick={() => updateSettings({ showPlain: !showPlain })}>
-              {showPlain ? <Eye size={15} className="icon" /> : <EyeOff size={15} className="icon" />} 白話
-            </button>
-          </div>
+    <div className={picked != null && !zen ? 'pb-40' : ''}>
+      <div className={`sticky top-0 z-30 -mx-1 flex items-center justify-between pb-2 pt-[calc(env(safe-area-inset-top)+12px)] transition-opacity duration-300 ${zen ? 'pointer-events-none opacity-0' : ''}`}>
+        <button onClick={() => back('scriptures')} className="btn-icon glass" aria-label="返回"><ChevronLeft size={22} className="icon" /></button>
+        <div className="glass flex rounded-full">
+          <button className="btn-icon" onClick={() => setScale(-0.1)} aria-label="縮小字體"><AArrowDown size={20} className="icon" /></button>
+          <button className="btn-icon" onClick={() => setScale(0.1)} aria-label="放大字體"><AArrowUp size={20} className="icon" /></button>
         </div>
       </div>
-
-      <header className="glow-behind py-8 text-center">
-        <div className="eyebrow">{scripture.translator}</div>
-        <h1 className="mt-3 font-serif text-[26px] tracking-[0.12em]">{scripture.title}</h1>
-        <div className="mx-auto my-5 w-20 gold-rule" />
-        <p className="mx-auto max-w-md text-sm leading-body text-mute">{scripture.intro}</p>
-        <p className="mt-3 text-[11px] text-mute/80">出處：{scripture.source}</p>
-        <p className="mt-4 text-xs text-mute">點選經文中帶金線的名詞，可查看辭典解釋。</p>
+      <header className="py-6">
+        <h1 className="text-[26px] leading-tight">{scripture.title}</h1>
+        <p className="mt-1.5 text-[15px] text-mute">{scripture.translator}</p>
+        <p className="mt-4 text-[15px] text-mute">{scripture.intro}</p>
       </header>
-
       <div className="space-y-4">
-        {scripture.sections.map((s, i) => (
-          <SectionCard key={i} scripture={scripture} section={s} index={i} onTerm={setTerm} highlight={hl === i} />
+        {scripture.sections.map((x, i) => (
+          <Section key={i} s={x} index={i} picked={picked === i && !zen} layer={{ plain: showPlain }} mark={state.marks[idOf(i)]} onPick={onPick} scale={fontScale} />
         ))}
       </div>
-      <div className="py-10 text-center font-serif text-sm tracking-[0.3em] text-mute">— 經 終 —</div>
+      <p className="py-10 text-[14px] text-mute">出處：{scripture.source}</p>
+
+      {s && !zen && (
+        <ReadPanel
+          title={`第 ${picked + 1} 段`}
+          item={{ id: idOf(picked), text: s.original, source: `《${scripture.title}》`, open: { scriptureId: scripture.id, sectionIndex: picked } }}
+          onHide={hide}
+          onClose={close}
+          extra={[
+            { Icon: Languages, label: '白話', on: showPlain, act: () => updateSettings({ showPlain: !showPlain }) },
+            { Icon: Lightbulb, label: '真諦', act: () => setSheet('insight') },
+            { Icon: BookA, label: '名詞', act: () => setSheet('terms') },
+          ]}
+        />
+      )}
+      <Sheet open={sheet === 'insight'} onClose={() => setSheet(null)} title="核心真諦">
+        {s && (
+          <div className="space-y-5 text-[16px]">
+            <p className="sutra text-[18px]">{s.original}</p>
+            <p>{s.coreInsight}</p>
+            <div className="fill rounded-2xl p-4">
+              <div className="mb-1 flex items-center gap-1.5 text-[15px] font-semibold"><CircleQuestionMark size={17} /> 生活一問</div>
+              <p>{s.reflectionPrompt}</p>
+              <button className="btn-primary mt-3" onClick={() => go('journal', { prompt: s.reflectionPrompt, from: `《${scripture.shortTitle}》第 ${picked + 1} 段` })}>寫進日記</button>
+            </div>
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={sheet === 'terms'} onClose={() => setSheet(null)} title="本段名詞">
+        {terms.length ? (
+          <div className="flex flex-wrap gap-2">{terms.map((t) => <button key={t} className="btn-ghost" onClick={() => { setSheet(null); setTerm(t); }}>{t}</button>)}</div>
+        ) : <p className="py-4 text-mute">本段沒有收錄名詞。</p>}
+      </Sheet>
       <GlossarySheet term={term} onClose={() => setTerm(null)} />
     </div>
   );
 }
 
+/** 經藏：導讀、大藏經與知識庫同在一處 */
 export default function Scriptures() {
-  const { nav, go } = useApp();
-  const [openId, setOpenId] = useState(nav.payload?.scriptureId || null);
-  const [focus, setFocus] = useState(nav.payload?.sectionIndex ?? null);
-
-  useEffect(() => {
-    setOpenId(nav.payload?.scriptureId || null);
-    setFocus(nav.payload?.sectionIndex ?? null);
-  }, [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const open = scriptures.find((s) => s.id === openId);
-  if (open) return <Reader scripture={open} focusIndex={focus} onBack={() => setOpenId(null)} />;
-
-  const related = library.filter((l) => !l.builtIn);
-
-  return (
-    <div className="space-y-5">
-      <PageHeader eyebrow="經典導讀" title="讀經，亦讀心" subtitle="每段經文皆有白話、真諦與生活一問三個層次" />
-      {scriptures.map((s) => (
-        <button key={s.id} onClick={() => setOpenId(s.id)} className="glow-behind card group block w-full text-left transition-all duration-600 hover:shadow-glow animate-fadeUp">
-          <div className="flex items-center gap-5">
-            <div className="vertical-rl font-serif text-[22px] tracking-[0.25em] text-accent">{s.shortTitle}</div>
-            <div className="min-w-0 flex-1">
-              <div className="font-serif text-lg tracking-sutra">{s.title}</div>
-              <div className="mt-0.5 text-xs text-mute">{s.translator}</div>
-              <p className="mt-2 line-clamp-3 text-sm leading-body text-mute">{s.intro}</p>
-              <div className="mt-3 flex items-center gap-2 text-xs text-dai">
-                <BookMarked size={14} className="icon" /> {s.sections.length} 段 · 三層次導讀
-              </div>
-            </div>
-            <ChevronRight size={20} className="icon text-mute transition-transform duration-500 group-hover:translate-x-1" />
-          </div>
-        </button>
-      ))}
-
-      <section className="card">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="eyebrow">延伸典藏</div>
-            <h3 className="mt-1 font-serif text-lg tracking-sutra">講記與研究資料</h3>
-          </div>
-          <button className="btn-ghost" onClick={() => go('knowledge', { tab: 'library' })}>
-            <Library size={16} className="icon" /> 全部
-          </button>
-        </div>
-        <ul className="mt-3 divide-y hairline">
-          {related.slice(0, 5).map((l) => (
-            <li key={l.id} className="py-3">
-              <button className="w-full text-left" onClick={() => go('knowledge', { tab: 'library', itemId: l.id })}>
-                <div className="text-sm">{l.title}</div>
-                <div className="mt-0.5 text-xs text-mute">{l.category} · {l.tradition}</div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  );
+  const { nav, back } = useApp();
+  const p = nav.payload || {};
+  const open = scriptures.find((s) => s.id === p.scriptureId);
+  if (open) return <Reader key={nav.nonce} scripture={open} focusIndex={p.sectionIndex} />;
+  if (p.canon) return <Canon key={nav.nonce} start={p.canon.w ? p.canon : null} onExit={() => back('scriptures')} />;
+  return <Knowledge />;
 }

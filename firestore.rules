@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function named() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function onlyTime() { return request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time; }
+
+    match /days/{day} {
+      // 每人每日只能有一個讚、一次分享
+      match /likes/{uid} {
+        allow read: if true;
+        allow create, update: if signedIn() && request.auth.uid == uid && onlyTime();
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+      match /shares/{uid} {
+        allow read: if true;
+        allow create, update: if signedIn() && request.auth.uid == uid && onlyTime();
+      }
+      // 留言須以 Google 帳戶登入；只可刪除自己的留言
+      match /comments/{id} {
+        allow read: if true;
+        allow create: if named()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.at == request.time;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+    // 舉報只能新增，內容由管理者在 Firebase 主控台查看
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['day', 'comment', 'at']) && request.resource.data.at == request.time;
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { STORAGE_KEY, SCHEMA_VERSION, defaultState, defaultSettings, emptyEntry } from './schema';
+import { STORAGE_KEY, SCHEMA_VERSION, defaultState, defaultSettings, defaultReminders, emptyEntry } from './schema';
 import { dayKey } from '../lib/date';
 
 const Ctx = createContext(null);
@@ -14,6 +14,7 @@ function load() {
       ...base,
       ...s,
       settings: { ...defaultSettings, ...(s.settings || {}) },
+      reminders: { ...defaultReminders, ...(s.reminders || {}) },
       version: SCHEMA_VERSION,
     };
   } catch {
@@ -24,7 +25,8 @@ function load() {
 export function AppProvider({ children }) {
   const [state, setState] = useState(load);
   // 導覽狀態（不寫入 localStorage）
-  const [nav, setNav] = useState({ tab: 'home', payload: null, nonce: 0 });
+  const [nav, setNav] = useState({ tab: 'home', payload: null, nonce: 0, depth: 0 });
+  const [reading, setReading] = useState(false); // 閱讀中：隱藏導覽列
   const [toast, setToast] = useState(null);
   const toastTimer = useRef();
 
@@ -37,17 +39,41 @@ export function AppProvider({ children }) {
   }, [state]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', state.settings.theme === 'dark');
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) =>
-      m.setAttribute('content', state.settings.theme === 'dark' ? '#141413' : '#F6F3EC'),
-    );
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const t = state.settings.theme;
+      const dark = t === 'dark' || (t === 'system' && mq.matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#0F1011' : '#FFFFFF'));
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
   }, [state.settings.theme]);
 
-  const go = useCallback((tab, payload = null) => {
-    setNav((n) => ({ tab, payload, nonce: n.nonce + 1 }));
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  // 每次換頁寫入瀏覽記錄，讓系統的返回手勢可用
+  const navRef = useRef(nav);
+  navRef.current = nav;
+  const show = useCallback((tab, payload, depth) => {
+    setReading(false);
+    setNav((n) => ({ tab, payload, depth, nonce: n.nonce + 1 }));
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+  const go = useCallback((tab, payload = null) => {
+    const depth = navRef.current.depth + 1;
+    window.history.pushState({ tab, payload, depth }, '');
+    show(tab, payload, depth);
+  }, [show]);
+  const back = useCallback((fallback = 'home') => {
+    if (navRef.current.depth > 0) window.history.back();
+    else show(fallback, null, 0);
+  }, [show]);
+  useEffect(() => {
+    window.history.replaceState({ tab: 'home', payload: null, depth: 0 }, '');
+    const onPop = (e) => show(e.state?.tab || 'home', e.state?.payload || null, e.state?.depth || 0);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [show]);
 
   const notify = useCallback((message, opts = {}) => {
     clearTimeout(toastTimer.current);
@@ -72,6 +98,9 @@ export function AppProvider({ children }) {
     }));
     return !exists;
   }, []);
+
+  /** 更新頂層欄位；fn 收到目前的值並回傳新值 */
+  const patch = useCallback((key, fn) => setState((s) => ({ ...s, [key]: typeof fn === 'function' ? fn(s[key]) : fn })), []);
 
   const saveEntry = useCallback((date, entry) => {
     setState((s) => ({
@@ -105,6 +134,7 @@ export function AppProvider({ children }) {
       ...defaultState(),
       ...data,
       settings: { ...defaultSettings, ...(data.settings || {}) },
+      reminders: { ...defaultReminders, ...(data.reminders || {}) },
       version: SCHEMA_VERSION,
     });
   }, []);
@@ -120,10 +150,10 @@ export function AppProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      state, nav, go, toast, notify,
+      state, nav, go, back, reading, setReading, patch, toast, notify,
       updateSettings, toggleFavorite, saveEntry, deleteEntry, getEntry, logActivity, importData, resetAll,
     }),
-    [state, nav, go, toast, notify, updateSettings, toggleFavorite, saveEntry, deleteEntry, getEntry, logActivity, importData, resetAll],
+    [state, nav, go, back, reading, patch, toast, notify, updateSettings, toggleFavorite, saveEntry, deleteEntry, getEntry, logActivity, importData, resetAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
