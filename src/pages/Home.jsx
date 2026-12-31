@@ -3,7 +3,7 @@ import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight,
 import { getISOWeek } from 'date-fns';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
-import kit from '../data/emergencyKit.json';
+import CalmSheet from '../components/CalmSheet';
 import practices from '../data/microPractices.json';
 import scriptures from '../data/scriptures.json';
 import { dayKey, weekDays, weekdayZh } from '../lib/date';
@@ -211,89 +211,11 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
   );
 }
 
-/* ───────── 情緒急救 ───────── */
-function Breathing({ onDone }) {
-  const [round, setRound] = useState(0);
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    setT(0);
-    const start = Date.now();
-    const id = setInterval(() => {
-      const s = (Date.now() - start) / 1000;
-      setT(Math.min(10, s));
-      if (s >= 10) clearInterval(id);
-    }, 100);
-    return () => clearInterval(id);
-  }, [round]);
-  const over = t >= 10;
-  const [label, sub] = over ? ['很好', '感受此刻的身體'] : t < 4 ? ['吸氣', '慢慢吸滿'] : t < 6 ? ['屏息', '停留在這裡'] : ['吐氣', '把緊繃輕輕放下'];
-  return (
-    <div className="py-6 text-center">
-      <div className="text-[34px] font-bold">{label}</div>
-      <div className="mt-1 text-[16px] text-mute">{sub}</div>
-      <div className="fill mx-auto mt-8 h-2 max-w-[260px] overflow-hidden rounded-full"><div className="h-full rounded-full bg-ink" style={{ width: `${t * 10}%` }} /></div>
-      <div className="num mt-3 text-[14px] text-mute">{Math.ceil(10 - t)} 秒</div>
-      <div className="mt-8 flex justify-center gap-3">
-        <button className="btn-ghost disabled:opacity-40" onClick={() => setRound((r) => r + 1)} disabled={!over}>再一輪</button>
-        <button className="btn-primary disabled:opacity-40" onClick={onDone} disabled={!over}>繼續</button>
-      </div>
-    </div>
-  );
-}
-
-function SOSFlow({ open, onClose }) {
-  const { logActivity, go, toggleFavorite, state, notify } = useApp();
-  const [step, setStep] = useState(1);
-  const [emotion, setEmotion] = useState(null);
-  useEffect(() => {
-    if (open) setStep(1);
-  }, [open]);
-  const favId = emotion ? `sos-${emotion.id}` : '';
-  const fav = state.favorites.some((f) => f.id === favId);
-  return (
-    <Sheet open={open} onClose={onClose} eyebrow={`第 ${step} 步，共 3 步`} title={['此刻，你感覺如何？', '先一起呼吸十秒', '給此刻的你'][step - 1]}>
-      {step === 1 && (
-        <ul className="divide-y divide-line/10">
-          {kit.map((e) => (
-            <li key={e.id}>
-              <button onClick={() => { setEmotion(e); setStep(2); }} className="row">
-                <span className="flex-1"><span className="block text-[17px] font-semibold">{e.emotion}</span><span className="text-[14px] text-mute">{e.hint}</span></span>
-                <ChevronRight size={20} className="text-mute" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {step === 2 && <Breathing onDone={() => { logActivity({ sos: emotion.id }); setStep(3); }} />}
-      {step === 3 && emotion && (
-        <div className="space-y-6">
-          <div>
-            <p className="sutra text-[21px]">{emotion.verse}</p>
-            <p className="mt-1 text-[14px] text-mute">{emotion.verseSource}</p>
-          </div>
-          <p className="text-[16px]">{emotion.insight}</p>
-          <div className="fill rounded-2xl p-4">
-            <div className="mb-1 text-[15px] font-semibold">現在可以做的一小步</div>
-            <p className="text-[16px]">{emotion.microAction}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button className="btn-ghost" onClick={() => notify(toggleFavorite({ id: favId, text: emotion.verse, source: emotion.verseSource }) ? '已收藏' : '已取消收藏')}>
-              <Bookmark size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> 收藏
-            </button>
-            <button className="btn-ghost" onClick={() => { onClose(); go('journal', { emotion: emotion.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
-            <button className="btn-primary ml-auto" onClick={onClose}>完成</button>
-          </div>
-        </div>
-      )}
-    </Sheet>
-  );
-}
-
 function Tile({ eyebrow, title, sub, action, onClick, aside }) {
   return (
     <button onClick={onClick} className="card flex w-full items-center gap-4 text-left">
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <span className="eyebrow">{eyebrow}</span>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <span className="text-[19px] font-bold leading-snug">{title}</span>
         {sub && <span className="text-[15px] text-mute">{sub}</span>}
         {action && <span className="fill mt-1.5 rounded-full px-5 py-2 text-[15px] font-medium">{action}</span>}
@@ -392,14 +314,14 @@ export default function Home() {
           </div>
           <DailyVerse />
           <div className="mt-4 space-y-3.5">
+            <Tile title="當下覺察／情緒急救" sub="三個步驟，十秒呼吸，找回安穩" onClick={() => setSos(true)} />
             <Tile eyebrow={last ? '繼續讀經' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
             {next && <Tile eyebrow={next.k === today ? '今日佛日' : '臨近佛日'} title={next.t} sub={`農曆${dayInfo(next.k).lunar}${next.k === today ? '' : `，尚有 ${daysBetween(today, next.k)} 日`}`} aside={<DateBox k={next.k} />} onClick={() => go('journal', { date: next.k })} />}
-            <Tile eyebrow="情緒急救" title="心亂了？先一起呼吸十秒" action="開始" onClick={() => setSos(true)} />
             <Tile eyebrow="今日一問" title={q.prompt} action="寫下來" onClick={() => go('journal', { prompt: q.prompt, from: q.from })} />
           </div>
         </>
       )}
-      <SOSFlow open={sos} onClose={() => setSos(false)} />
+      <CalmSheet open={sos} onClose={() => setSos(false)} />
     </div>
   );
 }

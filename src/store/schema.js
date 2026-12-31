@@ -13,6 +13,7 @@ export const SCHEMA_VERSION = 1;
 export const defaultSettings = {
   theme: 'system', // system | light | dark
   name: '',
+  haptics: true, // 呼吸震動
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂
   scoring: false, // 功過格計分（僅居士精進版）
   customItems: [

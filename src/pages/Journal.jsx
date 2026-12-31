@@ -3,11 +3,12 @@ import { addMonths, format, getDaysInMonth, parseISO } from 'date-fns';
 import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Moon, Plus, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
+import CalmSheet from '../components/CalmSheet';
 import { dayKey, weekdayZh } from '../lib/date';
 import { addDay, dayInfo, upcoming, zhDate } from '../lib/calendar';
 import { dailyQuestion } from '../lib/question';
 import { MERIT_TAGS, HABIT_TAGS, PRECEPTS, RITUALS, isEntryMeaningful } from '../store/schema';
-import { MOODS } from '../data/moods';
+import { CALM, MOODS } from '../data/moods';
 import { giveOn } from '../data/funds';
 
 /** 可展開的日記項目 */
@@ -300,6 +301,7 @@ function Moods({ date }) {
   const { state, patch } = useApp();
   const cur = state.moods[date] || {};
   const [all, setAll] = useState(false);
+  const [calm, setCalm] = useState(false);
   const set = (p) => patch('moods', (m) => {
     const next = { ...m[date], ...p };
     const { [date]: _, ...rest } = m;
@@ -318,6 +320,13 @@ function Moods({ date }) {
         <button aria-pressed={!!cur.dream} onClick={() => set({ dream: !cur.dream })} className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-[14px] ${cur.dream ? 'fill font-semibold' : ''}`}><Moon size={26} strokeWidth={1.6} fill={cur.dream ? 'currentColor' : 'none'} />有夢</button>
       </div>
       <button className="mt-1 flex h-11 w-full items-center justify-center gap-1 text-[15px] font-medium" onClick={() => setAll(!all)}>{all ? '收起' : '更多心情'}{all ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
+      {date === dayKey() && cur.mood in CALM && (
+        <button className="fill mt-2 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => setCalm(true)}>
+          <span className="flex-1"><span className="block text-[17px] font-semibold">先呼吸十秒</span><span className="text-[14px] text-mute">給「{cur.mood}」的自己一點空間</span></span>
+          <ChevronRight size={20} className="shrink-0 text-mute" />
+        </button>
+      )}
+      <CalmSheet open={calm} onClose={() => setCalm(false)} start={CALM[cur.mood]} />
     </section>
   );
 }

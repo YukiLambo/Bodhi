@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Toggle from '../components/Toggle';
 import { downloadJSON } from '../lib/share';
 import { dayKey } from '../lib/date';
+import { canVibrate } from '../lib/haptics';
 
 const TEMPLATES = [
   { id: 'mindful', name: '日常正念版', desc: '感恩隨喜、今日覺察、一件善行。不計分，輕鬆持續。', tag: '預設' },
@@ -66,6 +67,14 @@ export default function Settings() {
           ))}
         </div>
       </section>
+
+      {canVibrate() && (
+        <section className="card">
+          <Row title="呼吸震動" desc="情緒急救時，以震動引導吸氣和吐氣">
+            <Toggle on={state.settings.haptics !== false} onChange={(v) => updateSettings({ haptics: v })} label="呼吸震動" />
+          </Row>
+        </section>
+      )}
 
       <section className="card">
         <h2 className="mb-3 text-[19px]">日記範本</h2>

@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bookmark, ChevronRight, PenLine, Phone } from 'lucide-react';
+import { useApp } from '../store/AppStore';
+import Sheet from './Sheet';
+import kit from '../data/emergencyKit.json';
+import { BEATS, TOTAL, fullness, phaseOf } from '../data/breath';
+import { playBeats } from '../lib/haptics';
+
+const WORDS = { in: ['吸氣', '慢慢吸滿'], hold: ['屏息', '停留在這裏'], out: ['吐氣', '把緊繃輕輕放下'], end: ['很好', '感受此刻的身體'] };
+
+function Breathing({ vibrate, onDone }) {
+  const [round, setRound] = useState(0);
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const start = performance.now();
+    const stop = vibrate ? playBeats(BEATS) : () => {};
+    let id;
+    const step = () => {
+      const s = Math.max(0, Math.min(TOTAL, (performance.now() - start) / 1000));
+      setT(s);
+      if (s < TOTAL) id = requestAnimationFrame(step);
+    };
+    step();
+    return () => { cancelAnimationFrame(id); stop(); };
+  }, [round, vibrate]);
+  const phase = phaseOf(t);
+  const over = phase === 'end';
+  const [label, sub] = WORDS[phase];
+  return (
+    <div className="pb-2 text-center">
+      <div className="relative mx-auto grid h-[264px] w-[264px] place-items-center">
+        <span aria-hidden="true" className="fill absolute inset-0 rounded-full" style={{ transform: `scale(${0.5 + 0.5 * fullness(t)})` }} />
+        <div className="relative" aria-live="polite">
+          <div className="text-[32px] font-bold leading-tight">{label}</div>
+          <div className="mt-1 text-[15px] text-mute">{sub}</div>
+        </div>
+      </div>
+      <div className="num mt-3 h-6 text-[15px] text-mute" aria-hidden="true">{over ? '' : `${Math.ceil(TOTAL - t)} 秒`}</div>
+      <div className="mt-4 flex justify-center gap-3">
+        <button className="btn-ghost disabled:opacity-40" onClick={() => setRound((r) => r + 1)} disabled={!over}>再一次</button>
+        <button className="btn-primary disabled:opacity-40" onClick={onDone} disabled={!over}>繼續</button>
+      </div>
+    </div>
+  );
+}
+
+function Hotline() {
+  const ref = useRef(null);
+  useEffect(() => ref.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), []);
+  return (
+    <div ref={ref} className="fill rounded-2xl p-4">
+      <div className="text-[17px] font-semibold">你不必獨自承受</div>
+      <p className="mt-1 text-[16px]">可以找一位信任的人談談，或致電香港政府的「情緒通」精神健康支援熱線，24 小時有人接聽。</p>
+      <a href="tel:18111" className="btn-primary mt-3 w-full"><Phone size={18} className="icon" /> 致電 18111</a>
+      <p className="mt-3 text-[14px] text-mute">如有即時危險，請致電 <a className="underline" href="tel:999">999</a>。身處其他地方，請聯絡當地的緊急或支援服務。</p>
+    </div>
+  );
+}
+
+/** 當下覺察／情緒急救：選擇感受 → 呼吸十秒 → 經文與小行動。start 為預先選定的感受 id。 */
+export default function CalmSheet({ open, onClose, start }) {
+  const { logActivity, go, toggleFavorite, state, notify } = useApp();
+  const [step, setStep] = useState(1);
+  const [id, setId] = useState(null);
+  const [heavy, setHeavy] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setId(start || null);
+    setStep(start ? 2 : 1);
+    setHeavy(false);
+  }, [open, start]);
+  const feeling = kit.find((e) => e.id === id);
+  const favId = `sos-${id}`;
+  const fav = state.favorites.some((f) => f.id === favId);
+  const breathed = useCallback(() => { logActivity({ sos: id }); setStep(3); }, [id, logActivity]);
+
+  return (
+    <Sheet open={open} onClose={onClose} eyebrow={`第 ${step} 步，共 3 步`} title={['此刻，你感覺如何？', '先一起呼吸十秒', '給此刻的你'][step - 1]}>
+      {step === 1 && (
+        <ul className="divide-y divide-line/10">
+          {kit.map((e) => (
+            <li key={e.id}>
+              <button onClick={() => { setId(e.id); setStep(2); }} className="row">
+                <span className="flex-1"><span className="block text-[17px] font-semibold">{e.emotion}</span><span className="text-[14px] text-mute">{e.hint}</span></span>
+                <ChevronRight size={20} className="text-mute" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {step === 2 && <Breathing vibrate={state.settings.haptics !== false} onDone={breathed} />}
+      {step === 3 && feeling && (
+        <div className="space-y-6">
+          <div>
+            <p className="sutra text-[21px]">{feeling.verse}</p>
+            <p className="mt-1 text-[14px] text-mute">{feeling.verseSource}</p>
+          </div>
+          <p className="text-[16px]">{feeling.insight}</p>
+          <div className="fill rounded-2xl p-4">
+            <div className="mb-1 text-[15px] font-semibold">現在可以做的一小步</div>
+            <p className="text-[16px]">{feeling.microAction}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-ghost" onClick={() => notify(toggleFavorite({ id: favId, text: feeling.verse, source: feeling.verseSource }) ? '已收藏' : '已取消收藏')}>
+              <Bookmark size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> 收藏
+            </button>
+            <button className="btn-ghost" onClick={() => { onClose(); go('journal', { emotion: feeling.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
+          </div>
+          <div className="border-t hairline pt-5">
+            <h3 className="text-[17px] font-semibold">現在好一點嗎？</h3>
+            <div className="mt-3 space-y-2">
+              <button className="btn-primary w-full" onClick={onClose}>好一點，完成</button>
+              <button className="btn-ghost w-full" onClick={() => { setHeavy(false); setStep(2); }}>再呼吸一次</button>
+              {!heavy && <button className="btn-ghost w-full" onClick={() => setHeavy(true)}>仍然很難受</button>}
+            </div>
+          </div>
+          {heavy && <Hotline />}
+        </div>
+      )}
+    </Sheet>
+  );
+}
