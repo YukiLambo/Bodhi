@@ -21,13 +21,14 @@
     --glass-edge: rgb(160 116 44 / 0.21);
     --glass-hi: rgb(255 252 238 / 0.95);
     --glass-solid: rgb(255 250 236 / 0.97);
-    --pane: linear-gradient(160deg, rgb(255 255 253 / 0.56), rgb(255 255 253 / 0.3) 55%, rgb(255 255 253 / 0.46));
+    --pane: linear-gradient(160deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.2));
     --bead: linear-gradient(180deg, rgb(255 254 250 / 0.8), rgb(255 249 234 / 0.44));
     --rim: linear-gradient(140deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.25) 28%, rgb(196 146 60 / 0.3) 55%, rgb(255 255 255 / 0.3) 76%, rgb(255 255 255 / 0.95));
     --fs: 0.88; /* 字體比例，由設定改變 */
     --page: #fcf7ea;
-    --veil: linear-gradient(rgb(255 254 250 / 0.8), rgb(255 253 247 / 0.83));
-    --veil-read: linear-gradient(rgb(255 254 250 / 0.91), rgb(255 254 250 / 0.94));
+    --paper: url('/gold-light.jpg'); /* 由 gold.jpg 調淺，保留金箔方格與紋理 */
+    --veil: linear-gradient(transparent, transparent);
+    --veil-read: linear-gradient(rgb(255 254 250 / 0.62), rgb(255 254 250 / 0.7));
     --shade: 130 84 20;
     color-scheme: light;
   }
@@ -52,6 +53,7 @@
     --bead: linear-gradient(180deg, rgb(250 220 150 / 0.2), rgb(250 220 150 / 0.09));
     --rim: linear-gradient(140deg, rgb(255 234 184 / 0.6), rgb(255 234 184 / 0.08) 30%, rgb(255 234 184 / 0.05) 70%, rgb(255 234 184 / 0.38));
     --page: #1a1107;
+    --paper: url('/gold.jpg');
     --veil: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86));
     --veil-read: linear-gradient(rgb(22 14 5 / 0.9), rgb(22 14 5 / 0.94));
     --shade: 0 0 0;
@@ -67,9 +69,9 @@
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: var(--veil), url('/gold.jpg') center / cover;
+    background: var(--veil), var(--paper) center / cover;
   }
-  .reading body::before { background: var(--veil-read), url('/gold.jpg') center / cover; }
+  .reading body::before { background: var(--veil-read), var(--paper) center / cover; }
   h1, h2, h3 { font-weight: 700; }
   ::selection { background: rgb(var(--gold) / 0.28); }
   input, textarea, select { font: inherit; color: inherit; }

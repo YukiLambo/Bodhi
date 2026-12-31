@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { House, BookOpen, SquareCheckBig, PenLine, User } from 'lucide-react';
 import { useApp } from '../store/AppStore';
+import Avatar from './Avatar';
 
 export const TABS = [
   { id: 'home', label: '今日', Icon: House },
@@ -46,7 +47,7 @@ function Lens({ target }) {
 }
 
 export default function BottomNav() {
-  const { nav, go, reading } = useApp();
+  const { nav, go, reading, state } = useApp();
   const bar = useRef(null);
   return (
     <nav
@@ -64,7 +65,7 @@ export default function BottomNav() {
               className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-t12 ${active ? 'bead font-semibold' : 'font-medium'}`}
               aria-current={active ? 'page' : undefined}
             >
-              <Icon size={23} strokeWidth={active ? 2.1 : 1.7} />
+              {id === 'mine' ? <Avatar settings={state.settings} stroke={active ? 2.1 : 1.7} className="h-[23px] w-[23px] border-2 text-[11px] font-bold leading-none" /> : <Icon size={23} strokeWidth={active ? 2.1 : 1.7} />}
               <span>{label}</span>
             </button>
           );
