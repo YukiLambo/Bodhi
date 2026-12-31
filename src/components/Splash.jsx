@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * 「菩提 Bodhi」開場動畫：晨光漸照佛陀（影片 8 秒）
- * 0–4.6s 光自樹間灑落 → 4.6s 題字浮現 → 影片結束後 0.7s 淡出入頁
+ * 0–4.6s 光自樹間灑落 → 3.8s 底部題字浮現，「照見當下」再慢慢顯現 → 影片結束後 0.7s 淡出入頁
  * 影片未能播放（網絡緩慢、省電模式）或使用者選擇減少動態時，改以靜態完成畫面呈現。
- * 每次開啟 App（每個瀏覽器分頁工作階段）播放一次，輕觸可略過。
+ * 每次開啟 App（每個瀏覽器分頁工作階段）播放一次，點一下可略過（不另顯示提示）。
  */
 const KEY = 'bodhi.splash';
 const ASSETS = `${import.meta.env.BASE_URL}splash/`;
-const TITLE_AT = 4.6; // 光照及佛陀的時刻（秒）
+const TITLE_AT = 3.8; // 光照及佛陀的時刻（秒）
 const START_TIMEOUT = 3000; // 影片逾時未開始即改用靜態畫面
-const STILL_HOLD = 3000;
+const STILL_HOLD = 4500;
 const FADE_OUT = 700;
 
 export default function Splash() {
@@ -79,13 +79,14 @@ export default function Splash() {
           />
         )}
         <div className={`splash-text ${title || still ? 'splash-text-on' : ''}`}>
-          <div className="font-serif text-[44px] leading-none tracking-[0.35em] pl-[0.35em]">菩提</div>
-          <div className="mt-3 font-serif text-base leading-none tracking-[0.3em] pl-[0.3em]">Bodhi</div>
-          <div className="splash-rule mx-auto my-4 h-px w-16" />
-          <div className="font-serif text-sm tracking-[0.5em] pl-[0.5em] opacity-80">照見當下</div>
+          <div className="flex items-center justify-center gap-3 font-serif leading-none">
+            <span className="text-[19px] tracking-[0.22em]">菩提</span>
+            {/* 大寫字母較字框矮，故字號略大，令高度與中文一致 */}
+            <span className="-mr-[0.14em] text-[23px] tracking-[0.14em]">BODHI</span>
+          </div>
+          <div className="splash-motto pl-[0.6em] font-serif text-[13px] leading-none tracking-[0.6em]">照見當下</div>
         </div>
       </div>
-      <div className="splash-skip">輕觸略過</div>
     </div>
   );
 }

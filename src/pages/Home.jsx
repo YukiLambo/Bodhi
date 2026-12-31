@@ -3,11 +3,13 @@ import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight,
 import { getISOWeek } from 'date-fns';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
+import Care from '../components/Care';
 import CalmSheet from '../components/CalmSheet';
 import practices from '../data/microPractices.json';
 import scriptures from '../data/scriptures.json';
 import { dayKey, weekDays, weekdayZh } from '../lib/date';
 import { addDay, dayInfo, daysBetween, upcoming, zhDate } from '../lib/calendar';
+import { sceneOf } from '../lib/scene';
 import { shareText } from '../lib/share';
 import { streak, activePlans, planStatus } from '../lib/progress';
 import { verseLines, verseOf } from '../lib/verse';
@@ -33,7 +35,8 @@ function DailyVerse() {
   const fav = state.favorites.some((f) => f.id === v.id);
   const tip = state.settings.verseTip && !state.reminders.verse.on;
   const { updateSettings } = useApp();
-  const lunar = dayInfo(day).lunar;
+  const { lunar } = dayInfo(day);
+  const [scene, by] = sceneOf(day);
 
   const set = (p) => patch('verse', (all) => ({ ...all, [day]: { ...all[day], ...p } }));
   const likeRef = useRef(mine);
@@ -92,34 +95,35 @@ function DailyVerse() {
   ];
 
   return (
-    <section aria-label="每日一偈" className="leaf rounded-[26px] p-5">
+    <section aria-label="每日一偈" style={{ '--scene': scene }} className="leaf rounded-[26px] px-5 pb-2.5 pt-4">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
-          <div className="text-[15px]">{day === today ? '每日一偈' : zhDate(day)}{lunar && `　農曆${lunar}`}</div>
-          <h2 className="mt-0.5 text-[20px]">{v.source}</h2>
+          <div className="text-t13 text-mute">{day === today ? '每日一偈' : zhDate(day)}{lunar && `　農曆${lunar}`}</div>
+          <h2 className="text-t17">{v.source}</h2>
         </div>
         <div className="-mr-3 -mt-2 flex shrink-0">
           <button className="btn-icon" aria-label="前一日的偈語" onClick={() => setDay(addDay(day, -1))} disabled={daysBetween(day, today) >= 6} style={{ opacity: daysBetween(day, today) >= 6 ? 0.35 : 1 }}><ChevronLeft size={20} /></button>
           <button className="btn-icon" aria-label="後一日的偈語" onClick={() => setDay(addDay(day, 1))} disabled={day === today} style={{ opacity: day === today ? 0.35 : 1 }}><ChevronRight size={20} /></button>
         </div>
       </div>
-      <p className="my-7 flex min-h-[84px] flex-col justify-center font-serif text-[24px] leading-[1.7]">
+      <p className="my-5 flex min-h-[64px] flex-col justify-center font-serif text-t21 leading-[1.65]">
         {verseLines(v.text).map((l, i) => <span key={i}>{l}</span>)}
       </p>
       <div className="grid grid-cols-4">
         {actions.map(({ Icon, on, act, label, text }) => (
-          <button key={label} onClick={act} aria-label={label} aria-pressed={on === undefined ? undefined : !!on} className="flex h-14 flex-col items-center justify-center gap-1.5 text-[14px] font-medium">
-            <Icon size={24} strokeWidth={1.8} fill={on ? 'currentColor' : 'none'} />
+          <button key={label} onClick={act} aria-label={label} aria-pressed={on === undefined ? undefined : !!on} className="flex h-12 flex-col items-center justify-center gap-1 text-t12 font-medium">
+            <Icon size={20} strokeWidth={1.8} fill={on ? 'currentColor' : 'none'} />
             <span className="num">{text}</span>
           </button>
         ))}
       </div>
       {tip && (
-        <div className="mt-3 flex h-12 overflow-hidden rounded-full bead">
-          <button onClick={remind} className="flex flex-1 items-center justify-center gap-2 text-[15px] font-medium"><BellPlus size={20} /> 每日提醒我</button>
+        <div className="mb-1 mt-2 flex h-11 overflow-hidden rounded-full bead">
+          <button onClick={remind} className="flex flex-1 items-center justify-center gap-2 text-t14 font-medium"><BellPlus size={18} /> 每日提醒我</button>
           <button onClick={() => updateSettings({ verseTip: false })} aria-label="不再顯示提醒建議" className="grid w-14 place-items-center border-l hairline"><X size={20} /></button>
         </div>
       )}
+      <div className="mt-1 text-center text-t11 opacity-75">攝影：{by}／Unsplash</div>
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
     </section>
   );
@@ -187,16 +191,16 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
   );
   return (
     <Sheet open={open} onClose={onClose} tall title="留言" footer={footer}>
-      <p className="sutra mb-5 border-b hairline pb-5 text-[17px]">{verse.text}</p>
-      {!online && <p className="mb-4 text-[14px] text-mute">暫時未能連接共用留言，現在寫下的留言只有你自己看得見。</p>}
+      <p className="sutra mb-5 border-b hairline pb-5 text-t17">{verse.text}</p>
+      {!online && <p className="mb-4 text-t14 text-mute">暫時未能連接共用留言，現在寫下的留言只有你自己看得見。</p>}
       {online && !list ? <p className="py-6 text-center text-mute">載入中</p> : !items.length ? <p className="py-6 text-center text-mute">尚未有留言</p> : (
         <ul className="space-y-5">
           {items.map((m) => (
             <li key={m.id} className="flex gap-3">
-              <span className="fill grid h-10 w-10 shrink-0 place-items-center rounded-full text-[15px] font-semibold">{[...(m.name || '同')][0]}</span>
+              <span className="fill grid h-10 w-10 shrink-0 place-items-center rounded-full text-t15 font-semibold">{[...(m.name || '同')][0]}</span>
               <div className="min-w-0 flex-1">
-                <div className="text-[14px] text-mute">{m.name}{m.at && `　${zhDate(dayKey(new Date(m.at)))}`}</div>
-                <p className="mt-0.5 break-words text-[16px]">{m.text}</p>
+                <div className="text-t14 text-mute">{m.name}{m.at && `　${zhDate(dayKey(new Date(m.at)))}`}</div>
+                <p className="mt-0.5 break-words text-t16">{m.text}</p>
               </div>
               {m.own || m.uid === user?.uid ? (
                 <button className="btn-icon text-mute" aria-label="刪除留言" onClick={() => remove(m)}><Trash2 size={17} /></button>
@@ -216,9 +220,9 @@ function Tile({ eyebrow, title, sub, action, onClick, aside }) {
     <button onClick={onClick} className="card flex w-full items-center gap-4 text-left">
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-        <span className="text-[19px] font-bold leading-snug">{title}</span>
-        {sub && <span className="text-[15px] text-mute">{sub}</span>}
-        {action && <span className="fill mt-1.5 rounded-full px-5 py-2 text-[15px] font-medium">{action}</span>}
+        <span className="text-t19 font-bold leading-snug">{title}</span>
+        {sub && <span className="text-t15 text-mute">{sub}</span>}
+        {action && <span className="fill mt-1.5 rounded-full px-5 py-2 text-t15 font-medium">{action}</span>}
       </span>
       {aside || (!action && <ChevronRight size={20} className="shrink-0 text-mute" />)}
     </button>
@@ -227,8 +231,8 @@ function Tile({ eyebrow, title, sub, action, onClick, aside }) {
 
 const DateBox = ({ k }) => (
   <span className="fill grid h-[84px] w-[84px] shrink-0 place-content-center rounded-2xl text-center">
-    <span className="text-[14px] text-mute">{+k.slice(5, 7)} 月</span>
-    <span className="num text-[32px] font-bold leading-tight">{+k.slice(8)}</span>
+    <span className="text-t14 text-mute">{+k.slice(5, 7)} 月</span>
+    <span className="num text-t32 font-bold leading-tight">{+k.slice(8)}</span>
   </span>
 );
 
@@ -242,14 +246,14 @@ function Week() {
     <div className="space-y-4 pt-5">
       <section className="card">
         <div className="eyebrow">本週微練習</div>
-        <h2 className="mt-1 text-[20px]">{p.title}</h2>
-        <p className="mt-1.5 text-[16px] text-mute">{p.description}</p>
+        <h2 className="mt-1 text-t20">{p.title}</h2>
+        <p className="mt-1.5 text-t16 text-mute">{p.description}</p>
         <div className="mt-4 grid grid-cols-7">
           {weekDays().map((d) => {
             const k = dayKey(d);
             const on = !!state.activity[k]?.practice;
             return (
-              <button key={k} disabled={k > today} aria-pressed={on} aria-label={weekdayZh(d)} onClick={() => { logActivity({ practice: !on }, k); if (!on) notify('已記下，隨喜'); }} className="grid h-11 place-items-center text-[15px] font-medium disabled:opacity-35">
+              <button key={k} disabled={k > today} aria-pressed={on} aria-label={weekdayZh(d)} onClick={() => { logActivity({ practice: !on }, k); if (!on) notify('已記下，隨喜'); }} className="grid h-11 place-items-center text-t15 font-medium disabled:opacity-35">
                 <span className={`grid h-9 w-9 place-items-center rounded-full ${on ? 'bg-ink text-bg' : 'fill'} ${k === today && !on ? 'ring-2 ring-ink' : ''}`}>{on ? <Check size={17} /> : weekdayZh(d).slice(2)}</span>
               </button>
             );
@@ -257,7 +261,7 @@ function Week() {
         </div>
       </section>
       <section className="card">
-        <h2 className="text-[20px]">進行中的計劃</h2>
+        <h2 className="text-t20">進行中的計劃</h2>
         {plans.length ? (
           <ul className="mt-2 divide-y divide-line/10">
             {plans.map((x) => {
@@ -265,8 +269,8 @@ function Week() {
               return (
                 <li key={x.id}>
                   <button className="row" onClick={() => go('plans', { id: x.id })}>
-                    <span className="flex-1"><span className="block text-[17px] font-semibold">{x.t}</span><span className="text-[14px] text-mute">{s.due ? (s.doneToday ? '今日已完成' : s.step) : s.next ? `下一次：${zhDate(s.next)}` : ''}</span></span>
-                    <span className="num text-[14px] text-mute">{s.count} / {s.total}</span>
+                    <span className="flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t14 text-mute">{s.due ? (s.doneToday ? '今日已完成' : s.step) : s.next ? `下一次：${zhDate(s.next)}` : ''}</span></span>
+                    <span className="num text-t14 text-mute">{s.count} / {s.total}</span>
                   </button>
                 </li>
               );
@@ -274,7 +278,7 @@ function Week() {
           </ul>
         ) : (
           <>
-            <p className="mt-1.5 text-[16px] text-mute">尚未開始計劃。選一個與自己相應的，由一小步開始。</p>
+            <p className="mt-1.5 text-t16 text-mute">尚未開始計劃。選一個與自己相應的，由一小步開始。</p>
             <button className="btn-ghost mt-3" onClick={() => go('plans')}>尋找計劃</button>
           </>
         )}
@@ -302,20 +306,21 @@ export default function Home() {
     <div className="pt-[calc(env(safe-area-inset-top)+10px)]">
       <div className="flex gap-7" role="tablist">
         {['今日', '本週'].map((t, i) => (
-          <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`h-12 border-b-[3px] text-[19px] font-bold ${tab === i ? 'border-ink' : 'border-transparent text-mute'}`}>{t}</button>
+          <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`h-12 border-b-[3px] text-t19 font-bold ${tab === i ? 'border-ink' : 'border-transparent text-mute'}`}>{t}</button>
         ))}
       </div>
       {tab === 1 ? <Week /> : (
         <>
           <div className="flex h-[68px] items-center">
-            <h1 className="mr-auto truncate text-[24px]">{greeting()}{state.settings.name && `，${state.settings.name}`}</h1>
-            {n > 0 && <button onClick={() => go('mine')} className="px-2 text-[15px] font-medium">連續 {n} 日</button>}
+            <h1 className="mr-auto truncate text-t24">{greeting()}{state.settings.name && `，${state.settings.name}`}</h1>
+            {n > 0 && <button onClick={() => go('mine')} className="px-2 text-t15 font-medium">連續 {n} 日</button>}
             <button className="btn-icon -mr-2" onClick={() => go('remind')} aria-label="禮佛提醒"><Bell size={24} className="icon" /></button>
           </div>
           <DailyVerse />
           <div className="mt-4 space-y-3.5">
+            <Care />
+            <Tile eyebrow={last ? '繼續閱讀' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
             <Tile title="當下覺察／情緒急救" sub="三個步驟，十秒呼吸，找回安穩" onClick={() => setSos(true)} />
-            <Tile eyebrow={last ? '繼續讀經' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
             {next && <Tile eyebrow={next.k === today ? '今日佛日' : '臨近佛日'} title={next.t} sub={`農曆${dayInfo(next.k).lunar}${next.k === today ? '' : `，尚有 ${daysBetween(today, next.k)} 日`}`} aside={<DateBox k={next.k} />} onClick={() => go('journal', { date: next.k })} />}
             <Tile eyebrow="今日一問" title={q.prompt} action="寫下來" onClick={() => go('journal', { prompt: q.prompt, from: q.from })} />
           </div>

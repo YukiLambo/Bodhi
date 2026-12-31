@@ -33,17 +33,17 @@ export default function Remind() {
       <PageHeader title="禮佛提醒" onBack={() => back('mine')} />
       <section className="card">
         <p className="eyebrow">下一次提醒</p>
-        <p className="mt-0.5 text-[22px] font-bold">{next ? next.label : '未有提醒'}</p>
-        <p className="line-clamp-2 text-[16px] text-mute">{next ? next.title : '開啟下方任何一項即可'}</p>
+        <p className="mt-0.5 text-t22 font-bold">{next ? next.label : '未有提醒'}</p>
+        <p className="line-clamp-2 text-t16 text-mute">{next ? next.title : '開啟下方任何一項即可'}</p>
       </section>
       {GROUPS.map(([g, rows]) => (
         <section key={g} className="card !pb-2">
-          <h2 className="text-[19px]">{g}</h2>
+          <h2 className="text-t19">{g}</h2>
           <div className="divide-y divide-line/10">
             {rows.map(([k, t, s]) => (
               <div key={k} className="flex items-center gap-3 py-2.5">
-                <div className="min-w-0 flex-1"><div className="text-[17px] font-semibold">{t}</div><div className="text-[15px] text-mute">{s}</div></div>
-                {r[k].on && <input type="time" aria-label={`${t}的時間`} value={r[k].time} onChange={(e) => e.target.value && set(k, { time: e.target.value })} className="fill num h-11 rounded-xl px-2 text-[16px]" />}
+                <div className="min-w-0 flex-1"><div className="text-t17 font-semibold">{t}</div><div className="text-t15 text-mute">{s}</div></div>
+                {r[k].on && <input type="time" aria-label={`${t}的時間`} value={r[k].time} onChange={(e) => e.target.value && set(k, { time: e.target.value })} className="fill num h-11 rounded-xl px-2 text-t16" />}
                 <Toggle on={r[k].on} onChange={(on) => flip(k, on)} label={t} />
               </div>
             ))}
@@ -51,10 +51,10 @@ export default function Remind() {
         </section>
       ))}
       <section className="card">
-        <h2 className="text-[19px]">沒有打開 App 時</h2>
-        <p className="mt-1 text-[16px] text-mute">App 內的提醒只在打開期間顯示。加入手機日曆後，即使沒有打開 App，手機亦會提醒你。更改時間後，請重新加入一次。修行計劃的提醒只在 App 內顯示。</p>
+        <h2 className="text-t19">沒有打開 App 時</h2>
+        <p className="mt-1 text-t16 text-mute">App 內的提醒只在打開期間顯示。加入手機日曆後，即使沒有打開 App，手機亦會提醒你。更改時間後，請重新加入一次。修行計劃的提醒只在 App 內顯示。</p>
         <button className="btn-primary mt-4 w-full" onClick={save}><CalendarPlus size={19} className="icon" /> 加入手機日曆</button>
-        {perm === 'denied' && <p className="mt-3 text-[15px] text-mute">此裝置已封鎖通知，可在瀏覽器設定中重新允許。</p>}
+        {perm === 'denied' && <p className="mt-3 text-t15 text-mute">此裝置已封鎖通知，可在瀏覽器設定中重新允許。</p>}
       </section>
     </div>
   );

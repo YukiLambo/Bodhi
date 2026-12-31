@@ -44,12 +44,16 @@ export function AppProvider({ children }) {
       const t = state.settings.theme;
       const dark = t === 'dark' || (t === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1A1107' : '#FAF0DA'));
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1A1107' : '#FBF4E4'));
     };
     apply();
     mq.addEventListener('change', apply);
     return () => mq.removeEventListener('change', apply);
   }, [state.settings.theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--fs', state.settings.textSize || 0.88);
+  }, [state.settings.textSize]);
 
   // 每次換頁寫入瀏覽記錄，讓系統的返回手勢可用
   const navRef = useRef(nav);
@@ -145,6 +149,10 @@ export function AppProvider({ children }) {
     fresh.settings.theme = theme;
     setState(fresh);
   }, [state.settings.theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--fs', state.settings.textSize || 0.88);
+  }, [state.settings.textSize]);
 
   const getEntry = useCallback((date) => state.entries[date] || emptyEntry(date), [state.entries]);
 

@@ -7,8 +7,8 @@ export default function GlossarySheet({ term, onClose }) {
     <Sheet open={!!g} onClose={onClose} eyebrow="名詞辭典" title={g?.term}>
       {g && (
         <div className="space-y-4">
-          <div className="num text-sm text-mute">{g.pinyin}</div>
-          <p className="text-[15px] leading-body">{g.explanation}</p>
+          <div className="num text-t14 text-mute">{g.pinyin}</div>
+          <p className="text-t15 leading-body">{g.explanation}</p>
         </div>
       )}
     </Sheet>

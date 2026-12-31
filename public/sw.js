@@ -1,12 +1,12 @@
 /* 菩提 Bodhi Service Worker：App 殼層快取優先，支援離線使用 */
 const CACHE = 'bodhi-v4';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './gold.jpg', './hand.webp', './splash/start.jpg', './splash/end.jpg'];
-const VIDEO = './splash/light.mp4';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './gold.jpg', './breath/closed.jpg', './breath/open.jpg', './splash/start.jpg', './splash/end.jpg'];
+const VIDEOS = ['./splash/light.mp4', './breath/lotus.mp4'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
   // 開場影片另行快取，失敗亦不妨礙安裝
-  caches.open(CACHE).then((c) => c.add(VIDEO)).catch(() => {});
+  VIDEOS.forEach((v) => caches.open(CACHE).then((c) => c.add(v)).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {

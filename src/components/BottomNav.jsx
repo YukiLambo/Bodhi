@@ -61,7 +61,7 @@ export default function BottomNav() {
             <button
               key={id}
               onClick={() => go(id)}
-              className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-[12px] ${active ? 'bead font-semibold' : 'font-medium'}`}
+              className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-t12 ${active ? 'bead font-semibold' : 'font-medium'}`}
               aria-current={active ? 'page' : undefined}
             >
               <Icon size={23} strokeWidth={active ? 2.1 : 1.7} />

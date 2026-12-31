@@ -11,15 +11,15 @@ import { activeDays, longest, streak } from '../lib/progress';
 import { dayKey } from '../lib/date';
 import { zhDate } from '../lib/calendar';
 
-const Stat = ({ n, label }) => <div><div className="num text-[30px] font-bold leading-tight">{n}</div><div className="text-[14px] text-mute">{label}</div></div>;
+const Stat = ({ n, label }) => <div><div className="num text-t30 font-bold leading-tight">{n}</div><div className="text-t14 text-mute">{label}</div></div>;
 const Link = ({ title, sub, onClick }) => (
   <button className="row" onClick={onClick}>
-    <span className="flex-1 text-[17px] font-medium">{title}</span>
-    {sub && <span className="num text-[15px] text-mute">{sub}</span>}
+    <span className="flex-1 text-t17 font-medium">{title}</span>
+    {sub && <span className="num text-t15 text-mute">{sub}</span>}
     <ChevronRight size={18} className="shrink-0 text-mute" />
   </button>
 );
-const Empty = ({ children }) => <p className="py-8 text-center text-[16px] text-mute">{children}</p>;
+const Empty = ({ children }) => <p className="py-8 text-center text-t16 text-mute">{children}</p>;
 
 function timeline(state) {
   const out = [];
@@ -63,8 +63,8 @@ function Records() {
       </section>
       {top.length > 0 && (
         <section className="card">
-          <h2 className="text-[19px]">本月的心</h2>
-          <p className="mt-1 text-[16px]">{top.map(([t, n]) => `${t} ${n} 次`).join('、')}</p>
+          <h2 className="text-t19">本月的心</h2>
+          <p className="mt-1 text-t16">{top.map(([t, n]) => `${t} ${n} 次`).join('、')}</p>
           {rec && <button className="btn-ghost mt-3 !justify-start text-left" onClick={() => setArticle(rec)}>讀一篇：{rec.title}</button>}
         </section>
       )}
@@ -75,8 +75,8 @@ function Records() {
             {list.map((x) => (
               <li key={x.type + x.id}>
                 <button className="w-full py-4 text-left" disabled={!x.open} onClick={() => go(...x.open)}>
-                  <div className="flex justify-between gap-3 text-[14px] text-mute"><span className="truncate">{x.type === '日記' ? '日記' : `${x.type}，${x.src}`}</span><span className="shrink-0">{x.k === today ? '今日' : zhDate(x.k)}</span></div>
-                  <p className="mt-1 line-clamp-3 text-[17px]">{x.text}</p>
+                  <div className="flex justify-between gap-3 text-t14 text-mute"><span className="truncate">{x.type === '日記' ? '日記' : `${x.type}，${x.src}`}</span><span className="shrink-0">{x.k === today ? '今日' : zhDate(x.k)}</span></div>
+                  <p className="mt-1 line-clamp-3 text-t17">{x.text}</p>
                 </button>
               </li>
             ))}
@@ -98,8 +98,8 @@ function Saved() {
             {state.favorites.map((f) => (
               <li key={f.id} className="flex items-start gap-2 py-4">
                 <button className="min-w-0 flex-1 text-left" disabled={!f.open} onClick={() => go('scriptures', f.open)}>
-                  <p className="sutra line-clamp-4 text-[18px]">{f.text}</p>
-                  <p className="mt-1 text-[14px] text-mute">{f.source}</p>
+                  <p className="sutra line-clamp-4 text-t18">{f.text}</p>
+                  <p className="mt-1 text-t14 text-mute">{f.source}</p>
                 </button>
                 <button onClick={() => toggleFavorite(f)} className="btn-icon text-mute" aria-label="移除收藏"><Trash2 size={18} /></button>
               </li>
@@ -112,15 +112,39 @@ function Saved() {
   );
 }
 
+const LOOKS = [['light', '暖金'], ['dark', '夜金'], ['system', '跟隨系統']];
+const SIZES = [[0.82, '小'], [0.88, '標準'], [0.97, '大'], [1.1, '特大']];
+
+/** 外觀與字體大小，即時生效 */
+function Look() {
+  const { state, updateSettings } = useApp();
+  const { theme, textSize } = state.settings;
+  const pick = (on) => `btn !px-2 ${on ? 'bg-ink text-bg' : 'bead'}`;
+  return (
+    <section className="card">
+      <h2 className="text-t17">字體大小</h2>
+      <div className="mt-3 grid grid-cols-4 gap-2">
+        {SIZES.map(([v, name]) => <button key={v} aria-pressed={textSize === v} onClick={() => updateSettings({ textSize: v })} className={pick(textSize === v)}>{name}</button>)}
+      </div>
+      <p className="sutra mt-3 text-t20">觀自在菩薩，照見五蘊皆空。</p>
+      <h2 className="mt-5 text-t17">外觀</h2>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {LOOKS.map(([v, name]) => <button key={v} aria-pressed={theme === v} onClick={() => updateSettings({ theme: v })} className={pick(theme === v)}>{name}</button>)}
+      </div>
+    </section>
+  );
+}
+
 function Personal() {
   const { state, updateSettings, go } = useApp();
   const on = Object.values(state.reminders).filter((r) => r.on).length;
   return (
     <>
       <section className="card">
-        <label htmlFor="name" className="text-[15px] font-semibold">稱呼</label>
+        <label htmlFor="name" className="text-t15 font-semibold">稱呼</label>
         <input id="name" className="field mt-2" maxLength={20} value={state.settings.name} onChange={(e) => updateSettings({ name: e.target.value })} placeholder="你希望如何被稱呼" />
       </section>
+      <Look />
       <section className="card divide-y divide-line/10 !py-1.5">
         <Link title="禮佛提醒" sub={on ? `已開啟 ${on} 項` : '未開啟'} onClick={() => go('remind')} />
         <Link title="布施護持" sub="籌備中" onClick={() => go('give')} />
