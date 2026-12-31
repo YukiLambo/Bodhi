@@ -9,7 +9,7 @@ import Sheet from '../components/Sheet';
 import conceptMap from '../data/conceptMap.json';
 import articles from '../data/articles.json';
 import library from '../data/library.json';
-import scriptures from '../data/scriptures.json';
+import { guides as scriptures, useGuides } from '../lib/guides';
 import { loadCatalog, onlineUrl, searchCatalog } from '../lib/cbeta';
 import { addDoc, deleteDoc, getDoc, listDocs, readTextFile, searchDocs } from '../store/libraryDb';
 
@@ -80,7 +80,7 @@ function Classics() {
           {scriptures.map((x) => (
             <li key={x.id}>
               <button className="row" onClick={() => go('scriptures', { scriptureId: x.id })}>
-                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.title}</span><span className="text-t15 text-mute">{x.translator}，共 {x.sections.length} 段</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.title}</span><span className="text-t15 text-mute">{x.translator}，共 {x.count} 段</span></span>
                 <ChevronRight size={18} className="shrink-0 text-mute" />
               </button>
             </li>
@@ -531,6 +531,8 @@ function GlossaryTab({ onOpen }) {
 /* ───────── 知識庫整合搜尋 ───────── */
 const has = (q, ...fields) => fields.some((f) => (Array.isArray(f) ? f.join(' ') : f || '').toLowerCase().includes(q));
 
+const ALL_GUIDES = scriptures.map((x) => x.id);
+
 function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc }) {
   const { go } = useApp();
   const lower = q.trim().toLowerCase();
@@ -538,7 +540,8 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
   useEffect(() => {
     loadCatalog().then(setCat, () => setCat(null));
   }, []);
-  const passages = scriptures.flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.title, c.original, c.plain, c.coreInsight, ...(c.notes || []).flat()));
+  const { list, error } = useGuides(ALL_GUIDES);
+  const passages = (list || []).flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.title, c.original, c.plain, c.coreInsight, ...(c.notes || []).flat()));
   const works = useMemo(() => (cat ? searchCatalog(cat.works, q, 30) : []), [cat, q]);
   const [docHits, setDocHits] = useState(null);
   useEffect(() => {
@@ -581,7 +584,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {docHits !== null && cat !== undefined && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
+      {docHits !== null && cat !== undefined && (list || error) && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
       <Group icon={BookOpen} title="經文段落" count={passages.length}>
         {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》${c.title || `第 ${i + 1} 段`}`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>

@@ -298,7 +298,7 @@ export default function Home() {
   const guide = scriptures.find((s) => s.id === last?.id) || scriptures[0];
   const read = last?.kind === 'canon'
     ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id, j: last.j } } }
-    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.sections.length} 段` : `共 ${guide.sections.length} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
+    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
   const now = dayInfo(today).items.find((x) => x.kind !== 'temple');
   const next = now ? { ...now, k: today } : upcoming(today, 1, ['feast', 'half'])[0];
   const q = dailyQuestion(today);
