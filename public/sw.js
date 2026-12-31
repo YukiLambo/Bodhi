@@ -1,9 +1,12 @@
 /* 菩提 Bodhi Service Worker：App 殼層快取優先，支援離線使用 */
-const CACHE = 'bodhi-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
+const CACHE = 'bodhi-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './splash/start.jpg', './splash/end.jpg'];
+const VIDEO = './splash/light.mp4';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // 開場影片另行快取，失敗亦不妨礙安裝
+  caches.open(CACHE).then((c) => c.add(VIDEO)).catch(() => {});
 });
 
 self.addEventListener('activate', (e) => {
@@ -12,10 +15,35 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// 影片以 Range 分段請求，須由快取的完整檔案切出 206 回應（Safari 必需）
+async function videoResponse(req) {
+  const hit = await caches.match(req.url);
+  if (!hit) return fetch(req);
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m) return hit;
+  const blob = await hit.blob();
+  const start = Number(m[1]);
+  const end = m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${blob.size}` } });
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'video/mp4',
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${start}-${end}/${blob.size}`,
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === location.origin && url.pathname.endsWith('.mp4')) {
+    e.respondWith(videoResponse(req));
+    return;
+  }
   // 頁面導覽：網路優先，離線時回退快取
   if (req.mode === 'navigate') {
     e.respondWith(
