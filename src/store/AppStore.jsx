@@ -44,7 +44,7 @@ export function AppProvider({ children }) {
       const t = state.settings.theme;
       const dark = t === 'dark' || (t === 'system' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#0F1011' : '#FFFFFF'));
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1A1107' : '#FAF0DA'));
     };
     apply();
     mq.addEventListener('change', apply);

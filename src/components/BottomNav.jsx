@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { House, BookOpen, SquareCheckBig, PenLine, User } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 
@@ -31,7 +31,15 @@ function Lens({ target }) {
     <svg className="absolute h-0 w-0" aria-hidden="true">
       <filter id="liquid-lens" x="0" y="0" width={w} height={h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
         <feImage href={`data:image/svg+xml,${encodeURIComponent(map)}`} x="0" y="0" width={w} height={h} result="map" />
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="-36" xChannelSelector="R" yChannelSelector="G" />
+        {/* 三原色折射幅度略有不同，邊緣出現輕微色散 */}
+        {[[-54, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', 'r'], [-48, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', 'g'], [-42, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', 'b']].map(([scale, matrix, id]) => (
+          <Fragment key={id}>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale={scale} xChannelSelector="R" yChannelSelector="G" result={`d${id}`} />
+            <feColorMatrix in={`d${id}`} type="matrix" values={matrix} result={id} />
+          </Fragment>
+        ))}
+        <feBlend in="r" in2="g" mode="screen" result="rg" />
+        <feBlend in="rg" in2="b" mode="screen" />
       </filter>
     </svg>
   );
@@ -53,7 +61,7 @@ export default function BottomNav() {
             <button
               key={id}
               onClick={() => go(id)}
-              className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-[12px] ${active ? 'fill font-semibold' : 'font-medium'}`}
+              className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-[12px] ${active ? 'bead font-semibold' : 'font-medium'}`}
               aria-current={active ? 'page' : undefined}
             >
               <Icon size={23} strokeWidth={active ? 2.1 : 1.7} />

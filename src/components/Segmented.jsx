@@ -9,7 +9,7 @@ export default function Segmented({ options, value, onChange, className = '' }) 
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 text-[15px] font-medium ${active ? 'bg-ink text-bg' : 'fill'}`}
+            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 text-[15px] font-medium ${active ? 'bg-ink text-bg' : 'bead'}`}
           >
             {o.label}
           </button>

@@ -2,59 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────── 色彩：白底、黑字、淺灰；淡金只用於標示佛日 ───────── */
+/* ───────── 色彩：暖金紙底、米白卡片、深棕文字；金箔只用於每日一偈 ───────── */
 @layer base {
   :root {
-    --bg: 255 255 255;
-    --card: 255 255 255;
-    --ink: 17 18 20;
-    --mute: 95 98 101;
-    --accent: 17 18 20;
-    --dai: 95 98 101;
-    --gold: 168 127 20;
-    --line: 17 18 20;
-    --line-a: 0.08;
-    --card-a: 0.88;
-    --fill: rgb(118 118 128 / 0.11);
-    --glass-1: rgb(255 255 255 / 0.84);
-    --glass-2: rgb(255 255 255 / 0.7);
-    --glass-edge: rgb(60 64 67 / 0.13);
-    --glass-hi: rgb(255 255 255 / 0.95);
-    --glass-solid: rgb(255 255 255 / 0.96);
+    --bg: 255 246 222;
+    --card: 255 251 241;
+    --ink: 43 26 8;
+    --mute: 102 72 34;
+    --accent: 43 26 8;
+    --dai: 98 66 26;
+    --gold: 150 98 10;
+    --line: 92 58 16;
+    --line-a: 0.15;
+    --card-a: 0.94;
+    --fill: rgb(176 124 40 / 0.15);
+    --glass-1: rgb(255 251 240 / 0.66);
+    --glass-2: rgb(255 243 216 / 0.46);
+    --glass-edge: rgb(150 104 32 / 0.24);
+    --glass-hi: rgb(255 252 238 / 0.95);
+    --glass-solid: rgb(255 245 220 / 0.97);
+    --pane: linear-gradient(160deg, rgb(255 253 247 / 0.8), rgb(255 250 238 / 0.62) 55%, rgb(255 252 244 / 0.74));
+    --pane-verse: linear-gradient(165deg, rgb(255 252 243 / 0.7), rgb(255 247 228 / 0.42));
+    --hand: 0.3;
+    --bead: linear-gradient(180deg, rgb(255 253 246 / 0.7), rgb(255 246 224 / 0.32));
+    --rim: linear-gradient(140deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.25) 28%, rgb(196 146 60 / 0.3) 55%, rgb(255 255 255 / 0.3) 76%, rgb(255 255 255 / 0.95));
+    --page: #f3e6c8;
+    --veil: linear-gradient(rgb(253 246 231 / 0.66), rgb(253 246 231 / 0.74));
+    --veil-read: linear-gradient(rgb(253 247 234 / 0.86), rgb(253 247 234 / 0.9));
+    --shade: 130 84 20;
     color-scheme: light;
   }
   .dark {
-    --bg: 15 16 17;
-    --card: 28 29 31;
-    --ink: 242 242 243;
-    --mute: 165 167 171;
-    --accent: 242 242 243;
-    --dai: 180 182 186;
-    --gold: 222 190 112;
-    --line: 255 255 255;
-    --line-a: 0.1;
-    --card-a: 0.92;
-    --fill: rgb(150 150 160 / 0.2);
-    --glass-1: rgb(58 60 64 / 0.8);
-    --glass-2: rgb(38 40 43 / 0.72);
-    --glass-edge: rgb(255 255 255 / 0.12);
-    --glass-hi: rgb(255 255 255 / 0.22);
-    --glass-solid: rgb(38 40 43 / 0.97);
+    --bg: 26 17 7;
+    --card: 44 31 15;
+    --ink: 250 236 205;
+    --mute: 208 180 132;
+    --accent: 250 236 205;
+    --dai: 208 180 132;
+    --gold: 232 190 96;
+    --line: 240 204 130;
+    --line-a: 0.16;
+    --card-a: 0.9;
+    --fill: rgb(232 190 96 / 0.15);
+    --glass-1: rgb(96 70 34 / 0.62);
+    --glass-2: rgb(56 39 17 / 0.56);
+    --glass-edge: rgb(240 204 130 / 0.2);
+    --glass-hi: rgb(255 226 160 / 0.25);
+    --glass-solid: rgb(56 40 19 / 0.97);
+    --pane: linear-gradient(160deg, rgb(78 57 28 / 0.72), rgb(44 31 15 / 0.7) 55%, rgb(56 40 19 / 0.74));
+    --pane-verse: linear-gradient(165deg, rgb(84 61 29 / 0.6), rgb(48 34 16 / 0.5));
+    --hand: 0.3;
+    --bead: linear-gradient(180deg, rgb(250 220 150 / 0.2), rgb(250 220 150 / 0.09));
+    --rim: linear-gradient(140deg, rgb(255 234 184 / 0.6), rgb(255 234 184 / 0.08) 30%, rgb(255 234 184 / 0.05) 70%, rgb(255 234 184 / 0.38));
+    --page: #1a1107;
+    --veil: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86));
+    --veil-read: linear-gradient(rgb(22 14 5 / 0.9), rgb(22 14 5 / 0.94));
+    --shade: 0 0 0;
     color-scheme: dark;
   }
 
-  html { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; background: var(--page); }
   body {
-    @apply bg-bg text-ink font-sans leading-body antialiased;
+    @apply text-ink font-sans leading-body antialiased;
     min-height: 100dvh;
   }
-  /* 背景：極淡的水面蓮花；深色模式不顯示 */
+  /* 背景：極淡的金箔紋理；閱讀經文時（.reading）更淡 */
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: linear-gradient(rgb(255 255 255 / 0.84), rgb(255 255 255 / 0.84)), url('/bg.jpg') center / cover;
+    background: var(--veil), url('/gold.jpg') center / cover;
   }
-  .dark body::before { display: none; }
+  .reading body::before { background: var(--veil-read), url('/gold.jpg') center / cover; }
   h1, h2, h3 { font-weight: 700; }
   ::selection { background: rgb(var(--gold) / 0.28); }
   input, textarea, select { font: inherit; color: inherit; }
@@ -63,28 +81,62 @@
 }
 
 @layer components {
-  /* 液態玻璃：只用於浮動的導覽與控制元件。未支援背景模糊時改用近乎實色 */
+  /*
+   * 液態玻璃
+   * .glass 浮動元件：背景模糊（Chromium 另加折射與色散）、邊緣高光
+   * .card  卡片：透光面板與邊緣高光；底圖本身柔和，不需逐張模糊，捲動保持流暢
+   * .bead  小型控制元件：玻璃珠質感
+   */
   .glass {
+    position: relative;
     background: var(--glass-solid);
-    border: 1px solid var(--glass-edge);
-    box-shadow: 0 8px 30px rgb(0 0 0 / 0.12), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+    box-shadow: 0 10px 30px rgb(var(--shade) / 0.2), 0 1px 3px rgb(var(--shade) / 0.12), inset 0 1px 1px var(--glass-hi), inset 0 -6px 12px rgb(255 255 255 / 0.12);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
       background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+      backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
     }
-    .refract .glass-lens { backdrop-filter: url(#liquid-lens) blur(12px) saturate(180%); }
+    .refract .glass-lens { backdrop-filter: blur(8px) url(#liquid-lens) saturate(170%); }
   }
-  .glass-thick { background: linear-gradient(180deg, rgb(var(--card) / 0.97), rgb(var(--card) / 0.93)) !important; }
-  @media (prefers-reduced-transparency: reduce) {
-    .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
+  .glass-thick { background: linear-gradient(180deg, rgb(var(--card) / 0.95), rgb(var(--card) / 0.88)) !important; }
   .card {
     @apply rounded-card p-5;
-    background: rgb(var(--card) / var(--card-a));
-    box-shadow: 0 1px 18px rgb(0 0 0 / 0.05);
+    position: relative;
+    background: var(--pane);
+    box-shadow: 0 8px 26px rgb(var(--shade) / 0.12), inset 0 1px 1px var(--glass-hi);
+  }
+  /* 邊緣高光：左上及右下受光 */
+  .glass::after, .card::after, .leaf::after {
+    content: '';
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    padding: 1.3px;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .bead {
+    background: var(--bead);
+    box-shadow: 0 2px 8px rgb(var(--shade) / 0.12), inset 0 1px 1px var(--glass-hi), inset 0 0 0 1px var(--glass-edge);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .card { background: rgb(var(--card)); }
+  }
+  @media (prefers-contrast: more) { .card { background: rgb(var(--card)); } }
+  /* 每日一偈：透光玻璃，內有淡淡的佛手 */
+  .leaf {
+    position: relative; isolation: isolate; overflow: hidden;
+    background: var(--pane-verse);
+    box-shadow: 0 10px 30px rgb(var(--shade) / 0.14), inset 0 1px 1px var(--glass-hi);
+  }
+  .leaf::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url('/hand.webp') right -64px top 46% / auto 128% no-repeat;
+    opacity: var(--hand);
   }
   .hairline { border-color: rgb(var(--line) / var(--line-a)); }
   .fill { background: var(--fill); }
@@ -94,7 +146,7 @@
     @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 py-2 text-[15px] font-medium transition-transform duration-200 select-none active:scale-[0.97];
   }
   .btn-primary { @apply btn bg-ink text-bg; }
-  .btn-ghost { @apply btn text-ink; background: var(--fill); }
+  .btn-ghost { @apply btn bead text-ink; }
   .btn-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-full; }
   .chip {
     @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px];
