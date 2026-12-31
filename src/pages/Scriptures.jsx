@@ -14,13 +14,13 @@ function Section({ s, index, picked, layer, mark, onPick, scale }) {
   return (
     <article id={`sec-${index}`} className="scroll-mt-24">
       <button onClick={() => onPick(index)} aria-pressed={picked} className={`-mx-3 flex w-[calc(100%+24px)] gap-3 rounded-2xl px-3 py-2 text-left ${picked ? 'fill' : ''}`}>
-        <span className="num pt-[0.75em] text-[13px] text-mute">{index + 1}</span>
-        <span className="sutra flex-1" style={{ fontSize: `${20 * scale}px` }}>
+        <span className="num pt-[0.75em] text-t13 text-mute">{index + 1}</span>
+        <span className="sutra flex-1" style={{ fontSize: `calc(${20 * scale}px * var(--fs))` }}>
           <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}>{s.original}</span>
         </span>
       </button>
-      {layer.plain && <p className="ml-6 mt-1 text-mute" style={{ fontSize: `${16 * scale}px` }}>{s.plain}</p>}
-      {mark?.note && <p className="ml-6 mt-2 border-l-2 border-ink/30 pl-3 text-[15px]">{mark.note}</p>}
+      {layer.plain && <p className="ml-6 mt-1 text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}>{s.plain}</p>}
+      {mark?.note && <p className="ml-6 mt-2 border-l-2 border-ink/30 pl-3 text-t15">{mark.note}</p>}
     </article>
   );
 }
@@ -66,16 +66,16 @@ function Reader({ scripture, focusIndex }) {
         </div>
       </div>
       <header className="py-6">
-        <h1 className="text-[26px] leading-tight">{scripture.title}</h1>
-        <p className="mt-1.5 text-[15px] text-mute">{scripture.translator}</p>
-        <p className="mt-4 text-[15px] text-mute">{scripture.intro}</p>
+        <h1 className="text-t26 leading-tight">{scripture.title}</h1>
+        <p className="mt-1.5 text-t15 text-mute">{scripture.translator}</p>
+        <p className="mt-4 text-t15 text-mute">{scripture.intro}</p>
       </header>
       <div className="space-y-4">
         {scripture.sections.map((x, i) => (
           <Section key={i} s={x} index={i} picked={picked === i && !zen} layer={{ plain: showPlain }} mark={state.marks[idOf(i)]} onPick={onPick} scale={fontScale} />
         ))}
       </div>
-      <p className="py-10 text-[14px] text-mute">出處：{scripture.source}</p>
+      <p className="py-10 text-t14 text-mute">出處：{scripture.source}</p>
 
       {s && !zen && (
         <ReadPanel
@@ -92,11 +92,11 @@ function Reader({ scripture, focusIndex }) {
       )}
       <Sheet open={sheet === 'insight'} onClose={() => setSheet(null)} title="核心真諦">
         {s && (
-          <div className="space-y-5 text-[16px]">
-            <p className="sutra text-[18px]">{s.original}</p>
+          <div className="space-y-5 text-t16">
+            <p className="sutra text-t18">{s.original}</p>
             <p>{s.coreInsight}</p>
             <div className="fill rounded-2xl p-4">
-              <div className="mb-1 flex items-center gap-1.5 text-[15px] font-semibold"><CircleQuestionMark size={17} /> 生活一問</div>
+              <div className="mb-1 flex items-center gap-1.5 text-t15 font-semibold"><CircleQuestionMark size={17} /> 生活一問</div>
               <p>{s.reflectionPrompt}</p>
               <button className="btn-primary mt-3" onClick={() => go('journal', { prompt: s.reflectionPrompt, from: `《${scripture.shortTitle}》第 ${picked + 1} 段` })}>寫進日記</button>
             </div>

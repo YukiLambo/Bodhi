@@ -17,8 +17,8 @@ function Row({ title, desc, children }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3.5">
       <div className="min-w-0">
-        <div className="text-[15px]">{title}</div>
-        {desc && <div className="mt-0.5 text-[13px] text-mute">{desc}</div>}
+        <div className="text-t15">{title}</div>
+        {desc && <div className="mt-0.5 text-t13 text-mute">{desc}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -27,7 +27,7 @@ function Row({ title, desc, children }) {
 
 export default function Settings() {
   const { state, updateSettings, importData, resetAll, notify, back } = useApp();
-  const { theme, template, scoring, customItems } = state.settings;
+  const { template, scoring, customItems } = state.settings;
   const [newItem, setNewItem] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
   const fileRef = useRef();
@@ -59,15 +59,6 @@ export default function Settings() {
     <div className="space-y-5 pb-6">
       <PageHeader title="設定與備份" onBack={() => back('mine')} />
 
-      <section className="card">
-        <h2 className="mb-3 text-[19px]">外觀</h2>
-        <div className="grid grid-cols-3 gap-2">
-          {[['system', '跟隨系統'], ['light', '淺色'], ['dark', '深色']].map(([id, name]) => (
-            <button key={id} aria-pressed={theme === id} onClick={() => updateSettings({ theme: id })} className={`btn ${theme === id ? 'bg-ink text-bg' : 'fill'}`}>{name}</button>
-          ))}
-        </div>
-      </section>
-
       {canVibrate() && (
         <section className="card">
           <Row title="呼吸震動" desc="情緒急救時，以震動引導吸氣和吐氣">
@@ -77,7 +68,7 @@ export default function Settings() {
       )}
 
       <section className="card">
-        <h2 className="mb-3 text-[19px]">日記範本</h2>
+        <h2 className="mb-3 text-t19">日記範本</h2>
         <div className="space-y-2.5">
           {TEMPLATES.map((t) => (
             <button key={t.id} onClick={() => updateSettings({ template: t.id })} className={`w-full rounded-2xl border p-4 text-left ${template === t.id ? 'border-ink' : 'hairline'}`}>
@@ -86,9 +77,9 @@ export default function Settings() {
                   {template === t.id && <span className="h-2 w-2 rounded-full bg-accent" />}
                 </span>
                 <span className="tracking-sutra">{t.name}</span>
-                {t.tag && <span className="chip !py-0 text-[12px] text-mute">{t.tag}</span>}
+                {t.tag && <span className="chip !py-0 text-t12 text-mute">{t.tag}</span>}
               </div>
-              <p className="mt-1.5 pl-6 text-[13px] leading-relaxed text-mute">{t.desc}</p>
+              <p className="mt-1.5 pl-6 text-t13 leading-relaxed text-mute">{t.desc}</p>
             </button>
           ))}
         </div>
@@ -103,10 +94,10 @@ export default function Settings() {
 
         {template === 'custom' && (
           <div className="mt-4 border-t hairline pt-4">
-            <div className="mb-2 text-[15px]">自訂每日追蹤項目</div>
+            <div className="mb-2 text-t15">自訂每日追蹤項目</div>
             <ul className="space-y-1.5">
               {customItems.map((c) => (
-                <li key={c.id} className="flex items-center justify-between rounded-xl fill px-3.5 py-2 text-[15px]">
+                <li key={c.id} className="flex items-center justify-between rounded-xl fill px-3.5 py-2 text-t15">
                   {c.label}
                   <button className="p-1 text-mute hover:text-ink" onClick={() => updateSettings({ customItems: customItems.filter((x) => x.id !== c.id) })} aria-label={`移除 ${c.label}`}>
                     <X size={15} className="icon" />
@@ -125,8 +116,8 @@ export default function Settings() {
       </section>
 
       <section className="card">
-        <h2 className="mb-1 text-[19px]">資料與備份</h2>
-        <p className="text-[13px] leading-relaxed text-mute">
+        <h2 className="mb-1 text-t19">資料與備份</h2>
+        <p className="text-t13 leading-relaxed text-mute">
           日記、心情、筆記、計劃與設定僅儲存在此裝置的瀏覽器中（目前共 <span className="num">{entryCount}</span> 天日記）。建議定期匯出備份。
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -145,7 +136,7 @@ export default function Settings() {
             </button>
           ) : (
             <div className="rounded-2xl border border-[#B4553F]/40 p-4">
-              <p className="text-[15px]">確定要清空所有日記、收藏與設定嗎？此動作無法復原，建議先匯出備份。（「我的典藏」匯入的文件不受影響。）</p>
+              <p className="text-t15">確定要清空所有日記、收藏與設定嗎？此動作無法復原，建議先匯出備份。（「我的典藏」匯入的文件不受影響。）</p>
               <div className="mt-3 flex gap-2">
                 <button className="btn-ghost flex-1" onClick={() => setConfirmClear(false)}>取消</button>
                 <button className="btn flex-1 bg-[#B4553F] text-white" onClick={() => { resetAll(); setConfirmClear(false); notify('本地資料已清空'); }}>
@@ -157,8 +148,8 @@ export default function Settings() {
         </div>
       </section>
 
-      <section className="card text-[13px] leading-relaxed text-mute">
-        <div className="mb-1.5 flex items-center gap-1.5 text-[15px] text-ink">
+      <section className="card text-t13 leading-relaxed text-mute">
+        <div className="mb-1.5 flex items-center gap-1.5 text-t15 text-ink">
           <Info size={15} className="icon" /> 關於菩提 Bodhi
         </div>
         <p>《心經》採玄奘大師譯本。白話翻譯、核心真諦與佛學心理學短文為導讀性質的現代詮釋，僅供學習與自我覺察參考，不能取代專業心理諮商或醫療。若情緒長期困擾，請尋求專業協助。</p>

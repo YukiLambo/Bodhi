@@ -27,7 +27,7 @@ export default function Sheet({ open, onClose, title, eyebrow, children, footer,
         <div className="flex items-start justify-between gap-3 px-6 pt-4 pb-2">
           <div className="min-w-0">
             {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
-            {title && <h2 className="text-xl">{title}</h2>}
+            {title && <h2 className="text-t20">{title}</h2>}
           </div>
           <button onClick={onClose} className="btn-icon fill" aria-label="關閉">
             <X size={18} className="icon" />

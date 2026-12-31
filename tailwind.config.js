@@ -23,6 +23,8 @@ export default {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
         num: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', 'sans-serif'],
       },
+      // 字級：t15 = 15px × 使用者選擇的比例
+      fontSize: Object.fromEntries(Array.from({ length: 34 }, (_, i) => [`t${i + 11}`, `calc(${i + 11}px * var(--fs))`])),
       borderRadius: { card: '22px', xl2: '24px' },
       transitionTimingFunction: { zen: 'cubic-bezier(0.45, 0, 0.55, 1)' },
       transitionDuration: { 400: '400ms', 500: '500ms', 600: '600ms' },
