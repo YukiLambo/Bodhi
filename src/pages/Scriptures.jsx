@@ -1,25 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { AArrowDown, AArrowUp, BookA, ChevronLeft, CircleQuestionMark, Languages, Lightbulb } from 'lucide-react';
+import { AArrowDown, AArrowUp, BookOpenText, ChevronLeft, ChevronRight, CircleQuestionMark, Languages, NotebookText } from 'lucide-react';
 import { useApp } from '../store/AppStore';
-import GlossarySheet from '../components/GlossarySheet';
 import ReadPanel, { useReading } from '../components/ReadPanel';
 import Sheet from '../components/Sheet';
 import Canon from './Canon';
 import Knowledge from './Knowledge';
 import scriptures from '../data/scriptures.json';
-import { segmentText } from '../lib/glossary';
+import { glossaryByTerm } from '../lib/glossary';
 
 /* ───────── 附導讀的經典 ───────── */
-function Section({ s, index, picked, layer, mark, onPick, scale }) {
+function Section({ s, index, picked, layer, mark, onPick, onNotes, scale }) {
   return (
     <article id={`sec-${index}`} className="scroll-mt-24">
+      {s.title && <h2 className="mb-1 pt-4 text-t15 text-gold">{s.title}</h2>}
       <button onClick={() => onPick(index)} aria-pressed={picked} className={`-mx-3 flex w-[calc(100%+24px)] gap-3 rounded-2xl px-3 py-2 text-left ${picked ? 'fill' : ''}`}>
         <span className="num pt-[0.75em] text-t13 text-mute">{index + 1}</span>
-        <span className="sutra flex-1" style={{ fontSize: `calc(${20 * scale}px * var(--fs))` }}>
+        <span className="sutra flex-1 whitespace-pre-line" style={{ fontSize: `calc(${20 * scale}px * var(--fs))` }}>
           <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}>{s.original}</span>
         </span>
       </button>
-      {layer.plain && <p className="ml-6 mt-1 text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}>{s.plain}</p>}
+      {layer.plain && <p className="ml-6 mt-1 whitespace-pre-line text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}>{s.plain}</p>}
+      <button className="ml-3 flex min-h-[44px] items-center gap-1.5 px-3 text-t14 font-medium text-dai" onClick={() => onNotes(index)}><NotebookText size={16} /> 註釋與見解</button>
       {mark?.note && <p className="ml-6 mt-2 border-l-2 border-ink/30 pl-3 text-t15">{mark.note}</p>}
     </article>
   );
@@ -29,8 +30,7 @@ function Reader({ scripture, focusIndex }) {
   const { state, updateSettings, logActivity, patch, back, go } = useApp();
   const { fontScale, showPlain } = state.settings;
   const { picked, zen, pick, hide, close } = useReading();
-  const [term, setTerm] = useState(null);
-  const [sheet, setSheet] = useState(null); // insight | terms
+  const [open, setOpen] = useState(null); // 正在看註釋的段落
   const logged = useRef(false);
   const idOf = (i) => `${scripture.id}-${i}`;
   const remember = (i) => patch('lastRead', { kind: 'guide', id: scripture.id, i });
@@ -50,7 +50,8 @@ function Reader({ scripture, focusIndex }) {
 
   const setScale = (d) => updateSettings({ fontScale: Math.min(1.4, Math.max(0.85, +(fontScale + d).toFixed(2))) });
   const s = picked != null ? scripture.sections[picked] : null;
-  const terms = s ? segmentText(s.original, s.glossaryKeys).filter((x) => x.term).map((x) => x.term) : [];
+  const n = open != null ? scripture.sections[open] : null;
+  const words = n ? [...(n.glossaryKeys || []).map((k) => [k, glossaryByTerm[k].explanation]), ...(n.notes || [])] : [];
   const onPick = (i) => {
     pick(i);
     remember(i);
@@ -72,10 +73,14 @@ function Reader({ scripture, focusIndex }) {
       </header>
       <div className="space-y-4">
         {scripture.sections.map((x, i) => (
-          <Section key={i} s={x} index={i} picked={picked === i && !zen} layer={{ plain: showPlain }} mark={state.marks[idOf(i)]} onPick={onPick} scale={fontScale} />
+          <Section key={i} s={x} index={i} picked={picked === i && !zen} layer={{ plain: showPlain }} mark={state.marks[idOf(i)]} onPick={onPick} onNotes={setOpen} scale={fontScale} />
         ))}
       </div>
-      <p className="py-10 text-t14 text-mute">出處：{scripture.source}</p>
+      <div className="space-y-2 py-10 text-t14 text-mute">
+        <p>經文出處：{scripture.source}（CBETA）。{scripture.foot}</p>
+        <p>白話、註釋與見解由 AI 協助撰寫，供初讀參考，不能取代法師講解；古德註疏逐字引自大藏經。</p>
+        <button className="btn-ghost" onClick={() => go('scriptures', { canon: { w: scripture.cbeta } })}><BookOpenText size={18} /> 大藏經原文與歷代註疏</button>
+      </div>
 
       {s && !zen && (
         <ReadPanel
@@ -85,30 +90,43 @@ function Reader({ scripture, focusIndex }) {
           onClose={close}
           extra={[
             { Icon: Languages, label: '白話', on: showPlain, act: () => updateSettings({ showPlain: !showPlain }) },
-            { Icon: Lightbulb, label: '真諦', act: () => setSheet('insight') },
-            { Icon: BookA, label: '名詞', act: () => setSheet('terms') },
+            { Icon: NotebookText, label: '註釋', act: () => setOpen(picked) },
           ]}
         />
       )}
-      <Sheet open={sheet === 'insight'} onClose={() => setSheet(null)} title="核心真諦">
-        {s && (
-          <div className="space-y-5 text-t16">
-            <p className="sutra text-t18">{s.original}</p>
-            <p>{s.coreInsight}</p>
-            <div className="fill rounded-2xl p-4">
-              <div className="mb-1 flex items-center gap-1.5 text-t15 font-semibold"><CircleQuestionMark size={17} /> 生活一問</div>
-              <p>{s.reflectionPrompt}</p>
-              <button className="btn-primary mt-3" onClick={() => go('journal', { prompt: s.reflectionPrompt, from: `《${scripture.shortTitle}》第 ${picked + 1} 段` })}>寫進日記</button>
-            </div>
+      <Sheet open={!!n} onClose={() => setOpen(null)} tall eyebrow={n?.title || `第 ${open + 1} 段`} title="註釋與見解">
+        {n && (
+          <div className="space-y-7 text-t16">
+            <p className="sutra whitespace-pre-line text-t18">{n.original}</p>
+            <section>
+              <h3 className="text-t17">白話</h3>
+              <p className="mt-2 whitespace-pre-line leading-body">{n.plain}</p>
+            </section>
+            <section>
+              <h3 className="text-t17">字詞註釋</h3>
+              <dl className="mt-2 space-y-3 leading-body">
+                {words.map(([w, x]) => <div key={w}><dt className="font-semibold text-dai">{w}</dt><dd>{x}</dd></div>)}
+              </dl>
+            </section>
+            <section>
+              <h3 className="text-t17">見解</h3>
+              <p className="mt-2 leading-body">{n.coreInsight}</p>
+            </section>
+            {n.ancient && (
+              <section>
+                <h3 className="text-t17">古德註疏</h3>
+                <blockquote className="sutra mt-2 border-l-2 border-gold/60 pl-3 text-t17">{n.ancient.text}</blockquote>
+                <button className="mt-1 flex min-h-[44px] items-center gap-1 text-left text-t14 text-dai" onClick={() => go('scriptures', { canon: n.ancient.open })}>{n.ancient.by}《{n.ancient.title}》<ChevronRight size={16} className="shrink-0" /></button>
+              </section>
+            )}
+            <section className="fill rounded-2xl p-4">
+              <h3 className="mb-1 flex items-center gap-1.5 text-t15"><CircleQuestionMark size={17} /> 生活一問</h3>
+              <p>{n.reflectionPrompt}</p>
+              <button className="btn-primary mt-3" onClick={() => go('journal', { prompt: n.reflectionPrompt, from: `《${scripture.shortTitle}》${n.title || `第 ${open + 1} 段`}` })}>寫進日記</button>
+            </section>
           </div>
         )}
       </Sheet>
-      <Sheet open={sheet === 'terms'} onClose={() => setSheet(null)} title="本段名詞">
-        {terms.length ? (
-          <div className="flex flex-wrap gap-2">{terms.map((t) => <button key={t} className="btn-ghost" onClick={() => { setSheet(null); setTerm(t); }}>{t}</button>)}</div>
-        ) : <p className="py-4 text-mute">本段沒有收錄名詞。</p>}
-      </Sheet>
-      <GlossarySheet term={term} onClose={() => setTerm(null)} />
     </div>
   );
 }

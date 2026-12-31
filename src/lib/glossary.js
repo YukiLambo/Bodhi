@@ -40,3 +40,20 @@ export function segmentText(text, keys = []) {
   if (cur < text.length) out.push({ text: text.slice(cur) });
   return out;
 }
+
+/** 找出一段經文中出現的名詞，依出現次序排列；較長的名詞優先 */
+export function termsIn(text) {
+  const taken = new Array(text.length).fill(false);
+  const at = {};
+  glossary
+    .flatMap((g) => (g.find || g.match || []).map((m) => [g.term, m]))
+    .sort((a, b) => b[1].length - a[1].length)
+    .forEach(([term, m]) => {
+      for (let i = text.indexOf(m); i !== -1; i = text.indexOf(m, i + m.length)) {
+        if (taken[i] || taken[i + m.length - 1]) continue;
+        taken.fill(true, i, i + m.length);
+        at[term] = Math.min(at[term] ?? i, i);
+      }
+    });
+  return Object.keys(at).sort((a, b) => at[a] - at[b]);
+}

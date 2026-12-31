@@ -65,7 +65,7 @@ function TabFace({ tab: { id, label, Icon }, on, settings }) {
   const stroke = on ? 2.1 : 1.7;
   return (
     <>
-      {id === 'mine' ? <Avatar settings={settings} stroke={stroke} className="h-[23px] w-[23px] border-2 text-[11px] font-bold leading-none" /> : <Icon size={23} strokeWidth={stroke} />}
+      {id === 'mine' ? <Avatar settings={settings} className="h-[23px] w-[23px] border-2" /> : <Icon size={23} strokeWidth={stroke} />}
       <span>{label}</span>
     </>
   );
