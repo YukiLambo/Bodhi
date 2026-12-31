@@ -24,12 +24,22 @@ npm run preview   # 預覽建置結果
 | 頁面 | 內容 |
 | --- | --- |
 | 開場動畫 | 「晨光漸照」8 秒影片：黎明暗色 → 光自樹間灑落 → 照亮佛陀並浮現題字 → 淡出入頁；輕觸可略過；未能播放影片時改用靜態畫面 |
-| 修持（首頁） | 每日一偈（橫排／直排、收藏、分享）、當下覺察／情緒急救三步驟（狀態選擇 → 10 秒蓮花呼吸 → 經文真諦與小行動）、每週微練習打卡、連續修持天數 |
-| 經典 | 《心經》玄奘譯本全文九段；每段可切換 ① 白話翻譯 ② 核心真諦 ③ 生活一問；名詞辭典底部卡片；字體大小、白話顯示切換、金句收藏；「寫進今日日記」跨頁帶入提問 |
-| 大藏經（經典頁內） | CBETA 典籍全文：依官方部類目錄瀏覽，搜尋經名／譯者／編號，逐卷橫排閱讀，含目次、夾注、校注、單部全文搜尋、收藏與續讀；讀過的卷可離線重讀 |
-| 知識庫 | 整合搜尋（概念、辭典、短文、書目、我的典藏全文一次搜尋）；三階概念地圖（含金剛乘節點，連結經文與書目）；佛學心理學短文（可寫下讀後心得至日記）；名詞辭典分頁；典藏資料庫（17 筆書目，密乘儀軌標示「需傳承」；可從書目匯入原文並直接閱讀） |
-| 日記 | 感恩隨喜、今日覺察、功德善行、省察與轉念、生活一問；居士精進版（早晚課、五戒自省、功過格）與完全自訂模板；存檔時對誠實的覺察給予溫和回饋；日曆以三色微光點回顧，點擊日期滑出詳情，並依月度高頻習氣推薦短文 |
-| 設定 | 宣紙晨光／古剎幽光雙主題、模板切換與自訂項目、JSON 匯出／還原、清空本地資料 |
+| 今日 | 每日一偈（365 則，附農曆、讚、留言、分享、收藏）、繼續讀經、臨近佛日、情緒急救、今日一問；「本週」分頁有微練習與進行中的計劃 |
+| 經藏 | 一個搜尋框同時查找經文段落、CBETA 典籍、概念、辭典、短文、書目與我的典藏；書目可直接連到大藏經原典。閱讀時輕觸段落顯示工具列（白話、真諦、名詞、筆記、標示、收藏、複製、分享），可隱藏 |
+| 計劃 | 九個修行計劃：持戒素食、讀誦、念佛禪修、禮佛發願；初一十五與六齋日計劃按農曆安排 |
+| 日記 | 月曆（農曆、佛日、法會、心情顏色）、今日一問、心情與日記同在一頁，輸入後自動儲存 |
+| 我的 | 修持統計、記錄、收藏、禮佛提醒（App 內通知及匯出 .ics 至手機日曆）、布施護持（示範，未開放）、設定與備份 |
+
+外觀：白底黑字、系統字體，玻璃效果只用於浮動導覽與控制元件；經文用宋體。支援淺色、深色及跟隨系統。
+
+### 每年需要更新
+
+- `src/lib/calendar.js`：農曆月表涵蓋至 2028-01-25；寺院活動以寺院公布為準。
+- `src/data/funds.js`：布施內容為示範。取得寺方資料後填寫，再把 `OPEN` 改為 `true`。
+
+## Firebase
+
+`src/data/firebase.json` 是公開的網頁設定。讚、分享用匿名登入，留言用 Google 登入；權限由 `firestore.rules` 控制，修改後須在 Firebase 主控台重新發布。無法連線時，讚與留言只記在本機。舉報寫入 `reports` 集合，需在主控台查看。日記與筆記不會上傳。
 
 ## 專案結構
 
@@ -37,14 +47,14 @@ npm run preview   # 預覽建置結果
 public/
   manifest.webmanifest  sw.js  icons/
 src/
-  main.jsx  App.jsx  index.css        # 進入點、頁面殼層、設計系統（雙模式色彩變數、毛玻璃、微光、動畫）
-  components/                          # BottomNav、Sheet（底部卡片）、Splash、LotusBreath、Segmented、Toast…
-  pages/                               # Home、Scriptures、Knowledge、Journal、Settings
+  main.jsx  App.jsx  index.css        # 進入點、頁面殼層、設計系統（色彩變數、玻璃、動畫）
+  components/                          # BottomNav、Sheet（底部卡片）、Splash、ReadPanel（閱讀工具列）、Segmented、Toast…
+  pages/                               # Home、Scriptures、Canon、Knowledge、Plans、Journal、Mine、Remind、Give、Settings
   store/
     AppStore.jsx                       # 全域狀態 + localStorage 持久化
     schema.js                          # 資料結構定義（預留 Firestore 路徑對應）
     libraryDb.js                       # 「我的典藏」IndexedDB 全文資料庫
-  lib/                                 # 日期、辭典斷詞、分享／下載工具
+  lib/                                 # 日期、農曆、提醒、計劃進度、Firebase、辭典、分享
   data/                                # 靜態 JSON 資料庫
     scriptures.json  glossary.json  conceptMap.json  emergencyKit.json
     articles.json  microPractices.json  dailyVerses.json  library.json
@@ -55,7 +65,7 @@ tailwind.config.js                     # 色彩 token 對應 CSS 變數、字體
 
 - **localStorage**（key `jz.v1`）：設定、收藏、日記（`entries[yyyy-MM-dd]`）、活動紀錄（`activity[yyyy-MM-dd]`：讀經、微練習、情緒急救）。
 - **IndexedDB**（`jz-library`）：使用者自行匯入的經典文字檔全文，僅存在本機。
-- **未來串接 Firestore**：`users/{uid}`（settings、favorites）、`users/{uid}/entries/{date}`、`users/{uid}/activity/{date}`；每筆皆帶 `updatedAt`，便於增量同步。
+- 另有 `moods`、`marks`（筆記與標示）、`plans`、`reminders`、`gives`，同樣只存於本機。
 
 ## 大藏經資料庫（CBETA）
 

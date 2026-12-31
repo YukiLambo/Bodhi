@@ -1,31 +1,63 @@
-import { Flower2, BookOpen, Library, CalendarDays, Settings2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { House, BookOpen, SquareCheckBig, PenLine, User } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 
 export const TABS = [
-  { id: 'home', label: '修持', Icon: Flower2 },
-  { id: 'scriptures', label: '經典', Icon: BookOpen },
-  { id: 'knowledge', label: '知識庫', Icon: Library },
-  { id: 'journal', label: '日記', Icon: CalendarDays },
-  { id: 'settings', label: '設定', Icon: Settings2 },
+  { id: 'home', label: '今日', Icon: House },
+  { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge'] },
+  { id: 'plans', label: '計劃', Icon: SquareCheckBig },
+  { id: 'journal', label: '日記', Icon: PenLine },
+  { id: 'mine', label: '我的', Icon: User, sub: ['remind', 'give', 'settings'] },
 ];
 
-export default function BottomNav() {
-  const { nav, go } = useApp();
+/** 玻璃邊緣折射。只有 Chromium 能以 SVG 濾鏡處理背景，其他瀏覽器自動沿用模糊玻璃 */
+function Lens({ target }) {
+  const [size, setSize] = useState(null);
+  useEffect(() => {
+    if (!window.chrome || !window.CSS?.supports('backdrop-filter', 'url(#a)')) return;
+    const ro = new ResizeObserver(() => target.current && setSize([target.current.offsetWidth, target.current.offsetHeight]));
+    ro.observe(target.current);
+    document.documentElement.classList.add('refract');
+    return () => {
+      ro.disconnect();
+      document.documentElement.classList.remove('refract');
+    };
+  }, [target]);
+  if (!size) return null;
+  const [w, h] = size;
+  const r = h / 2;
+  const map = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="x"><stop stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#0f0"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="${w}" height="${h}" fill="url(#x)"/><rect width="${w}" height="${h}" fill="url(#y)" style="mix-blend-mode:screen"/><rect x="9" y="9" width="${w - 18}" height="${h - 18}" rx="${r - 9}" fill="#808000" filter="url(#b)"/></svg>`;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-      <div className="glass flex w-full max-w-md items-center justify-between rounded-[26px] px-2 py-1.5 shadow-soft">
-        {TABS.map(({ id, label, Icon }) => {
-          const active = nav.tab === id;
+    <svg className="absolute h-0 w-0" aria-hidden="true">
+      <filter id="liquid-lens" x="0" y="0" width={w} height={h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+        <feImage href={`data:image/svg+xml,${encodeURIComponent(map)}`} x="0" y="0" width={w} height={h} result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="-36" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+  );
+}
+
+export default function BottomNav() {
+  const { nav, go, reading } = useApp();
+  const bar = useRef(null);
+  return (
+    <nav
+      aria-label="主導覽"
+      className={`fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] transition-all duration-300 ${reading ? 'invisible translate-y-full opacity-0' : ''}`}
+    >
+      <Lens target={bar} />
+      <div ref={bar} className="glass glass-lens grid h-[70px] w-full max-w-md grid-cols-5 rounded-[35px] p-[5px]">
+        {TABS.map(({ id, label, Icon, sub }) => {
+          const active = nav.tab === id || sub?.includes(nav.tab);
           return (
             <button
               key={id}
               onClick={() => go(id)}
-              className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] transition-colors duration-500 ease-zen ${active ? 'text-accent' : 'text-mute hover:text-ink'}`}
+              className={`flex flex-col items-center justify-center gap-[3px] rounded-[30px] text-[12px] ${active ? 'fill font-semibold' : 'font-medium'}`}
               aria-current={active ? 'page' : undefined}
             >
-              {active && <span className="absolute inset-x-3 -top-1.5 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />}
-              <Icon size={21} className="icon" />
-              <span className="tracking-wider">{label}</span>
+              <Icon size={23} strokeWidth={active ? 2.1 : 1.7} />
+              <span>{label}</span>
             </button>
           );
         })}

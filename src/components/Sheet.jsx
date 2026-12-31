@@ -19,17 +19,17 @@ export default function Sheet({ open, onClose, title, eyebrow, children, footer,
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <button aria-label="關閉" className="absolute inset-0 bg-[#0d0c0a]/40 backdrop-blur-[2px] animate-fadeIn" onClick={onClose} />
+      <button aria-label="關閉" className="absolute inset-0 bg-black/40 animate-fadeIn" onClick={onClose} />
       <div
-        className={`relative z-10 w-full max-w-lg animate-sheetUp rounded-t-[28px] sm:rounded-[28px] glass !bg-card/95 shadow-soft flex flex-col ${tall ? 'h-[88dvh]' : 'max-h-[88dvh]'}`}
+        className={`relative z-10 w-full max-w-lg animate-sheetUp rounded-t-[28px] sm:rounded-[28px] bg-card shadow-soft flex flex-col ${tall ? 'h-[88dvh]' : 'max-h-[88dvh]'}`}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-mute/25 sm:hidden" />
         <div className="flex items-start justify-between gap-3 px-6 pt-4 pb-2">
           <div className="min-w-0">
             {eyebrow && <div className="eyebrow mb-1">{eyebrow}</div>}
-            {title && <h2 className="font-serif text-xl tracking-sutra">{title}</h2>}
+            {title && <h2 className="text-xl">{title}</h2>}
           </div>
-          <button onClick={onClose} className="btn-ghost !p-2 shrink-0" aria-label="關閉">
+          <button onClick={onClose} className="btn-icon fill" aria-label="關閉">
             <X size={18} className="icon" />
           </button>
         </div>

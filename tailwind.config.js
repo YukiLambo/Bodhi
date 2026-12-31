@@ -16,21 +16,21 @@ export default {
         gold: v('gold'),
         line: v('line'),
         // 固定色（日曆色點）
-        dot: { gold: '#C5A265', dai: '#5B7078', tan: '#8C6A4A' },
+        dot: { gold: '#A87F14', dai: '#5F6265', tan: '#9A9DA1' },
       },
       fontFamily: {
         serif: ['"Noto Serif TC"', '"Songti TC"', 'serif'],
-        sans: ['"Noto Sans TC"', '"PingFang TC"', 'system-ui', 'sans-serif'],
-        num: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        num: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', 'sans-serif'],
       },
-      borderRadius: { card: '20px', xl2: '24px' },
+      borderRadius: { card: '22px', xl2: '24px' },
       transitionTimingFunction: { zen: 'cubic-bezier(0.45, 0, 0.55, 1)' },
       transitionDuration: { 400: '400ms', 500: '500ms', 600: '600ms' },
-      letterSpacing: { sutra: '0.06em' },
+      letterSpacing: { sutra: '0.03em' },
       lineHeight: { sutra: '2', body: '1.65' },
       boxShadow: {
-        glow: '0 0 40px -8px rgb(var(--gold) / 0.35)',
-        soft: '0 8px 30px -12px rgb(var(--ink) / 0.12)',
+        glow: '0 1px 18px rgb(0 0 0 / 0.06)',
+        soft: '0 8px 30px rgb(0 0 0 / 0.12)',
       },
       keyframes: {
         fadeUp: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'none' } },

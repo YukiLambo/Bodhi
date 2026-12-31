@@ -4,14 +4,21 @@ import Toast from './components/Toast';
 import Splash from './components/Splash';
 import Home from './pages/Home';
 import Scriptures from './pages/Scriptures';
-import Knowledge from './pages/Knowledge';
+
 import Journal from './pages/Journal';
 import Settings from './pages/Settings';
+import Plans from './pages/Plans';
+import Mine from './pages/Mine';
+import Remind from './pages/Remind';
+import Give from './pages/Give';
+import { useReminders } from './lib/reminders';
 
-const PAGES = { home: Home, scriptures: Scriptures, knowledge: Knowledge, journal: Journal, settings: Settings };
+const PAGES = { home: Home, scriptures: Scriptures, knowledge: Scriptures, journal: Journal, settings: Settings, plans: Plans, mine: Mine, remind: Remind, give: Give };
 
 function Shell() {
-  const { nav } = useApp();
+  const app = useApp();
+  const { nav } = app;
+  useReminders(app);
   const Page = PAGES[nav.tab] || Home;
   return (
     <>
