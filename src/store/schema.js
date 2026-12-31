@@ -14,6 +14,8 @@ export const defaultSettings = {
   theme: 'light', // light 暖金 | dark 夜金 | system
   textSize: 0.88, // 全 App 字體比例
   name: '',
+  temple: '', // 我的道場
+  avatar: '', // 頭像（縮小後的 data URL），只存於本機
   haptics: true, // 呼吸震動
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂
   scoring: false, // 功過格計分（僅居士精進版）
