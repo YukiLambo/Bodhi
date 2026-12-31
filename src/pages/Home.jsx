@@ -11,7 +11,7 @@ import scriptures from '../data/scriptures.json';
 import { dayKey, weekDays, weekdayZh } from '../lib/date';
 import { addDay, dayInfo, daysBetween, upcoming, zhDate } from '../lib/calendar';
 import { sceneOf } from '../lib/scene';
-import { shareText } from '../lib/share';
+import ShareSheet from '../components/ShareSheet';
 import { streak, activePlans, planStatus } from '../lib/progress';
 import { verseLines, verseOf } from '../lib/verse';
 import { askPermission } from '../lib/reminders';
@@ -74,11 +74,10 @@ function DailyVerse() {
       notify('目前無法連線，請稍後再試');
     });
   };
-  const share = async () => {
-    const r = await shareText({ title: '每日一偈', text: `${v.text}\n${v.source}` });
-    if (r === 'copied') notify('已複製，可貼上分享');
-    if (r !== 'shared' && r !== 'copied') return;
-    if (!mine.shared) bump('shares', 1);
+  const [sharing, setSharing] = useState(false);
+  const shared = () => {
+    if (mine.shared) return;
+    bump('shares', 1);
     set({ shared: true });
     if (n) cloud.addShare(day).catch(() => {});
   };
@@ -91,7 +90,7 @@ function DailyVerse() {
   const actions = [
     { Icon: Heart, on: mine.liked, act: like, label: '讚', text: n ? short(n.likes) : mine.liked ? '已讚' : '讚' },
     { Icon: MessageCircle, act: () => setTalk(true), label: '留言', text: n ? short(n.comments) : '留言' },
-    { Icon: Share, act: share, label: '分享', text: n ? short(n.shares) : '分享' },
+    { Icon: Share, act: () => setSharing(true), label: '分享', text: n ? short(n.shares) : '分享' },
     { Icon: Bookmark, on: fav, act: () => notify(toggleFavorite({ id: v.id, text: v.text, source: v.source }) ? '已收藏' : '已取消收藏'), label: '收藏', text: fav ? '已收藏' : '收藏' },
   ];
 
@@ -125,6 +124,7 @@ function DailyVerse() {
         </div>
       )}
       <div className="mt-1 text-center text-t11 opacity-75">攝影：{by}／Unsplash</div>
+      <ShareSheet open={sharing} item={v} onClose={() => setSharing(false)} onShared={shared} />
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
     </section>
   );

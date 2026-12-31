@@ -5,13 +5,14 @@
 
 輸出（皆為 gzip 壓縮的 JSON，副檔名 .bin，由瀏覽器端解壓）：
   catalog.bin                 {version, tree, works}
-  t/<典籍編號>/<卷>.bin        {b:[[類型, 文字, 行號], ...], n:[校注, ...]}
+  t/<典籍編號>/<卷>.bin        {b:[[類型, 文字, 行號], ...], n:[[註標, 校注], ...]}
+                              註標與 CBETA 相同：原書每頁的校注號；CBETA 所加為 A1、A2…；＊ 為同前之校注
   t/<典籍編號>/toc.bin         [[層級, 標題, 卷, 區塊序], ...]
   t/<典籍編號>/header.bin      原始 teiHeader（CBETA 要求轉載時保留檔頭；僅略去缺字表與修訂紀錄）
   NOTICE.txt                  版權宣告與來源版本
 
 區塊文字中的標記（原始經文不含這些符號，建置時會檢查）：
-  ⸨…⸩ 夾注   ⁅n⁆ 校注編號   ⟦編號:替代字形⟧ Unicode 未收字、悉曇字或圖
+  ⸨…⸩ 夾注   ⁅n⁆ 第 n 條校注（n 列的次序，非註標）   ⟦編號:替代字形⟧ Unicode 未收字、悉曇字或圖
 """
 import argparse, gzip, json, os, re, sys
 import xml.etree.ElementTree as ET
@@ -76,6 +77,11 @@ class Doc:
                     txt = tidy(self.inline(note, top=True)).strip()
                     if txt:
                         self.notes.setdefault(m[2], {}).setdefault(m[1], txt)
+        # 星號：同一校注重複出現之處，經 app 的 corresp 指回原校注
+        self.stars = {}
+        for app in back.iter(T + 'app') if back is not None else ():
+            if app.get('corresp'):
+                self.stars[(app.get('from') or '')[1:]] = app.get('corresp').split()[0][1:]
         self.juans, self.toc = {}, []
         self.cur = self.start_juan(1, implicit=True)
         self.buf, self.kind, self.depth, self.line, self.at = [], 'p', 0, '', ''
@@ -106,7 +112,7 @@ class Doc:
     def start_juan(self, n, implicit=False):
         j = self.juans.get(n)
         if j is None:
-            j = self.juans[n] = {'b': [], 'n': [], 'implicit': implicit}
+            j = self.juans[n] = {'b': [], 'n': [], 'added': 0, 'implicit': implicit}
         return j
 
     def put(self, s):
@@ -136,14 +142,24 @@ class Doc:
             self.cur['b'].append([self.kind, s, self.at])
         self.buf, self.at = ['⸨' * self.depth] if self.depth else [], ''
 
-    def ref(self, key):
+    def label(self, key):
+        """校注鍵為「頁碼四位＋該頁序號」；CBETA 自加者為「頁欄行序」，另依卷編 A1、A2…"""
+        rest = key[4:]
+        if m := re.fullmatch(r'(\d{3})([A-Za-z]?|-n?\d+)', rest):
+            return f'{int(m[1])}{m[2]}'
+        if m := re.fullmatch(r'([kbj])(\d{2})', rest):  # 卍續藏的科文、標註、解
+            return {'k': '科', 'b': '標', 'j': '解'}[m[1]] + str(int(m[2]))
+        self.cur['added'] += 1
+        return f'A{self.cur["added"]}'
+
+    def ref(self, key, star=False):
         found = self.notes.get(key)
-        if not found or key == self.last_key:
+        if not found or (key == self.last_key and not star) or key + 'a' in self.notes:  # 分拆為 a、b 者只取分拆後的校注
             return
         self.last_key = key
         main = found.get('mod') or found.get('add') or found.get('orig')
         parts = ([main] if main else []) + [v for k, v in found.items() if k not in ('mod', 'add', 'orig')]
-        self.cur['n'].append('；'.join(parts))
+        self.cur['n'].append(['＊' if star else self.label(key), '；'.join(parts)])
         self.mark(f'⁅{len(self.cur["n"])}⁆')
 
     def walk(self, el):
@@ -163,6 +179,8 @@ class Doc:
             m = re.match(r'nkr_note_(?:orig|mod|add|equivalent|rest|foreign|cf\.?)_(.+)', el.get(XID) or '')
             if m:
                 self.ref(m[1])
+            elif el.get('type') == 'star' and el.get(XID) in self.stars:
+                self.ref(self.stars[el.get(XID)], star=True)
             return
         if tag == T + 'milestone' and el.get('unit') == 'juan':
             self.flush()
@@ -250,7 +268,8 @@ def build_work(job):
                 shift = len(old['n'])
                 base[id(j)] = (n, len(old['b']))
                 old['b'] += [[k, re.sub(r'⁅(\d+)⁆', lambda m: f'⁅{int(m[1]) + shift}⁆', s), a] for k, s, a in j['b']]
-                old['n'] += j['n']
+                added = sum(x.startswith('A') for x, _ in old['n'])
+                old['n'] += [[f'A{int(x[1:]) + added}' if x.startswith('A') else x, t] for x, t in j['n']]
             else:
                 base[id(j)] = (n, 0)
                 juans[n] = {'b': j['b'], 'n': j['n']}
