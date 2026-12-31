@@ -6,7 +6,7 @@ const VIDEOS = ['./splash/light.mp4', './breath/lotus.mp4'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
   // 開場影片另行快取，失敗亦不妨礙安裝
-  VIDEOS.forEach((v) => caches.open(CACHE).then((c) => c.add(v)).catch(() => {}));
+  [...VIDEOS, './splash/dawn.mp4'].forEach((v) => caches.open(CACHE).then((c) => c.add(v)).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {

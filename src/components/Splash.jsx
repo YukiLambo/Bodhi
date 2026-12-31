@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * 「菩提 Bodhi」開場動畫：晨光漸照佛陀（影片 8 秒）
- * 0–4.6s 光自樹間灑落 → 3.8s 底部題字浮現，「照見當下」再慢慢顯現 → 影片結束後 0.7s 淡出入頁
+ * 「菩提 Bodhi」開場動畫：晨光漸照佛陀（影片 5 秒，首 0.5 秒由暗淡入）
+ * 0–0.8s 光自樹間灑落 → 0.8s 底部題字浮現，「照見當下」再慢慢顯現 → 影片結束後 0.7s 淡出入頁
  * 影片未能播放（網絡緩慢、省電模式）或使用者選擇減少動態時，改以靜態完成畫面呈現。
  * 每次開啟 App（每個瀏覽器分頁工作階段）播放一次，點一下可略過（不另顯示提示）。
  */
 const KEY = 'bodhi.splash';
 const ASSETS = `${import.meta.env.BASE_URL}splash/`;
-const TITLE_AT = 3.8; // 光照及佛陀的時刻（秒）
+const TITLE_AT = 0.8; // 光照及佛陀的時刻（秒）
 const START_TIMEOUT = 3000; // 影片逾時未開始即改用靜態畫面
 const STILL_HOLD = 4500;
 const FADE_OUT = 700;
@@ -67,8 +67,7 @@ export default function Splash() {
           <video
             ref={video}
             className="splash-media"
-            src={`${ASSETS}light.mp4`}
-            poster={`${ASSETS}start.jpg`}
+            src={`${ASSETS}dawn.mp4`}
             autoPlay
             muted
             playsInline
