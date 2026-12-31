@@ -1,9 +1,9 @@
 /**
- * 布施護持的示範內容。與觀音寺確認合作前，不收款、不顯示任何戶口資料。
+ * 布施護持的示範內容。與大嶼山羌山觀音寺確認合作前，不收款、不顯示任何戶口資料。
  * 寺方提供資料後：填寫 TEMPLE、項目與金額，再把 OPEN 改為 true。
  */
 export const OPEN = false;
-export const TEMPLE = { name: '觀音寺', legal: '', fps: '', receipt: '' };
+export const TEMPLE = { name: '羌山觀音寺', legal: '', fps: '', receipt: '' };
 
 export const FUNDS = [
   { id: 'gy', date: '2027-03-26', t: '觀音菩薩聖誕', items: [{ t: '供花', s: '以鮮花莊嚴佛前' }, { t: '供燈', s: '點亮佛前明燈' }, { t: '供齋', s: '供養大眾素齋' }] },
