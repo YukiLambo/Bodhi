@@ -1,15 +1,14 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { House, SquareCheckBig, PenLine, User } from 'lucide-react';
+import { BookOpen, House, SquareCheckBig, PenLine, UserRound } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Avatar from './Avatar';
-import SutraIcon from './SutraIcon';
 
 export const TABS = [
   { id: 'home', label: '今日', Icon: House },
-  { id: 'scriptures', label: '經藏', Icon: SutraIcon, sub: ['knowledge'] },
+  { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge'] },
   { id: 'plans', label: '計劃', Icon: SquareCheckBig },
   { id: 'journal', label: '日記', Icon: PenLine },
-  { id: 'mine', label: '我的', Icon: User, sub: ['remind', 'give', 'settings'] },
+  { id: 'mine', label: '我的', Icon: UserRound, sub: ['remind', 'give', 'settings'] },
 ];
 
 /** 玻璃邊緣折射。只有 Chromium 能以 SVG 濾鏡處理背景，其他瀏覽器自動沿用模糊玻璃 */
@@ -65,7 +64,7 @@ function TabFace({ tab: { id, label, Icon }, on, settings }) {
   const stroke = on ? 2.1 : 1.7;
   return (
     <>
-      {id === 'mine' ? <Avatar settings={settings} className="h-[23px] w-[23px] border-2" /> : <Icon size={23} strokeWidth={stroke} />}
+      {id === 'mine' && settings.avatar ? <Avatar settings={settings} className="h-[23px] w-[23px] border-2" /> : <Icon size={23} strokeWidth={stroke} />}
       <span>{label}</span>
     </>
   );

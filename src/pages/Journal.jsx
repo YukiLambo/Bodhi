@@ -33,7 +33,7 @@ function AutoTextarea(props) {
 }
 
 /* ───────── 日記表單 ───────── */
-function JournalForm({ date, incoming, children }) {
+function JournalForm({ date, incoming, onReview, children }) {
   const { state, getEntry, saveEntry } = useApp();
   const { template, scoring, customItems } = state.settings;
   const [draft, setDraft] = useState(() => {
@@ -91,6 +91,7 @@ function JournalForm({ date, incoming, children }) {
             </div>
           )}
         </div>
+        <button className="-mb-2 mt-3 flex h-11 items-center gap-1 text-t15 font-medium" onClick={onReview}>回顧以前的回答<ChevronRight size={17} /></button>
       </section>
       {children}
     <div className="card divide-y divide-line/10 !py-1.5">
@@ -294,7 +295,7 @@ function Calendar({ date, setDate }) {
         })}
       </div>
       <div className="mt-2 flex items-center justify-between pl-2 text-t13 text-mute">
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" /> 佛日或法會<BodhiLeaf className="ml-2.5 h-[15px] w-[15px] text-gold" /> 齋日</span>
+        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" /> 佛日<BodhiLeaf className="ml-2.5 h-[15px] w-[15px] text-gold" /> 齋日</span>
         <button className="flex h-11 items-center gap-1 px-2 text-t15 font-medium text-ink" onClick={fold}>{wide ? '收起' : '展開'}{wide ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       </div>
     </section>
@@ -337,6 +338,37 @@ function Moods({ date }) {
 }
 
 /** 日記：月曆、佛日、心情與日記同在一頁 */
+/** 回顧以前每日一問的回答 */
+function PastAnswers({ onClose, onPick }) {
+  const { state } = useApp();
+  const list = Object.keys(state.entries).sort().reverse()
+    .map((k) => [k, (state.entries[k].answers || []).filter((a) => a.answer?.trim())])
+    .filter(([, a]) => a.length);
+  return (
+    <Sheet open tall onClose={onClose} eyebrow="今日一問" title="以前的回答">
+      {!list.length ? <p className="py-8 text-center text-t16 text-mute">尚未有回答。寫下的每一則，日後都會留在這裏。</p> : (
+        <ul className="divide-y divide-line/10">
+          {list.map(([k, answers]) => (
+            <li key={k} className="py-4 first:pt-0">
+              <div className="flex items-center justify-between">
+                <span className="text-t14 text-mute">{k.slice(0, 4)} 年 {zhDate(k)}</span>
+                <button className="flex h-11 items-center gap-0.5 text-t15 font-medium" onClick={() => onPick(k)}>打開當日<ChevronRight size={16} /></button>
+              </div>
+              {answers.map((a) => (
+                <div key={a.prompt} className="mb-3 last:mb-0">
+                  <p className="text-t17 font-semibold">{a.prompt}</p>
+                  {a.from && <p className="mt-0.5 text-t14 text-mute">{a.from}</p>}
+                  <p className="mt-2 whitespace-pre-wrap break-words text-t16">{a.answer}</p>
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  );
+}
+
 function RiteSheet({ id, onClose }) {
   const { go } = useApp();
   const r = RITES.find((x) => x.id === id);
@@ -349,7 +381,7 @@ function RiteSheet({ id, onClose }) {
         <span className="flex-1"><span className="block text-t14 text-mute">相關典籍</span><span className="text-t17 font-semibold">{r.wt}</span></span>
         <ChevronRight size={20} className="shrink-0 text-mute" />
       </button>
-      <p className="mt-4 text-t14 text-mute">{r.when ? '各寺舉行的日子或有前後，' : '舉行日期與登記方法，'}以寺院公布為準。</p>
+      <p className="mt-4 text-t14 text-mute">{r.when ? '各寺舉行法會的日子或有前後，' : '舉行日期與登記方法，'}以寺院公布為準。</p>
     </Sheet>
   );
 }
@@ -362,6 +394,7 @@ export default function Journal() {
   const [incoming, setIncoming] = useState(p.prompt || p.emotion ? p : null);
   const formRef = useRef(null);
   const [rite, setRite] = useState(null);
+  const [past, setPast] = useState(false);
 
   useEffect(() => {
     if (nav.payload?.date) setDate(nav.payload.date);
@@ -393,18 +426,18 @@ export default function Journal() {
           <ul className="mt-3 space-y-3">
             {f.items.map((x) => (
               <li key={x.t} className="flex gap-3">
-                <i className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${x.kind === 'feast' || x.kind === 'temple' ? 'bg-gold' : 'bg-ink'}`} />
-                <div><div className="text-t17 font-semibold">{x.t}</div><div className="text-t15 text-mute">{x.s}</div>{x.id && <button className="-ml-1 flex h-10 items-center gap-0.5 px-1 text-t15 font-medium" onClick={() => setRite(x.id)}>認識這個法會<ChevronRight size={16} /></button>}</div>
+                <i className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${x.kind === 'feast' ? 'bg-gold' : 'bg-ink'}`} />
+                <div><div className="text-t17 font-semibold">{x.t}</div><div className="text-t15 text-mute">{x.s}</div>{x.id && <button className="-ml-1 flex h-10 items-center gap-0.5 px-1 text-t15 font-medium" onClick={() => setRite(x.id)}>認識這個節日<ChevronRight size={16} /></button>}</div>
               </li>
             ))}
           </ul>
-        ) : f.lunar && <p className="mt-2 text-t15 text-mute">這天沒有佛日或法會。</p>}
+        ) : f.lunar && <p className="mt-2 text-t15 text-mute">這天沒有佛日。</p>}
         {log.length > 0 && <p className="mt-3 text-t15">已修持：{log.join('、')}</p>}
         {giveOn(date) && <button className="btn-ghost mt-4" onClick={() => go('give', { ev: giveOn(date) })}>查看可護持項目</button>}
       </section>
       <div ref={formRef} className="scroll-mt-6 space-y-4">
         {date <= today ? (
-          <JournalForm key={`${date}-${incoming ? nav.nonce : ''}`} date={date} incoming={incoming}><Moods date={date} /></JournalForm>
+          <JournalForm key={`${date}-${incoming ? nav.nonce : ''}`} date={date} incoming={incoming} onReview={() => setPast(true)}><Moods date={date} /></JournalForm>
         ) : <p className="px-2 text-t15 text-mute">日子未到，屆時再寫日記和記下心情。</p>}
       </div>
       <section className="card">
@@ -417,7 +450,7 @@ export default function Journal() {
             <li key={x.k + x.t}>
               <button className="row" onClick={() => { pick(x.k); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                 <span className="w-[54px] shrink-0 text-center"><span className="block text-t13 text-mute">{+x.k.slice(5, 7)} 月</span><span className="num block text-t22 font-bold leading-tight">{+x.k.slice(8)}</span></span>
-                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t15 text-mute">{x.kind === 'temple' ? `農曆${x.lunar}，${x.s}` : `農曆${x.lunar}`}</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t15 text-mute">農曆{x.lunar}</span></span>
               </button>
             </li>
           ))}
@@ -437,6 +470,7 @@ export default function Journal() {
           ))}
         </ul>
       </section>
+      {past && <PastAnswers onClose={() => setPast(false)} onPick={(k) => { setPast(false); pick(k); window.scrollTo({ top: 0 }); }} />}
       <RiteSheet id={rite} onClose={() => setRite(null)} />
     </div>
   );

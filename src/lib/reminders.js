@@ -20,7 +20,6 @@ export function remindersOn(state, day) {
   find('feast').forEach((x) => add('feast', `明日是${x.t}`, x.s));
   find('half').forEach(() => add('half', `明日是農曆${eve.lunar}`, '宜素食、上香、禮佛'));
   find('six').forEach(() => add('six', '明日是六齋日', '宜素食'));
-  find('temple').forEach((x) => add('temple', `明日：${x.t}`, x.s));
   const left = activePlans(state).filter((p) => {
     const s = planStatus(p, state.plans[p.id], day);
     return s.due && !s.doneToday;

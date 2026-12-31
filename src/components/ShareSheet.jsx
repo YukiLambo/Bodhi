@@ -7,13 +7,13 @@ import Sheet from './Sheet';
 
 const Pick = ({ on, children, ...p }) => <button aria-pressed={on} className={`btn flex-1 !px-2 ${on ? 'bg-ink text-bg' : 'bead'}`} {...p}>{children}</button>;
 
-/** 把經句製成圖片分享。item：{ text, source }；onShared 於分享、儲存或複製後呼叫 */
-export default function ShareSheet({ open, item, onClose, onShared }) {
+/** 把經句製成圖片分享。item：{ text, source }；day：風景取自哪一日，預設今日；onShared 於分享、儲存或複製後呼叫 */
+export default function ShareSheet({ open, item, day, onClose, onShared }) {
   const { notify } = useApp();
   const parts = useMemo(() => sentences(item?.text || ''), [item?.text]);
   const [on, setOn] = useState([]);
   const [size, setSize] = useState('story');
-  const [look, setLook] = useState('paper');
+  const [look, setLook] = useState('scene');
   const [out, setOut] = useState(null); // { url, file, fits }
   const [error, setError] = useState(false);
 
@@ -31,7 +31,7 @@ export default function ShareSheet({ open, item, onClose, onShared }) {
     let url;
     setError(false);
     const t = setTimeout(() => {
-      shareImage({ text, source: item.source, size, look }).then(({ blob, fits }) => {
+      shareImage({ text, source: item.source, size, look, day }).then(({ blob, fits }) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
         setOut({ url, blob, fits, file: new File([blob], '菩提-經句.png', { type: 'image/png' }) });
@@ -43,7 +43,7 @@ export default function ShareSheet({ open, item, onClose, onShared }) {
       setOut(null);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [open, text, item?.source, size, look]);
+  }, [open, text, item?.source, size, look, day]);
 
   const canFile = !!out && !!navigator.canShare?.({ files: [out.file] });
   const save = () => {
