@@ -46,7 +46,7 @@ function Breathing({ vibrate, onDone }) {
 
 function Hotline() {
   const ref = useRef(null);
-  useEffect(() => ref.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), []);
+  useEffect(() => { ref.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, []);
   return (
     <div ref={ref} className="fill rounded-2xl p-4">
       <div className="text-[17px] font-semibold">你不必獨自承受</div>
