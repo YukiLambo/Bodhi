@@ -34,7 +34,7 @@ export const defaultReminders = {
   half: { on: true, time: '20:00' }, // 初一、十五（前一晚）
   six: { on: false, time: '20:00' }, // 六齋日（前一晚）
   feast: { on: true, time: '20:00' }, // 佛菩薩聖誕（前一晚）
-  temple: { on: false, time: '20:00' }, // 寺院法會（前一晚）
+  temple: { on: false, time: '20:00' }, // 傳統法會（前一晚）
   plan: { on: true, time: '20:30' }, // 計劃當日功課未完成
 };
 
