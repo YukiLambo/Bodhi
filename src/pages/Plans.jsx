@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bookmark, Check, ChevronRight } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
+import WeekPractice from '../components/WeekPractice';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
 import PLANS from '../data/plans';
@@ -133,6 +134,7 @@ export default function Plans() {
           <button className="btn-primary mt-5" onClick={() => setTab('find')}>尋找計劃</button>
         </div>
       )}
+      {(tab === 'mine' || tab === 'find') && <WeekPractice />}
       <PlanSheet plan={PLANS.find((p) => p.id === open)} onClose={() => setOpen(null)} />
     </div>
   );

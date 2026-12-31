@@ -15,6 +15,7 @@ export const defaultSettings = {
   textSize: 0.88, // 全 App 字體比例
   name: '',
   temple: '', // 我的道場
+  hidden: [], // 交流區內不想看見的同修（uid）
   avatar: '', // 頭像（縮小後的 data URL），只存於本機
   haptics: true, // 呼吸震動
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂
@@ -34,7 +35,6 @@ export const defaultReminders = {
   half: { on: true, time: '20:00' }, // 初一、十五（前一晚）
   six: { on: false, time: '20:00' }, // 六齋日（前一晚）
   feast: { on: true, time: '20:00' }, // 佛菩薩聖誕（前一晚）
-  temple: { on: false, time: '20:00' }, // 傳統法會（前一晚）
   plan: { on: true, time: '20:30' }, // 計劃當日功課未完成
 };
 

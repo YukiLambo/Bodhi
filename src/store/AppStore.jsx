@@ -154,7 +154,7 @@ export function AppProvider({ children }) {
     document.documentElement.style.setProperty('--fs', state.settings.textSize || 0.88);
   }, [state.settings.textSize]);
 
-  const getEntry = useCallback((date) => state.entries[date] || emptyEntry(date), [state.entries]);
+  const getEntry = useCallback((date) => ({ ...emptyEntry(date), ...state.entries[date] }), [state.entries]);
 
   const value = useMemo(
     () => ({
