@@ -6,6 +6,11 @@ from heart import HEART
 from eight import EIGHT
 from amita import AMITA
 from vajra import VAJRA
+from pumen import PUMEN
+from fortytwo import FORTYTWO
+from yijiao import YIJIAO
+from yaoshi import YAOSHI
+from dizang import DIZANG
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 OUT = os.path.join(ROOT, 'src/data/scriptures.json')
@@ -18,7 +23,7 @@ def clean(s):
     assert not re.search('[⟦⸨]', s), s
     return s
 
-cache = {}
+cache, missing = {}, []
 def juans(w):
     if w not in cache:
         cache[w] = {j: [re.sub(r'⁅\d+⁆', '', b[1]) for b in load(f't/{w}/{j:03d}.bin')['b']] for j in works[w]['j']}
@@ -29,7 +34,7 @@ def quote(w, q):
         for i, t in enumerate(bs):
             if q in t:
                 return dict(text=q, by=works[w]['a'], title=works[w]['t'], open=dict(w=w, j=j, i=i))
-    raise SystemExit(f'{w} 找不到引文：{q}')
+    missing.append(f'{w} 找不到引文：{q}')
 
 guides = json.load(open(OUT))
 heart = next(g for g in guides if g['id'] == 'heart-sutra')
@@ -37,20 +42,41 @@ heart['cbeta'] = 'T0251'
 for s, (notes, (w, _, q)) in zip(heart['sections'], HEART, strict=True):
     s['notes'], s['ancient'] = notes, quote(w, q)
 
-def make(g):
-    text = juans(g['cbeta'])[1]
-    out, last = [], None
-    for a, b, title, plain, notes, insight, ask, q in g['sections']:
-        assert last is None or a == last + 1, (g['id'], a)
-        last = b
-        orig = clean('\n'.join(text[a:b + 1]))
-        for n in notes:  # 註釋的詞須見於本段經文，否則列出供人手檢查
-            if not any(p in orig + title for p in re.split('、', n[0])): print('註外詞', g['shortTitle'], a, n[0])
-        s = dict(title=title, original=orig, plain=plain, coreInsight=insight, reflectionPrompt=ask, notes=notes)
-        if q: s['ancient'] = quote(g['comm'], q)
-        out.append(s)
-    return {**{k: v for k, v in g.items() if k not in ('comm', 'sections')}, 'sections': out}
+def pieces(g):
+    """經文分段。舊式以段落序號起止；新式列出所用段落（卷, 序號），每節寫開首字句，自動接到下一節，確保沒有遺漏"""
+    if 'blocks' not in g:
+        text, last = juans(g['cbeta'])[1], None
+        for a, b, *rest in g['sections']:
+            assert last is None or a == last + 1, (g['id'], a)
+            last = b
+            yield clean('\n'.join(text[a:b + 1])), rest
+        return
+    texts = [clean(juans(g['cbeta'])[j][i]) for j, i in g['blocks']]
+    starts = [s[0] for s in g['sections']]
+    if starts[0] is None:  # 一段一節
+        assert len(texts) == len(starts), (g['id'], len(texts), len(starts))
+        yield from ((t, s[1:]) for t, s in zip(texts, g['sections']))
+        return
+    whole, at = '\n'.join(texts), []
+    for x in starts:
+        i = whole.find(x, at[-1] + 1 if at else 0)
+        assert i >= 0, (g['id'], '找不到開首', x)
+        at.append(i)
+    assert at[0] == 0, (g['id'], '開首有遺漏')
+    for i, s in enumerate(g['sections']):
+        yield whole[at[i]:(at + [len(whole)])[i + 1]].strip(), s[1:]
 
-data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT)]
+def make(g):
+    out = []
+    for orig, (title, plain, notes, insight, ask, q) in pieces(g):
+        for n in notes:  # 註釋的詞須見於本段經文，否則列出供人手檢查
+            if not any(p in orig + title for p in re.split('、', n[0])): print('註外詞', g['shortTitle'], title, n[0])
+        s = dict(title=title, original=orig, plain=plain, coreInsight=insight, reflectionPrompt=ask, notes=notes)
+        if q: s['ancient'] = quote(g['comm'], q) if isinstance(q, str) else quote(*q)
+        out.append(s)
+    return {**{k: v for k, v in g.items() if k not in ('comm', 'sections', 'blocks')}, 'sections': out}
+
+data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG)]
+if missing: raise SystemExit('\n'.join(missing))
 json.dump(data, open(OUT, 'w'), ensure_ascii=False, indent=1)
 print({g['shortTitle']: len(g['sections']) for g in data}, os.path.getsize(OUT))

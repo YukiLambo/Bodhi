@@ -79,7 +79,7 @@ function Reader({ scripture, focusIndex }) {
       <div className="space-y-2 py-10 text-t14 text-mute">
         <p>經文出處：{scripture.source}（CBETA）。{scripture.foot}</p>
         <p>白話、註釋與見解由 AI 協助撰寫，供初讀參考，不能取代法師講解；古德註疏逐字引自大藏經。</p>
-        <button className="btn-ghost" onClick={() => go('scriptures', { canon: { w: scripture.cbeta } })}><BookOpenText size={18} /> 大藏經原文與歷代註疏</button>
+        <button className="btn-ghost" onClick={() => go('scriptures', { canon: { w: scripture.cbeta, ...scripture.open } })}><BookOpenText size={18} /> 大藏經原文與歷代註疏</button>
       </div>
 
       {s && !zen && (

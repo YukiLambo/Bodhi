@@ -151,7 +151,7 @@ function CanonReader({ id, cat, start, onBack }) {
         <div className="mt-2 text-t15 text-mute">{meta.a}</div>
         {doc && at.j === meta.j[0] && <p className="mt-4 text-t15 leading-body text-mute">{introOf(cat, id, doc.toc)}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          {guide && <button className="btn-primary" onClick={() => go('scriptures', { scriptureId: guide.id })}><BookOpenText size={18} /> 白話與註解</button>}
+          {guide && <button className="btn-primary" onClick={() => go('scriptures', { scriptureId: guide.id })}><BookOpenText size={18} /> {guide.open ? `〈${guide.shortTitle}〉` : ''}白話與註解</button>}
           {related.notes.length + related.versions.length > 0 && <button className="btn-ghost" onClick={() => setPanel('related')}><Library size={18} /> 歷代註疏與譯本</button>}
         </div>
       </header>
