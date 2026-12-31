@@ -37,33 +37,33 @@ function PlanSheet({ plan, onClose }) {
         active && s.due ? (
           <button className={`w-full ${s.doneToday ? 'btn-ghost' : 'btn-primary'}`} onClick={toggle}>{s.doneToday ? <><Check size={18} /> 今日已完成</> : '完成今日功課'}</button>
         ) : active ? (
-          <p className="text-center text-[15px] text-mute">{s.next ? `下一次：${zhDate(s.next)}` : '今年的日子已經圓滿'}</p>
+          <p className="text-center text-t15 text-mute">{s.next ? `下一次：${zhDate(s.next)}` : '今年的日子已經圓滿'}</p>
         ) : (
           <button className="btn-primary w-full" onClick={() => { update({ start: today, done: {} }); notify('已加入「我的計劃」'); }}>{s.finished ? '重新開始' : '開始計劃'}</button>
         )
       }
     >
-      <p className="text-[16px]">{plan.intro}</p>
+      <p className="text-t16">{plan.intro}</p>
       {rec && (
         <div className="mt-5">
-          <div className="flex justify-between text-[15px]"><span className="font-semibold">{s.finished ? '已圓滿' : rec.ended ? '已停止' : '進度'}</span><span className="num text-mute">{s.count} / {s.total}</span></div>
+          <div className="flex justify-between text-t15"><span className="font-semibold">{s.finished ? '已圓滿' : rec.ended ? '已停止' : '進度'}</span><span className="num text-mute">{s.count} / {s.total}</span></div>
           <div className="fill mt-2 h-2 overflow-hidden rounded-full"><div className="h-full rounded-full bg-ink" style={{ width: `${s.total ? Math.min(100, (s.count / s.total) * 100) : 0}%` }} /></div>
         </div>
       )}
       {active && s.due && (
         <div className="fill mt-5 rounded-2xl p-4">
-          <div className="text-[14px] text-mute">今日功課{s.day && `，第 ${s.day} 日`}</div>
-          <p className="mt-1 text-[17px] font-semibold">{s.step}</p>
+          <div className="text-t14 text-mute">今日功課{s.day && `，第 ${s.day} 日`}</div>
+          <p className="mt-1 text-t17 font-semibold">{s.step}</p>
           {plan.open && <button className="btn mt-3 bg-card" onClick={() => go('scriptures', plan.id === 'heart' ? { ...plan.open, sectionIndex: (s.day - 1) % 9 } : plan.open)}>打開經文</button>}
         </div>
       )}
       {steps && (
         <>
-          <h3 className="mt-6 text-[17px]">內容</h3>
+          <h3 className="mt-6 text-t17">內容</h3>
           <ol className="mt-1 divide-y divide-line/10">
-            {steps.map((x, i) => <li key={x} className="flex gap-4 py-3 text-[16px]"><span className="num w-6 shrink-0 text-mute">{i + 1}</span>{x}</li>)}
+            {steps.map((x, i) => <li key={x} className="flex gap-4 py-3 text-t16"><span className="num w-6 shrink-0 text-mute">{i + 1}</span>{x}</li>)}
           </ol>
-          {plan.kind === 'days' && steps.length < plan.n && <p className="mt-2 text-[14px] text-mute">以上內容依次重複，直至第 {plan.n} 日。</p>}
+          {plan.kind === 'days' && steps.length < plan.n && <p className="mt-2 text-t14 text-mute">以上內容依次重複，直至第 {plan.n} 日。</p>}
         </>
       )}
       <div className="mt-6 flex flex-wrap gap-2">
@@ -86,10 +86,10 @@ function PlanList({ list, onOpen }) {
           <li key={p.id}>
             <button className="row !min-h-[68px]" onClick={() => onOpen(p.id)}>
               <span className="min-w-0 flex-1">
-                <span className="block text-[17px] font-semibold">{p.t}</span>
-                <span className="text-[15px] text-mute">{on ? (s.due ? (s.doneToday ? '今日已完成' : `今日：${s.step}`) : s.next ? `下一次：${zhDate(s.next)}` : '') : `${p.kind === 'lunar' ? '全年' : `${p.n} 日`}，${p.e}`}</span>
+                <span className="block text-t17 font-semibold">{p.t}</span>
+                <span className="text-t15 text-mute">{on ? (s.due ? (s.doneToday ? '今日已完成' : `今日：${s.step}`) : s.next ? `下一次：${zhDate(s.next)}` : '') : `${p.kind === 'lunar' ? '全年' : `${p.n} 日`}，${p.e}`}</span>
               </span>
-              {on && <span className="num shrink-0 text-[15px] text-mute">{s.count} / {s.total}</span>}
+              {on && <span className="num shrink-0 text-t15 text-mute">{s.count} / {s.total}</span>}
               <ChevronRight size={18} className="shrink-0 text-mute" />
             </button>
           </li>
@@ -115,13 +115,13 @@ export default function Plans() {
       <Segmented value={tab} onChange={setTab} options={[{ value: 'mine', label: '我的計劃' }, { value: 'find', label: '尋找計劃' }, { value: 'saved', label: '已收藏' }, { value: 'done', label: '已完成' }]} />
       {tab === 'find' ? groups.map((g) => (
         <section key={g}>
-          <h2 className="mb-2.5 text-[19px]">{g}</h2>
+          <h2 className="mb-2.5 text-t19">{g}</h2>
           <PlanList list={PLANS.filter((p) => p.g === g)} onOpen={setOpen} />
         </section>
       )) : lists[tab].length ? <PlanList list={lists[tab]} onOpen={setOpen} /> : (
         <div className="card py-10 text-center">
-          <h2 className="text-[19px]">{empty[tab]}</h2>
-          <p className="mt-1.5 text-[16px] text-mute">選一個與自己相應的計劃，由今天的一小步開始。</p>
+          <h2 className="text-t19">{empty[tab]}</h2>
+          <p className="mt-1.5 text-t16 text-mute">選一個與自己相應的計劃，由今天的一小步開始。</p>
           <button className="btn-primary mt-5" onClick={() => setTab('find')}>尋找計劃</button>
         </div>
       )}

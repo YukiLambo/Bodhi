@@ -10,8 +10,8 @@ export default function PageHeader({ title, subtitle, right, onBack }) {
       )}
       <div className="flex min-h-[44px] items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[26px] leading-tight">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-[15px] text-mute">{subtitle}</p>}
+          <h1 className="text-t26 leading-tight">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-t15 text-mute">{subtitle}</p>}
         </div>
         {right && <div className="shrink-0">{right}</div>}
       </div>

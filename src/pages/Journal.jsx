@@ -17,10 +17,10 @@ function Block({ title, hint, done, startOpen = false, children }) {
   return (
     <section>
       <button className="row" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{title}</span>{(done || hint) && <span className="block truncate text-[15px] text-mute">{done || hint}</span>}</span>
+        <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{title}</span>{(done || hint) && <span className="block truncate text-t15 text-mute">{done || hint}</span>}</span>
         {open ? <ChevronUp size={20} className="shrink-0 text-mute" /> : <ChevronDown size={20} className="shrink-0 text-mute" />}
       </button>
-      {open && <div className="pb-5 pt-1">{done && hint && <p className="mb-3 text-[15px] text-mute">{hint}</p>}{children}</div>}
+      {open && <div className="pb-5 pt-1">{done && hint && <p className="mb-3 text-t15 text-mute">{hint}</p>}{children}</div>}
     </section>
   );
 }
@@ -66,23 +66,23 @@ function JournalForm({ date, incoming, children }) {
     <>
       <section className="card">
         <div className="flex min-h-[44px] items-center justify-between">
-          <h2 className="text-[19px]">{date === dayKey() ? '今日一問' : '當日一問'}</h2>
+          <h2 className="text-t19">{date === dayKey() ? '今日一問' : '當日一問'}</h2>
           {!asked && <button className="btn-ghost" onClick={() => setShift((n) => n + 1)}>換一題</button>}
         </div>
         <div className="mt-1 space-y-5">
           {draft.answers.map((a, i) => (
             <div key={a.prompt}>
               <div className="flex items-start gap-2">
-                <p className="flex-1 text-[17px]">{a.prompt}</p>
+                <p className="flex-1 text-t17">{a.prompt}</p>
                 <button className="btn-icon -mr-2 -mt-2 text-mute" onClick={() => set({ answers: draft.answers.filter((_, j) => j !== i) })} aria-label="移除提問"><X size={18} /></button>
               </div>
-              {a.from && <div className="mt-0.5 text-[14px] text-mute">{a.from}</div>}
+              {a.from && <div className="mt-0.5 text-t14 text-mute">{a.from}</div>}
               <AutoTextarea className="mt-2.5" aria-label="我的回答" value={a.answer} placeholder="我的回答" onChange={(e) => set({ answers: draft.answers.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)) })} />
             </div>
           ))}
           {!asked && (
             <div>
-              <p className="text-[17px]">{dayPrompt.prompt}</p>
+              <p className="text-t17">{dayPrompt.prompt}</p>
               <button className="field mt-2.5 text-left text-mute" onClick={() => set({ answers: [...draft.answers, { ...dayPrompt, answer: '' }] })}>寫下我的回答</button>
             </div>
           )}
@@ -94,7 +94,7 @@ function JournalForm({ date, incoming, children }) {
         <div className="space-y-2">
           {draft.gratitude.map((g, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="num w-4 text-[14px] text-gold">{i + 1}</span>
+              <span className="num w-4 text-t14 text-gold">{i + 1}</span>
               <input
                 className="field"
                 value={g}
@@ -140,7 +140,7 @@ function JournalForm({ date, incoming, children }) {
           {draft.reflections.map((r, i) => (
             <div key={i} className="space-y-2.5 rounded-2xl border hairline p-3.5">
               <div className="flex items-center justify-between">
-                <span className="text-[14px] text-mute">習氣標籤</span>
+                <span className="text-t14 text-mute">習氣標籤</span>
                 <button className="btn-icon text-mute" onClick={() => set({ reflections: draft.reflections.filter((_, j) => j !== i) })} aria-label="移除這則">
                   <X size={15} className="icon" />
                 </button>
@@ -167,7 +167,7 @@ function JournalForm({ date, incoming, children }) {
           <Block title="早晚課、誦經與持咒">
             <div className="flex flex-wrap gap-2">
               {RITUALS.map((r) => (
-                <button key={r.key} className={`chip !px-4 !py-2 !text-[15px] ${draft.rituals[r.key] ? 'chip-on' : ''}`} onClick={() => set({ rituals: { ...draft.rituals, [r.key]: !draft.rituals[r.key] } })}>
+                <button key={r.key} className={`chip !px-4 !py-2 !text-t15 ${draft.rituals[r.key] ? 'chip-on' : ''}`} onClick={() => set({ rituals: { ...draft.rituals, [r.key]: !draft.rituals[r.key] } })}>
                   {draft.rituals[r.key] && <Check size={14} className="icon" />} {r.label}
                 </button>
               ))}
@@ -175,10 +175,10 @@ function JournalForm({ date, incoming, children }) {
             <div className="mt-4 border-t hairline pt-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[15px]">持咒／念佛計數</div>
-                  <div className="text-[14px] text-mute">一串念珠為 108 遍</div>
+                  <div className="text-t15">持咒／念佛計數</div>
+                  <div className="text-t14 text-mute">一串念珠為 108 遍</div>
                 </div>
-                <div className="num text-3xl text-accent">{draft.recitation || 0}</div>
+                <div className="num text-t30 text-accent">{draft.recitation || 0}</div>
               </div>
               <div className="mt-3 flex gap-2">
                 <button className="btn-ghost flex-1" onClick={() => set({ recitation: Math.max(0, (draft.recitation || 0) - 1) })}>−1</button>
@@ -192,7 +192,7 @@ function JournalForm({ date, incoming, children }) {
             <div className="divide-y hairline">
               {PRECEPTS.map((p, i) => (
                 <div key={p} className="flex items-center justify-between py-2.5">
-                  <span className="text-[15px]">{p}</span>
+                  <span className="text-t15">{p}</span>
                   <div className="flex gap-1.5">
                     {[
                       ['good', '守持良好'],
@@ -210,13 +210,13 @@ function JournalForm({ date, incoming, children }) {
           {scoring && (
             <section className="flex items-center justify-around py-4 text-center">
               <div>
-                <div className="num text-3xl text-accent">+{score.merit}</div>
-                <div className="mt-1 text-[14px] text-mute">今日功德</div>
+                <div className="num text-t30 text-accent">+{score.merit}</div>
+                <div className="mt-1 text-t14 text-mute">今日功德</div>
               </div>
               <div className="h-10 w-px bg-mute/20" />
               <div>
-                <div className="num text-3xl text-dai">{score.aware}</div>
-                <div className="mt-1 text-[14px] text-mute">覺察次數</div>
+                <div className="num text-t30 text-dai">{score.aware}</div>
+                <div className="mt-1 text-t14 text-mute">覺察次數</div>
               </div>
             </section>
           )}
@@ -226,11 +226,11 @@ function JournalForm({ date, incoming, children }) {
       {template === 'custom' && (
         <Block title="我的每日追蹤" hint="可在「設定」中新增或移除項目">
           {customItems.length === 0 ? (
-            <p className="text-[15px] text-mute">尚無自訂項目。</p>
+            <p className="text-t15 text-mute">尚無自訂項目。</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {customItems.map((c) => (
-                <button key={c.id} className={`chip !px-4 !py-2 !text-[15px] ${draft.custom[c.id] ? 'chip-on' : ''}`} onClick={() => set({ custom: { ...draft.custom, [c.id]: !draft.custom[c.id] } })}>
+                <button key={c.id} className={`chip !px-4 !py-2 !text-t15 ${draft.custom[c.id] ? 'chip-on' : ''}`} onClick={() => set({ custom: { ...draft.custom, [c.id]: !draft.custom[c.id] } })}>
                   {draft.custom[c.id] && <Check size={14} className="icon" />} {c.label}
                 </button>
               ))}
@@ -264,13 +264,13 @@ function Calendar({ date, setDate }) {
   return (
     <section className="card !px-3 !py-4" aria-label="月曆">
       <div className="flex items-center justify-between pl-2">
-        <h2 className="num text-[19px]">{+month.slice(0, 4)} 年 {+month.slice(5)} 月</h2>
+        <h2 className="num text-t19">{+month.slice(0, 4)} 年 {+month.slice(5)} 月</h2>
         <div className="flex">
           <button className="btn-icon" onClick={() => move(-1)} aria-label={wide ? '上一個月' : '上一週'}><ChevronLeft size={21} /></button>
           <button className="btn-icon" onClick={() => move(1)} aria-label={wide ? '下一個月' : '下一週'}><ChevronRight size={21} /></button>
         </div>
       </div>
-      <div className="grid grid-cols-7 text-center text-[13px] text-mute">{[...'日一二三四五六'].map((w) => <div key={w} className="py-1.5">{w}</div>)}</div>
+      <div className="grid grid-cols-7 text-center text-t13 text-mute">{[...'日一二三四五六'].map((w) => <div key={w} className="py-1.5">{w}</div>)}</div>
       <div className="grid grid-cols-7 gap-y-1">
         {cells.map((k, i) => {
           if (!k) return <span key={`x${i}`} />;
@@ -281,16 +281,16 @@ function Calendar({ date, setDate }) {
           const on = k === date;
           return (
             <button key={k} onClick={() => setDate(k)} aria-pressed={on} aria-label={`${zhDate(k)}${f.lunar && `，農曆${f.lunar}`}${f.items.length ? `，${f.items.map((x) => x.t).join('、')}` : ''}${m?.mood ? `，心情${m.mood}` : ''}${wrote ? '，已寫日記' : ''}`} className="relative flex h-[56px] flex-col items-center">
-              <span className={`num grid h-9 w-9 place-items-center rounded-full text-[16px] ${on ? 'bg-ink font-semibold text-bg' : k === today ? 'font-bold ring-2 ring-ink' : wrote ? 'font-bold' : ''}`} style={!on && colour ? { background: colour, color: '#111214' } : undefined}>{+k.slice(8)}</span>
-              <span className={`mt-0.5 text-[11px] leading-tight ${f.special ? 'font-bold text-ink' : 'text-mute'}`}>{f.short}</span>
+              <span className={`num grid h-9 w-9 place-items-center rounded-full text-t16 ${on ? 'bg-ink font-semibold text-bg' : k === today ? 'font-bold ring-2 ring-ink' : wrote ? 'font-bold' : ''}`} style={!on && colour ? { background: colour, color: '#111214' } : undefined}>{+k.slice(8)}</span>
+              <span className={`mt-0.5 text-t11 leading-tight ${f.special ? 'font-bold text-ink' : 'text-mute'}`}>{f.short}</span>
               {f.mark && <i className="absolute right-[calc(50%-20px)] top-0 h-2 w-2 rounded-full bg-gold ring-2 ring-card" />}
             </button>
           );
         })}
       </div>
-      <div className="mt-2 flex items-center justify-between pl-2 text-[13px] text-mute">
+      <div className="mt-2 flex items-center justify-between pl-2 text-t13 text-mute">
         <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" /> 佛日或法會<b className="ml-2 text-ink">粗體</b>齋日</span>
-        <button className="flex h-11 items-center gap-1 px-2 text-[15px] font-medium text-ink" onClick={fold}>{wide ? '收起' : '展開'}{wide ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
+        <button className="flex h-11 items-center gap-1 px-2 text-t15 font-medium text-ink" onClick={fold}>{wide ? '收起' : '展開'}{wide ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       </div>
     </section>
   );
@@ -310,19 +310,19 @@ function Moods({ date }) {
   const list = all ? MOODS : MOODS.filter(([t], i) => i < 7 || t === cur.mood);
   return (
     <section className="card">
-      <h2 className="text-[19px]">{date === dayKey() ? '今日心情' : '當日心情'}</h2>
+      <h2 className="text-t19">{date === dayKey() ? '今日心情' : '當日心情'}</h2>
       <div className="mt-3 grid grid-cols-4 gap-1">
         {list.map(([t, c]) => (
-          <button key={t} aria-pressed={cur.mood === t} onClick={() => set({ mood: cur.mood === t ? '' : t })} className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-[14px] ${cur.mood === t ? 'fill font-semibold' : ''}`}>
+          <button key={t} aria-pressed={cur.mood === t} onClick={() => set({ mood: cur.mood === t ? '' : t })} className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${cur.mood === t ? 'fill font-semibold' : ''}`}>
             <i className="h-7 w-7 rounded-full" style={{ background: c }} />{t}
           </button>
         ))}
-        <button aria-pressed={!!cur.dream} onClick={() => set({ dream: !cur.dream })} className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-[14px] ${cur.dream ? 'fill font-semibold' : ''}`}><Moon size={26} strokeWidth={1.6} fill={cur.dream ? 'currentColor' : 'none'} />有夢</button>
+        <button aria-pressed={!!cur.dream} onClick={() => set({ dream: !cur.dream })} className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${cur.dream ? 'fill font-semibold' : ''}`}><Moon size={26} strokeWidth={1.6} fill={cur.dream ? 'currentColor' : 'none'} />有夢</button>
       </div>
-      <button className="mt-1 flex h-11 w-full items-center justify-center gap-1 text-[15px] font-medium" onClick={() => setAll(!all)}>{all ? '收起' : '更多心情'}{all ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
+      <button className="mt-1 flex h-11 w-full items-center justify-center gap-1 text-t15 font-medium" onClick={() => setAll(!all)}>{all ? '收起' : '更多心情'}{all ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       {date === dayKey() && cur.mood in CALM && (
         <button className="fill mt-2 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => setCalm(true)}>
-          <span className="flex-1"><span className="block text-[17px] font-semibold">先呼吸十秒</span><span className="text-[14px] text-mute">給「{cur.mood}」的自己一點空間</span></span>
+          <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸十秒</span><span className="text-t14 text-mute">給「{cur.mood}」的自己一點空間</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
       )}
@@ -364,37 +364,37 @@ export default function Journal() {
       <PageHeader title="日記" right={date !== today && <button className="btn-ghost" onClick={() => pick(today)}>回到今日</button>} />
       <Calendar date={date} setDate={pick} />
       <section className="card">
-        <h2 className="text-[19px]">{zhDate(date)}　{weekdayZh(date)}</h2>
-        {f.lunar && <p className="text-[15px] text-mute">農曆{f.lunar}</p>}
+        <h2 className="text-t19">{zhDate(date)}　{weekdayZh(date)}</h2>
+        {f.lunar && <p className="text-t15 text-mute">農曆{f.lunar}</p>}
         {f.items.length > 0 ? (
           <ul className="mt-3 space-y-3">
             {f.items.map((x) => (
               <li key={x.t} className="flex gap-3">
                 <i className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${x.kind === 'feast' || x.kind === 'temple' ? 'bg-gold' : 'bg-ink'}`} />
-                <div><div className="text-[17px] font-semibold">{x.t}</div><div className="text-[15px] text-mute">{x.s}</div></div>
+                <div><div className="text-t17 font-semibold">{x.t}</div><div className="text-t15 text-mute">{x.s}</div></div>
               </li>
             ))}
           </ul>
-        ) : f.lunar && <p className="mt-2 text-[15px] text-mute">這天沒有佛日或法會。</p>}
-        {log.length > 0 && <p className="mt-3 text-[15px]">已修持：{log.join('、')}</p>}
+        ) : f.lunar && <p className="mt-2 text-t15 text-mute">這天沒有佛日或法會。</p>}
+        {log.length > 0 && <p className="mt-3 text-t15">已修持：{log.join('、')}</p>}
         {giveOn(date) && <button className="btn-ghost mt-4" onClick={() => go('give', { ev: giveOn(date) })}>查看可護持項目</button>}
       </section>
       <div ref={formRef} className="scroll-mt-6 space-y-4">
         {date <= today ? (
           <JournalForm key={`${date}-${incoming ? nav.nonce : ''}`} date={date} incoming={incoming}><Moods date={date} /></JournalForm>
-        ) : <p className="px-2 text-[15px] text-mute">日子未到，屆時再寫日記和記下心情。</p>}
+        ) : <p className="px-2 text-t15 text-mute">日子未到，屆時再寫日記和記下心情。</p>}
       </div>
       <section className="card">
         <div className="flex items-center justify-between">
-          <h2 className="text-[19px]">接下來</h2>
+          <h2 className="text-t19">接下來</h2>
           <button className="btn-ghost" onClick={() => go('remind')}><Bell size={18} className="icon" /> 設定提醒</button>
         </div>
         <ul className="mt-1 divide-y divide-line/10">
           {soon.map((x) => (
             <li key={x.k + x.t}>
               <button className="row" onClick={() => { pick(x.k); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                <span className="w-[54px] shrink-0 text-center"><span className="block text-[13px] text-mute">{+x.k.slice(5, 7)} 月</span><span className="num block text-[22px] font-bold leading-tight">{+x.k.slice(8)}</span></span>
-                <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{x.t}</span><span className="text-[15px] text-mute">{x.kind === 'temple' ? x.s : `農曆${x.lunar}`}</span></span>
+                <span className="w-[54px] shrink-0 text-center"><span className="block text-t13 text-mute">{+x.k.slice(5, 7)} 月</span><span className="num block text-t22 font-bold leading-tight">{+x.k.slice(8)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t15 text-mute">{x.kind === 'temple' ? x.s : `農曆${x.lunar}`}</span></span>
               </button>
             </li>
           ))}

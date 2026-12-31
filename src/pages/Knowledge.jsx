@@ -21,12 +21,12 @@ const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'
 const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];
 
 export function EmpowermentBadge() {
-  return <span className="chip shrink-0 !border-[#B07A3B]/40 !px-2 !py-0 text-[12px] text-[#B07A3B]">需傳承</span>;
+  return <span className="chip shrink-0 !border-[#B07A3B]/40 !px-2 !py-0 text-t12 text-[#B07A3B]">需傳承</span>;
 }
 
 function PracticeNote({ text }) {
   return (
-    <div className="flex gap-2.5 rounded-2xl border border-[#B07A3B]/30 bg-[#B07A3B]/[0.07] p-4 text-[15px] leading-body">
+    <div className="flex gap-2.5 rounded-2xl border border-[#B07A3B]/30 bg-[#B07A3B]/[0.07] p-4 text-t15 leading-body">
       <ShieldAlert size={18} className="icon mt-0.5 shrink-0 text-[#B07A3B]" />
       <p>{text}</p>
     </div>
@@ -39,13 +39,13 @@ function ConceptMap({ onOpen }) {
     <div className="space-y-4">
       {conceptMap.map((lvl) => (
         <section key={lvl.level} className="card">
-          <h2 className="text-[19px]">{lvl.levelName}</h2>
-          <p className="text-[15px] text-mute">{lvl.levelDesc}</p>
+          <h2 className="text-t19">{lvl.levelName}</h2>
+          <p className="text-t15 text-mute">{lvl.levelDesc}</p>
           <ul className="mt-1 divide-y divide-line/10">
             {lvl.nodes.map((n) => (
               <li key={n.id}>
                 <button onClick={() => onOpen({ ...n, levelName: lvl.levelName })} className="row">
-                  <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{n.title}</span><span className="line-clamp-2 text-[15px] text-mute">{n.summary}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{n.title}</span><span className="line-clamp-2 text-t15 text-mute">{n.summary}</span></span>
                   <ChevronRight size={18} className="shrink-0 text-mute" />
                 </button>
               </li>
@@ -70,17 +70,17 @@ function Classics() {
     <div className="space-y-4">
       {last && (last.kind === 'canon' || guide) && (
         <button className="card flex w-full items-center gap-3 text-left" onClick={() => go('scriptures', last.kind === 'canon' ? { canon: { w: last.id, j: last.j } } : { scriptureId: guide.id, sectionIndex: last.i })}>
-          <span className="min-w-0 flex-1"><span className="eyebrow block">繼續閱讀</span><span className="block truncate text-[18px] font-bold">{last.kind === 'canon' ? `${last.t}　卷 ${last.j}` : `${guide.title}　第 ${last.i + 1} 段`}</span></span>
+          <span className="min-w-0 flex-1"><span className="eyebrow block">繼續閱讀</span><span className="block truncate text-t18 font-bold">{last.kind === 'canon' ? `${last.t}　卷 ${last.j}` : `${guide.title}　第 ${last.i + 1} 段`}</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
       )}
       <section className="card">
-        <h2 className="text-[19px]">附白話導讀</h2>
+        <h2 className="text-t19">附白話導讀</h2>
         <ul className="divide-y divide-line/10">
           {scriptures.map((x) => (
             <li key={x.id}>
               <button className="row" onClick={() => go('scriptures', { scriptureId: x.id })}>
-                <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{x.title}</span><span className="text-[15px] text-mute">{x.translator}，共 {x.sections.length} 段</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.title}</span><span className="text-t15 text-mute">{x.translator}，共 {x.sections.length} 段</span></span>
                 <ChevronRight size={18} className="shrink-0 text-mute" />
               </button>
             </li>
@@ -89,16 +89,16 @@ function Classics() {
       </section>
       <section className="card">
         <div className="flex items-center justify-between">
-          <h2 className="text-[19px]">大藏經</h2>
+          <h2 className="text-t19">大藏經</h2>
           <button className="btn-ghost" onClick={() => go('scriptures', { canon: {} })}>全部部類</button>
         </div>
-        <p className="mt-1 text-[15px] text-mute">CBETA 全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
+        <p className="mt-1 text-t15 text-mute">CBETA 全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
         {cat && (
           <ul className="mt-1 divide-y divide-line/10">
             {POPULAR.filter((w) => cat.works[w]).map((w) => (
               <li key={w}>
                 <button className="row" onClick={() => go('scriptures', { canon: { w } })}>
-                  <span className="min-w-0 flex-1"><span className="block text-[17px] font-semibold">{cat.works[w].t}</span><span className="text-[15px] text-mute">{cat.works[w].a}，{cat.works[w].j.length} 卷</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{cat.works[w].t}</span><span className="text-t15 text-mute">{cat.works[w].a}，{cat.works[w].j.length} 卷</span></span>
                   <ChevronRight size={18} className="shrink-0 text-mute" />
                 </button>
               </li>
@@ -117,13 +117,13 @@ function ConceptSheet({ node, onClose, onArticle, onSource }) {
     <Sheet open={!!node} onClose={onClose} eyebrow={node ? node.levelName : ''} title={node?.title}>
       {node && (
         <div className="space-y-5">
-          <p className="text-[15px] leading-body">{node.summary}</p>
+          <p className="text-t15 leading-body">{node.summary}</p>
           {node.note && <PracticeNote text={node.note} />}
           <div className="rounded-2xl fill p-4">
             <div className="eyebrow mb-1.5 flex items-center gap-1.5 ">
               <Lightbulb size={13} className="icon" /> 生活中的應用
             </div>
-            <p className="text-[15px] leading-body">{node.dailyUse}</p>
+            <p className="text-t15 leading-body">{node.dailyUse}</p>
           </div>
           {node.relatedVerse && (
             <button
@@ -134,8 +134,8 @@ function ConceptSheet({ node, onClose, onArticle, onSource }) {
               }}
             >
               <div className="eyebrow mb-1.5">對應經文，《心經》第 {node.relatedVerse.sectionIndex + 1} 段</div>
-              <p className="sutra text-[16px]">{node.relatedVerse.quote}</p>
-              <div className="mt-2 flex items-center gap-1 text-[13px] text-dai">
+              <p className="sutra text-t16">{node.relatedVerse.quote}</p>
+              <div className="mt-2 flex items-center gap-1 text-t13 text-dai">
                 前往閱讀 <ChevronRight size={14} className="icon" />
               </div>
             </button>
@@ -145,7 +145,7 @@ function ConceptSheet({ node, onClose, onArticle, onSource }) {
               <div className="eyebrow mb-2">相關短文</div>
               <div className="space-y-2">
                 {related.map((a) => (
-                  <button key={a.id} onClick={() => onArticle(a)} className="flex w-full items-center justify-between rounded-xl fill px-4 py-3 text-left text-[15px] hover:bg-ink/5">
+                  <button key={a.id} onClick={() => onArticle(a)} className="flex w-full items-center justify-between rounded-xl fill px-4 py-3 text-left text-t15 hover:bg-ink/5">
                     {a.title}
                     <ChevronRight size={16} className="icon text-mute" />
                   </button>
@@ -156,7 +156,7 @@ function ConceptSheet({ node, onClose, onArticle, onSource }) {
           {node.sources?.length > 0 && (
             <div>
               <div className="eyebrow mb-2">延伸資料</div>
-              <ul className="space-y-1 text-[15px] text-mute">
+              <ul className="space-y-1 text-t15 text-mute">
                 {node.sources.map(
                   (s) =>
                     libById[s] && (
@@ -193,7 +193,7 @@ function Articles({ initialTag, onOpen }) {
       </div>
       {list.map((a, i) => (
         <button key={a.id} onClick={() => onOpen(a)} className="card group block w-full text-left" style={{ animationDelay: `${i * 60}ms` }}>
-          <div className="flex items-center gap-2 text-[13px] text-mute">
+          <div className="flex items-center gap-2 text-t13 text-mute">
             {a.tags.map((t) => (
               <span key={t} className="text-dai">#{t}</span>
             ))}
@@ -201,8 +201,8 @@ function Articles({ initialTag, onOpen }) {
               <Clock size={12} className="icon" /> {a.readTime} 分鐘
             </span>
           </div>
-          <h3 className="mt-2 text-[17px] leading-snug">{a.title}</h3>
-          <p className="mt-1.5 text-[15px] leading-body text-mute">{a.summary}</p>
+          <h3 className="mt-2 text-t17 leading-snug">{a.title}</h3>
+          <p className="mt-1.5 text-t15 leading-body text-mute">{a.summary}</p>
         </button>
       ))}
     </div>
@@ -215,13 +215,13 @@ export function ArticleSheet({ article, onClose }) {
     <Sheet open={!!article} onClose={onClose} tall eyebrow={article ? `佛學心理學，${article.tags.join('、')}，${article.readTime} 分鐘` : ''} title={article?.title}>
       {article && (
         <div className="space-y-4">
-          <p className="text-[15px] leading-sutra text-accent">{article.summary}</p>
+          <p className="text-t15 leading-sutra text-accent">{article.summary}</p>
           {article.content.map((p, i) => (
-            <p key={i} className="text-[15px] leading-[1.85]">
+            <p key={i} className="text-t15 leading-[1.85]">
               {p}
             </p>
           ))}
-          <p className="pt-4 text-[13px] text-mute">{article.source}</p>
+          <p className="pt-4 text-t13 text-mute">{article.source}</p>
           <button
             className="btn-primary "
             onClick={() => {
@@ -270,7 +270,7 @@ function DocReader({ docId, startPos, onClose }) {
             <button className="btn-ghost" onClick={() => turn(-1)} disabled={page === 0}>
               <ChevronLeft size={16} className="icon" /> 上一頁
             </button>
-            <span className="num text-[13px] text-mute">
+            <span className="num text-t13 text-mute">
               {page + 1} / {pages}
             </span>
             <button className="btn-ghost" onClick={() => turn(1)} disabled={page >= pages - 1}>
@@ -281,7 +281,7 @@ function DocReader({ docId, startPos, onClose }) {
       }
     >
       <div ref={scroller} />
-      <pre className="whitespace-pre-wrap break-words text-[15px] leading-[1.95] tracking-[0.03em]">{text}</pre>
+      <pre className="whitespace-pre-wrap break-words text-t15 leading-[1.95] tracking-[0.03em]">{text}</pre>
     </Sheet>
   );
 }
@@ -336,9 +336,9 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
         <div className="mb-3 flex items-end justify-between">
           <div>
             <div className="eyebrow">內建書目</div>
-            <h3 className="mt-1 text-lg">經典與研究資料庫</h3>
+            <h3 className="mt-1 text-t18">經典與研究資料庫</h3>
           </div>
-          <span className="num text-[13px] text-mute">{library.length} 筆</span>
+          <span className="num text-t13 text-mute">{library.length} 筆</span>
         </div>
         <div className="-mx-5 mb-3 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none">
           {cats.map((c) => (
@@ -353,10 +353,10 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
               <FileText size={20} className={`icon shrink-0 ${docFor(l.id) || l.builtIn ? 'text-accent' : 'text-dai'}`} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[15px]">{l.title}</span>
+                  <span className="truncate text-t15">{l.title}</span>
                   {l.requiresEmpowerment && <EmpowermentBadge />}
                 </div>
-                <div className="mt-0.5 truncate text-[13px] text-mute">
+                <div className="mt-0.5 truncate text-t13 text-mute">
                   {l.author}，{l.tradition}
                   {(docFor(l.id) || l.builtIn) && <span className="text-accent">，可讀原文</span>}
                 </div>
@@ -369,8 +369,8 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
 
       <section className="card">
         <div className="eyebrow">我的典藏，僅保存於本機</div>
-        <h3 className="mt-1 text-lg">匯入你的經典文字檔</h3>
-        <p className="mt-1.5 text-[15px] leading-body text-mute">
+        <h3 className="mt-1 text-t18">匯入你的經典文字檔</h3>
+        <p className="mt-1.5 text-t15 leading-body text-mute">
           可匯入 .txt 檔（支援 UTF-8、Big5、GBK）。全文存放於此裝置的瀏覽器資料庫，可離線閱讀與全文搜尋，不會上傳到任何伺服器。也可以在書目詳情中匯入，讓原文與書目連結。
         </p>
         <input ref={fileRef} type="file" accept=".txt,text/plain" multiple hidden onChange={(e) => importFiles([...(e.target.files || [])]).then(() => (e.target.value = ''))} />
@@ -394,8 +394,8 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 py-3">
                   <button className="min-w-0 flex-1 text-left" onClick={() => setReading({ id: d.id, pos: 0 })}>
-                    <div className="truncate text-[15px]">{d.name}</div>
-                    <div className="num text-[13px] text-mute">
+                    <div className="truncate text-t15">{d.name}</div>
+                    <div className="num text-t13 text-mute">
                       {d.size.toLocaleString()} 字{d.libraryId && libById[d.libraryId] ? '，已連結書目' : ''}
                     </div>
                   </button>
@@ -421,11 +421,11 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
       <Sheet open={!!item} onClose={() => setItem(null)} eyebrow={item ? `${item.category}，${item.language}` : ''} title={item?.title}>
         {item && (
           <div className="space-y-4">
-            <div className="text-[15px] text-mute">
+            <div className="text-t15 text-mute">
               {item.author}，{item.tradition}
             </div>
             {item.practiceNote && <PracticeNote text={item.practiceNote} />}
-            <p className="text-[15px] leading-body">{item.summary}</p>
+            <p className="text-t15 leading-body">{item.summary}</p>
             <div className="flex flex-wrap gap-1.5">
               {item.themes.map((t) => (
                 <span key={t} className="chip text-dai">
@@ -455,7 +455,7 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
                 {ORIGINAL[item.id].map((w) => <button key={w} className="btn-ghost" onClick={() => { setItem(null); go('scriptures', { canon: { w } }); }}><ScrollText size={17} className="icon" /> 閱讀大藏經原典{ORIGINAL[item.id].length > 1 && `（${w}）`}</button>)}
               </div>
             )}
-            <div className="rounded-2xl fill p-4 text-[15px] leading-body">
+            <div className="rounded-2xl fill p-4 text-t15 leading-body">
               {item.builtIn ? (
                 '本經已內建全文與導讀，可在「經典」分頁閱讀。'
               ) : linked ? (
@@ -486,15 +486,15 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
 function DocHits({ results, q, onOpen }) {
   return (
     <div className="mt-4 space-y-3">
-      {results.length === 0 && <p className="text-[15px] text-mute">我的典藏中找不到「{q}」。</p>}
+      {results.length === 0 && <p className="text-t15 text-mute">我的典藏中找不到「{q}」。</p>}
       {results.map((r) => (
         <div key={r.id} className="rounded-2xl fill p-3">
-          <div className="mb-2 flex items-center justify-between text-[15px]">
+          <div className="mb-2 flex items-center justify-between text-t15">
             <span className="truncate">{r.name}</span>
-            <span className="num shrink-0 text-[13px] text-mute">{r.count} 處</span>
+            <span className="num shrink-0 text-t13 text-mute">{r.count} 處</span>
           </div>
           {r.hits.map((h, i) => (
-            <button key={i} onClick={() => onOpen({ id: r.id, pos: h.pos })} className="block w-full rounded-lg px-2 py-1.5 text-left text-[13px] leading-relaxed text-mute hover:bg-ink/5">
+            <button key={i} onClick={() => onOpen({ id: r.id, pos: h.pos })} className="block w-full rounded-lg px-2 py-1.5 text-left text-t13 leading-relaxed text-mute hover:bg-ink/5">
               …{h.before}
               <mark className="rounded bg-gold/30 px-0.5 text-ink">{h.match}</mark>
               {h.after}…
@@ -511,15 +511,15 @@ function GlossaryTab({ onOpen }) {
   const sorted = useMemo(() => [...glossary].sort((a, b) => a.pinyin.localeCompare(b.pinyin)), []);
   return (
     <div className="space-y-2.5">
-      <p className="text-[13px] text-mute">共 {glossary.length} 個名詞，依拼音排序。</p>
+      <p className="text-t13 text-mute">共 {glossary.length} 個名詞，依拼音排序。</p>
       {sorted.map((g) => (
         <button key={g.term} onClick={() => onOpen(g.term)} className="card group flex w-full items-center gap-3 !p-4 text-left">
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-              <span className="text-[16px]">{g.term}</span>
-              <span className="num text-[13px] text-dai">{g.pinyin}</span>
+              <span className="text-t16">{g.term}</span>
+              <span className="num text-t13 text-dai">{g.pinyin}</span>
             </div>
-            <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-mute">{g.explanation}</p>
+            <p className="mt-1 line-clamp-2 text-t13 leading-relaxed text-mute">{g.explanation}</p>
           </div>
           <ChevronRight size={18} className="icon shrink-0 text-mute" />
         </button>
@@ -570,10 +570,10 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
     <button onClick={onClick} className="card flex w-full items-center gap-3 !p-3.5 text-left">
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-[15px]">{title}</span>
+          <span className="truncate text-t15">{title}</span>
           {badge}
         </div>
-        {sub && <div className="mt-0.5 line-clamp-1 text-[13px] text-mute">{sub}</div>}
+        {sub && <div className="mt-0.5 line-clamp-1 text-t13 text-mute">{sub}</div>}
       </div>
       <ChevronRight size={16} className="icon shrink-0 text-mute" />
     </button>
@@ -581,7 +581,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {docHits !== null && cat !== undefined && total === 0 && <p className="py-10 text-center text-[15px] text-mute">找不到與「{q}」相關的內容。</p>}
+      {docHits !== null && cat !== undefined && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
       <Group icon={BookOpen} title="經文段落" count={passages.length}>
         {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》第 ${i + 1} 段`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>

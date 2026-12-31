@@ -44,8 +44,8 @@ export default function ReadPanel({ item, title, extra = [], onHide, onClose }) 
     <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
       <section aria-label="閱讀工具" className="glass glass-thick w-full max-w-md animate-fadeUp rounded-[30px] p-3">
         <div className="flex items-center gap-1 pl-3">
-          <h2 className="mr-auto text-[16px]">{noting ? '這段經文的筆記' : title}</h2>
-          {!noting && <button className="flex h-11 items-center gap-1 px-3 text-[15px] font-medium" onClick={onHide}><ChevronDown size={18} /> 隱藏</button>}
+          <h2 className="mr-auto text-t16">{noting ? '這段經文的筆記' : title}</h2>
+          {!noting && <button className="flex h-11 items-center gap-1 px-3 text-t15 font-medium" onClick={onHide}><ChevronDown size={18} /> 隱藏</button>}
           <button className="btn-icon" aria-label="關閉工具" onClick={noting ? () => setNoting(false) : onClose}><X size={20} /></button>
         </div>
         {noting ? (
@@ -56,7 +56,7 @@ export default function ReadPanel({ item, title, extra = [], onHide, onClose }) 
         ) : (
           <div className={`grid gap-1 ${tools.length > 5 ? 'grid-cols-4' : 'grid-cols-5'}`}>
             {tools.map(({ Icon, label, on, act }) => (
-              <button key={label} onClick={act} aria-pressed={on === undefined ? undefined : on} className={`flex h-[60px] flex-col items-center justify-center gap-1 rounded-2xl text-[13px] font-medium ${on ? 'fill font-semibold' : ''}`}>
+              <button key={label} onClick={act} aria-pressed={on === undefined ? undefined : on} className={`flex h-[60px] flex-col items-center justify-center gap-1 rounded-2xl text-t13 font-medium ${on ? 'fill font-semibold' : ''}`}>
                 <Icon size={21} strokeWidth={on ? 2.3 : 1.7} />
                 {label}
               </button>

@@ -7,12 +7,12 @@ import ReadPanel, { useReading } from '../components/ReadPanel';
 import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
 
 const top = () => window.scrollTo({ top: 0 });
-const Loading = ({ text = '載入中…' }) => <p className="animate-shimmer py-16 text-center text-[15px] text-mute">{text}</p>;
+const Loading = ({ text = '載入中…' }) => <p className="animate-shimmer py-16 text-center text-t15 text-mute">{text}</p>;
 
 function Failed({ error, onRetry }) {
   return (
     <div className="card text-center">
-      <p className="text-[15px] leading-body text-mute">{error}</p>
+      <p className="text-t15 leading-body text-mute">{error}</p>
       <button className="btn-ghost mt-4" onClick={onRetry}>重試</button>
     </div>
   );
@@ -25,7 +25,7 @@ function Inline({ nodes, onNote, w }) {
     if (n.t === 'note') return <span key={i} className="text-[0.82em] text-mute">（<Inline nodes={n.c} onNote={onNote} w={w} />）</span>;
     if (n.t === 'ref')
       return (
-        <button key={i} onClick={(e) => { e.stopPropagation(); onNote(n.n); }} className="num mx-0.5 px-0.5 align-super text-[12px] leading-none tracking-normal text-dai" aria-label={`校注 ${n.n}`}>
+        <button key={i} onClick={(e) => { e.stopPropagation(); onNote(n.n); }} className="num mx-0.5 px-0.5 align-super text-t12 leading-none tracking-normal text-dai" aria-label={`校注 ${n.n}`}>
           {n.n}
         </button>
       );
@@ -56,7 +56,7 @@ const Block = memo(function Block({ block, index, onNote, hl, w, onPick, picked,
       className={`sutra -mx-2 scroll-mt-28 cursor-pointer whitespace-pre-wrap break-words rounded-xl px-2 ${STYLE[kind] || ''} ${picked ? 'fill' : hl ? 'bg-gold/20' : ''}`}
     >
       <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}><Inline nodes={nodes} onNote={onNote} w={w} /></span>
-      {mark?.note && <span className="mt-1 block border-l-2 border-ink/30 pl-3 font-sans text-[15px] leading-body tracking-normal">{mark.note}</span>}
+      {mark?.note && <span className="mt-1 block border-l-2 border-ink/30 pl-3 font-sans text-t15 leading-body tracking-normal">{mark.note}</span>}
     </p>
   );
 });
@@ -116,7 +116,7 @@ function CanonReader({ id, meta, start, onBack }) {
   const turn = (
     <div className="flex items-center justify-between py-6">
       <button className="btn-ghost disabled:opacity-30" disabled={pos <= 0} onClick={() => goTo(meta.j[pos - 1])}><ChevronLeft size={16} className="icon" /> 上一卷</button>
-      <span className="num text-[13px] text-mute">{pos + 1} / {meta.j.length}</span>
+      <span className="num text-t13 text-mute">{pos + 1} / {meta.j.length}</span>
       <button className="btn-ghost disabled:opacity-30" disabled={pos >= meta.j.length - 1} onClick={() => goTo(meta.j[pos + 1])}>下一卷 <ChevronRight size={16} className="icon" /></button>
     </div>
   );
@@ -132,23 +132,23 @@ function CanonReader({ id, meta, start, onBack }) {
           <button className="btn-icon" aria-label="收藏典籍" aria-pressed={fav} onClick={() => notify(toggleFavorite({ id: favId, text: meta.t, source: `${meta.a}　CBETA ${id}`, open: { canon: { w: id } } }) ? '已收藏典籍' : '已取消收藏')}>
             <Bookmark size={19} className="icon" fill={fav ? 'currentColor' : 'none'} />
           </button>
-          <button className="flex h-11 items-center gap-1.5 pl-1 pr-4 text-[15px] font-medium" onClick={() => setPanel('toc')}><List size={18} className="icon" /> 卷 {at.j}</button>
+          <button className="flex h-11 items-center gap-1.5 pl-1 pr-4 text-t15 font-medium" onClick={() => setPanel('toc')}><List size={18} className="icon" /> 卷 {at.j}</button>
         </div>
       </div>
 
       <header className="py-6">
-        <div className="num text-[13px] text-mute">{id}</div>
-        <h1 className="mt-2 text-[23px] leading-snug tracking-[0.08em]">{meta.t}</h1>
-        <div className="mt-2 text-[15px] text-mute">{meta.a}</div>
+        <div className="num text-t13 text-mute">{id}</div>
+        <h1 className="mt-2 text-t23 leading-snug tracking-[0.08em]">{meta.t}</h1>
+        <div className="mt-2 text-t15 text-mute">{meta.a}</div>
       </header>
 
       {error ? <Failed error={error} onRetry={() => setTries((n) => n + 1)} /> : !doc ? <Loading /> : (
-        <div className={`space-y-3 ${picked != null ? 'pb-40' : ''}`} style={{ fontSize: `${18 * fontScale}px` }}>
+        <div className={`space-y-3 ${picked != null ? 'pb-40' : ''}`} style={{ fontSize: `calc(${18 * fontScale}px * var(--fs))` }}>
           {doc.b.map((b, i) => <Block key={`${doc.j}-${i}`} block={b} index={i} onNote={setNote} hl={hl === i} w={id} onPick={stablePick} picked={picked === i && !zen} mark={state.marks[`${favId}-${doc.j}-${i}`]} />)}
         </div>
       )}
       {turn}
-      <button className="mx-auto flex items-center gap-1.5 pb-8 text-[13px] text-mute" onClick={() => setPanel('info')}>
+      <button className="mx-auto flex items-center gap-1.5 pb-8 text-t13 text-mute" onClick={() => setPanel('info')}>
         <Info size={13} className="icon" /> 經文來源：CBETA　版權與出處
       </button>
 
@@ -161,7 +161,7 @@ function CanonReader({ id, meta, start, onBack }) {
         />
       )}
       <Sheet open={note != null} onClose={() => setNote(null)} eyebrow={`校注 ${note ?? ''}`} title={meta.t}>
-        <p className="font-serif text-[17px] leading-sutra">{note != null && plain(doc?.n[note - 1] || '')}</p>
+        <p className="font-serif text-t17 leading-sutra">{note != null && plain(doc?.n[note - 1] || '')}</p>
       </Sheet>
       <TocSheet open={panel === 'toc'} id={id} meta={meta} current={at.j} onClose={() => setPanel(null)} onGo={goTo} />
       <SearchSheet open={panel === 'search'} id={id} meta={meta} onClose={() => setPanel(null)} onGo={goTo} />
@@ -186,9 +186,9 @@ function TocSheet({ open, id, meta, current, onClose, onGo }) {
         <ul>
           {toc.map(([lv, t, j, i], k) => (
             <li key={k}>
-              <button onClick={() => onGo(j, i)} className="flex w-full items-baseline justify-between gap-3 py-2 text-left text-[15px]" style={{ paddingLeft: `${Math.min(lv - 1, 5) * 14}px` }}>
+              <button onClick={() => onGo(j, i)} className="flex w-full items-baseline justify-between gap-3 py-2 text-left text-t15" style={{ paddingLeft: `${Math.min(lv - 1, 5) * 14}px` }}>
                 <span className="">{plain(t)}</span>
-                <span className="num shrink-0 text-[13px] text-mute">卷 {j}</span>
+                <span className="num shrink-0 text-t13 text-mute">卷 {j}</span>
               </button>
             </li>
           ))}
@@ -229,16 +229,16 @@ function SearchSheet({ open, id, meta, onClose, onGo }) {
         <button className="btn-primary shrink-0">搜尋</button>
       </form>
       {progress != null && <Loading text={`搜尋中 ${Math.round(progress * 100)}%`} />}
-      {error && <p className="py-6 text-[15px] text-mute">{error}</p>}
+      {error && <p className="py-6 text-t15 text-mute">{error}</p>}
       {res && (
         <>
-          <p className="num mt-4 text-[13px] text-mute">共 {res.total} 處{res.total > res.hits.length && `，顯示前 ${res.hits.length} 處`}</p>
+          <p className="num mt-4 text-t13 text-mute">共 {res.total} 處{res.total > res.hits.length && `，顯示前 ${res.hits.length} 處`}</p>
           <ul className="divide-y divide-line/10">
             {res.hits.map((h, k) => (
               <li key={k}>
-                <button className="w-full py-3 text-left text-[15px] leading-body" onClick={() => onGo(h.j, h.i)}>
+                <button className="w-full py-3 text-left text-t15 leading-body" onClick={() => onGo(h.j, h.i)}>
                   {h.before}<mark className="bg-gold/30 text-inherit">{h.match}</mark>{h.after}
-                  <span className="num ml-2 font-sans text-[13px] text-mute">卷 {h.j}</span>
+                  <span className="num ml-2 font-sans text-t13 text-mute">卷 {h.j}</span>
                 </button>
               </li>
             ))}
@@ -260,7 +260,7 @@ function InfoSheet({ open, id, meta, j, onClose }) {
   }, [open, id]);
   return (
     <Sheet open={open} onClose={onClose} eyebrow="版權與出處" title={meta.t}>
-      <div className="space-y-3 text-[15px] leading-body">
+      <div className="space-y-3 text-t15 leading-body">
         <p>經文取自財團法人佛教電子佛典基金會（CBETA），編號 {id}。經文文字未作更動；正文採 CBETA 校訂用字，原書用字見校注。</p>
         {credit && <p className="text-mute">資料提供：{credit}</p>}
         <p className="text-mute">依創用 CC「姓名標示－非商業性－相同方式分享 4.0」授權，僅限非營利使用。</p>
@@ -278,9 +278,9 @@ function WorkRow({ id, meta, label, onOpen }) {
   const body = (
     <>
       <div className="min-w-0 flex-1">
-        <div className="text-[16px] leading-snug">{label || meta.t}</div>
-        <div className="mt-1 text-[13px] text-mute"><span className="num">{id}</span> · {meta.j.length} 卷{meta.a && ` · ${meta.a}`}</div>
-        {meta.x && <div className="mt-1 text-[13px] text-dai">著作權保留，前往 CBETA 閱讀</div>}
+        <div className="text-t16 leading-snug">{label || meta.t}</div>
+        <div className="mt-1 text-t13 text-mute"><span className="num">{id}</span> · {meta.j.length} 卷{meta.a && ` · ${meta.a}`}</div>
+        {meta.x && <div className="mt-1 text-t13 text-dai">著作權保留，前往 CBETA 閱讀</div>}
       </div>
       {meta.x ? <ExternalLink size={16} className="icon shrink-0 text-mute" /> : <ChevronRight size={18} className="icon shrink-0 text-mute" />}
     </>
@@ -362,7 +362,7 @@ export default function Canon({ onExit, start }) {
             </div>
           )}
           {path.length > 1 && (
-            <nav className="flex flex-wrap items-center gap-1 text-[13px] text-mute">
+            <nav className="flex flex-wrap items-center gap-1 text-t13 text-mute">
               <button onClick={() => enter([])}>大藏經</button>
               {chain.slice(0, -1).map((n, i) => (
                 <span key={i} className="flex items-center gap-1"><ChevronRight size={12} className="icon" /><button className="text-left" onClick={() => enter(path.slice(0, i + 1))}>{nameOf(n).label}</button></span>
@@ -375,7 +375,7 @@ export default function Canon({ onExit, start }) {
                 <ul className="divide-y divide-line/10">
                   {results.map((id) => <li key={id}><WorkRow id={id} meta={cat.works[id]} onOpen={() => open({ w: id })} /></li>)}
                 </ul>
-              ) : <p className="py-8 text-center text-[15px] text-mute">找不到相符的典籍，請以繁體字搜尋。</p>}
+              ) : <p className="py-8 text-center text-t15 text-mute">找不到相符的典籍，請以繁體字搜尋。</p>}
             </section>
           ) : (
             <>
@@ -394,10 +394,10 @@ export default function Canon({ onExit, start }) {
                       <li key={i}>
                         <button className="flex w-full items-center gap-3 py-3.5 text-left" onClick={() => enter([...path, i])}>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-[16px] leading-snug">{label.replace(/^\d+ /, '')}</span>
-                            {codes && path.length > 0 && <span className="num mt-1 block truncate text-[13px] text-mute">{codes}</span>}
+                            <span className="block text-t16 leading-snug">{label.replace(/^\d+ /, '')}</span>
+                            {codes && path.length > 0 && <span className="num mt-1 block truncate text-t13 text-mute">{codes}</span>}
                           </span>
-                          <span className="num shrink-0 text-[13px] text-mute">{path.length ? countWorks(n).size : counts[i]} 部</span>
+                          <span className="num shrink-0 text-t13 text-mute">{path.length ? countWorks(n).size : counts[i]} 部</span>
                           <ChevronRight size={18} className="icon shrink-0 text-mute" />
                         </button>
                       </li>
@@ -407,7 +407,7 @@ export default function Canon({ onExit, start }) {
               </section>
             </>
           )}
-          <p className="text-center text-[13px] leading-body text-mute">經文來源：<a className="underline" href="https://www.cbeta.org/copyright" target="_blank" rel="noreferrer">CBETA</a>（{cat.version} 版），CC BY-NC-SA 4.0，僅限非營利使用</p>
+          <p className="text-center text-t13 leading-body text-mute">經文來源：<a className="underline" href="https://www.cbeta.org/copyright" target="_blank" rel="noreferrer">CBETA</a>（{cat.version} 版），CC BY-NC-SA 4.0，僅限非營利使用</p>
         </>
       )}
     </div>

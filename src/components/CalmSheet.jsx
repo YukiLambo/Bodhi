@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bookmark, ChevronRight, PenLine, Phone } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Bookmark, ChevronRight, PenLine, Phone, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from './Sheet';
 import kit from '../data/emergencyKit.json';
@@ -8,10 +9,18 @@ import { playBeats } from '../lib/haptics';
 
 const WORDS = { in: ['吸氣', '慢慢吸滿'], hold: ['屏息', '停留在這裏'], out: ['吐氣', '把緊繃輕輕放下'], end: ['很好', '感受此刻的身體'] };
 
-function Breathing({ vibrate, onDone }) {
+/** 全黑冥想畫面：蓮花影片的節奏已按 breath.js 剪好（吸 4 秒、停 2 秒、吐 4 秒） */
+function Breathing({ vibrate, onDone, onClose }) {
   const [round, setRound] = useState(0);
   const [t, setT] = useState(0);
+  const video = useRef(null);
+  const [film, setFilm] = useState(true);
   useEffect(() => {
+    const v = video.current;
+    if (v) {
+      v.currentTime = 0;
+      v.play().catch(() => setFilm(false)); // 省電模式等情況不准播放：改用靜態蓮花縮放
+    }
     const start = performance.now();
     const stop = vibrate ? playBeats(BEATS) : () => {};
     let id;
@@ -23,24 +32,44 @@ function Breathing({ vibrate, onDone }) {
     step();
     return () => { cancelAnimationFrame(id); stop(); };
   }, [round, vibrate]);
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
   const phase = phaseOf(t);
   const over = phase === 'end';
   const [label, sub] = WORDS[phase];
-  return (
-    <div className="pb-2 text-center">
-      <div className="relative mx-auto grid h-[264px] w-[264px] place-items-center">
-        <span aria-hidden="true" className="fill absolute inset-0 rounded-full" style={{ transform: `scale(${0.5 + 0.5 * fullness(t)})` }} />
-        <div className="relative" aria-live="polite">
-          <div className="text-[32px] font-bold leading-tight">{label}</div>
-          <div className="mt-1 text-[15px] text-mute">{sub}</div>
-        </div>
+  const full = fullness(t);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="呼吸十秒" className="dark fixed inset-0 z-50 flex animate-fadeIn flex-col items-center justify-center overflow-hidden bg-black px-6 text-[#f6e8c8]">
+      <button onClick={onClose} aria-label="關閉" className="btn-icon bead absolute right-5 top-[calc(env(safe-area-inset-top)+16px)]"><X size={20} className="icon" /></button>
+      <div className="relative aspect-square w-[min(112vw,62dvh)] shrink-0" aria-hidden="true">
+        {film ? (
+          <video ref={video} src="./breath/lotus.mp4" poster="./breath/closed.jpg" muted playsInline preload="auto" onError={() => setFilm(false)} className="h-full w-full object-cover" />
+        ) : (
+          <img src="./breath/open.jpg" alt="" className="h-full w-full object-cover" style={{ transform: `scale(${0.8 + 0.2 * full})`, opacity: 0.65 + 0.35 * full }} />
+        )}
       </div>
-      <div className="num mt-3 h-6 text-[15px] text-mute" aria-hidden="true">{over ? '' : `${Math.ceil(TOTAL - t)} 秒`}</div>
-      <div className="mt-4 flex justify-center gap-3">
-        <button className="btn-ghost disabled:opacity-40" onClick={() => setRound((r) => r + 1)} disabled={!over}>再一次</button>
-        <button className="btn-primary disabled:opacity-40" onClick={onDone} disabled={!over}>繼續</button>
+      <div className="relative -mt-2 text-center" aria-live="polite">
+        <div className="text-t32 font-bold leading-tight">{label}</div>
+        <div className="mt-1 text-t16 text-[#cdb487]">{sub}</div>
       </div>
-    </div>
+      <div className="mt-6 flex h-[52px] items-center justify-center gap-3">
+        {over ? (
+          <>
+            <button className="btn-ghost" onClick={() => setRound((r) => r + 1)}>再一次</button>
+            <button className="btn-primary" onClick={onDone}>繼續</button>
+          </>
+        ) : <span className="num text-t15 text-[#cdb487]" aria-hidden="true">{Math.ceil(TOTAL - t)} 秒</span>}
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -49,10 +78,10 @@ function Hotline() {
   useEffect(() => { ref.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, []);
   return (
     <div ref={ref} className="fill rounded-2xl p-4">
-      <div className="text-[17px] font-semibold">你不必獨自承受</div>
-      <p className="mt-1 text-[16px]">可以找一位信任的人談談，或致電香港政府的「情緒通」精神健康支援熱線，24 小時有人接聽。</p>
+      <div className="text-t17 font-semibold">你不必獨自承受</div>
+      <p className="mt-1 text-t16">可以找一位信任的人談談，或致電香港政府的「情緒通」精神健康支援熱線，24 小時有人接聽。</p>
       <a href="tel:18111" className="btn-primary mt-3 w-full"><Phone size={18} className="icon" /> 致電 18111</a>
-      <p className="mt-3 text-[14px] text-mute">如有即時危險，請致電 <a className="underline" href="tel:999">999</a>。身處其他地方，請聯絡當地的緊急或支援服務。</p>
+      <p className="mt-3 text-t14 text-mute">如有即時危險，請致電 <a className="underline" href="tel:999">999</a>。身處其他地方，請聯絡當地的緊急或支援服務。</p>
     </div>
   );
 }
@@ -74,6 +103,7 @@ export default function CalmSheet({ open, onClose, start }) {
   const fav = state.favorites.some((f) => f.id === favId);
   const breathed = useCallback(() => { logActivity({ sos: id }); setStep(3); }, [id, logActivity]);
 
+  if (open && step === 2) return <Breathing vibrate={state.settings.haptics !== false} onDone={breathed} onClose={onClose} />;
   return (
     <Sheet open={open} onClose={onClose} eyebrow={`第 ${step} 步，共 3 步`} title={['此刻，你感覺如何？', '先一起呼吸十秒', '給此刻的你'][step - 1]}>
       {step === 1 && (
@@ -81,24 +111,23 @@ export default function CalmSheet({ open, onClose, start }) {
           {kit.map((e) => (
             <li key={e.id}>
               <button onClick={() => { setId(e.id); setStep(2); }} className="row">
-                <span className="flex-1"><span className="block text-[17px] font-semibold">{e.emotion}</span><span className="text-[14px] text-mute">{e.hint}</span></span>
+                <span className="flex-1"><span className="block text-t17 font-semibold">{e.emotion}</span><span className="text-t14 text-mute">{e.hint}</span></span>
                 <ChevronRight size={20} className="text-mute" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      {step === 2 && <Breathing vibrate={state.settings.haptics !== false} onDone={breathed} />}
       {step === 3 && feeling && (
         <div className="space-y-6">
           <div>
-            <p className="sutra text-[21px]">{feeling.verse}</p>
-            <p className="mt-1 text-[14px] text-mute">{feeling.verseSource}</p>
+            <p className="sutra text-t21">{feeling.verse}</p>
+            <p className="mt-1 text-t14 text-mute">{feeling.verseSource}</p>
           </div>
-          <p className="text-[16px]">{feeling.insight}</p>
+          <p className="text-t16">{feeling.insight}</p>
           <div className="fill rounded-2xl p-4">
-            <div className="mb-1 text-[15px] font-semibold">現在可以做的一小步</div>
-            <p className="text-[16px]">{feeling.microAction}</p>
+            <div className="mb-1 text-t15 font-semibold">現在可以做的一小步</div>
+            <p className="text-t16">{feeling.microAction}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost" onClick={() => notify(toggleFavorite({ id: favId, text: feeling.verse, source: feeling.verseSource }) ? '已收藏' : '已取消收藏')}>
@@ -107,7 +136,7 @@ export default function CalmSheet({ open, onClose, start }) {
             <button className="btn-ghost" onClick={() => { onClose(); go('journal', { emotion: feeling.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
           </div>
           <div className="border-t hairline pt-5">
-            <h3 className="text-[17px] font-semibold">現在好一點嗎？</h3>
+            <h3 className="text-t17 font-semibold">現在好一點嗎？</h3>
             <div className="mt-3 space-y-2">
               <button className="btn-primary w-full" onClick={onClose}>好一點，完成</button>
               <button className="btn-ghost w-full" onClick={() => { setHeavy(false); setStep(2); }}>再呼吸一次</button>

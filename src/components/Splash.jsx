@@ -79,10 +79,8 @@ export default function Splash() {
           />
         )}
         <div className={`splash-text ${title || still ? 'splash-text-on' : ''}`}>
-          <div className="font-serif text-[44px] leading-none tracking-[0.35em] pl-[0.35em]">菩提</div>
-          <div className="mt-3 font-serif text-base leading-none tracking-[0.3em] pl-[0.3em]">Bodhi</div>
-          <div className="splash-rule mx-auto my-4 h-px w-16" />
-          <div className="font-serif text-sm tracking-[0.5em] pl-[0.5em] opacity-80">照見當下</div>
+          <div className="pl-[0.5em] font-serif text-[50px] leading-none tracking-[0.5em]">菩提</div>
+          <div className="mt-[18px] pl-[0.42em] font-serif text-[14px] leading-none tracking-[0.42em] opacity-85">BODHI</div>
         </div>
       </div>
       <div className="splash-skip">輕觸略過</div>
