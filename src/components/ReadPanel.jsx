@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, ChevronDown, Copy, Highlighter, PenLine, Share, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
-import { shareText } from '../lib/share';
+import ShareSheet from './ShareSheet';
 
 /**
  * 閱讀工具列（讀經與大藏經共用）。
@@ -29,7 +29,7 @@ export default function ReadPanel({ item, title, extra = [], onHide, onClose }) 
       notify('未能複製');
     }
   };
-  const share = async () => (await shareText({ title: item.source, text: `${item.text}\n${item.source}` })) === 'copied' && notify('已複製，可貼上分享');
+  const [sharing, setSharing] = useState(false);
 
   const tools = [
     ...extra,
@@ -37,7 +37,7 @@ export default function ReadPanel({ item, title, extra = [], onHide, onClose }) 
     { Icon: Highlighter, label: '標示', on: !!mark.hl, act: () => set({ hl: !mark.hl }) },
     { Icon: Bookmark, label: '收藏', on: fav, act: () => notify(toggleFavorite({ id: item.id, text: item.text, source: item.source, open: item.open }) ? '已收藏' : '已取消收藏') },
     { Icon: Copy, label: '複製', act: copy },
-    { Icon: Share, label: '分享', act: share },
+    { Icon: Share, label: '分享', act: () => setSharing(true) },
   ];
 
   return (
@@ -64,6 +64,7 @@ export default function ReadPanel({ item, title, extra = [], onHide, onClose }) 
           </div>
         )}
       </section>
+      <ShareSheet open={sharing} item={item} onClose={() => setSharing(false)} />
     </div>
   );
 }

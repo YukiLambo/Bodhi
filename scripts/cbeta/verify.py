@@ -103,6 +103,8 @@ def check(job):
     for j in have & set(want):
         doc = json.loads(gzip.open(f'{out}/t/{wid}/{j:03d}.bin').read())
         s = ''.join(b[1] for b in doc['b'])
+        if [int(x) for x in re.findall(r'⁅(\d+)⁆', s)] != list(range(1, len(doc['n']) + 1)):
+            errs.append(f'{wid} 卷{j}：校注與註標數目不符')
         s = re.sub(r'⁅\d+⁆|[⸨⸩]', '', s)
         s = re.sub(r'⟦((?!圖:)[^:⟧]+):[^⟧]*⟧', r'⟦\1⟧', s)
         s = SPACE.sub('', s)

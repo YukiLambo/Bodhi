@@ -30,6 +30,17 @@ const Link = ({ title, sub, onClick }) => (
     <ChevronRight size={18} className="shrink-0 text-mute" />
   </button>
 );
+const Medals = ({ list }) => (
+  <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
+    {list.map((b) => (
+      <li key={b.t}>
+        <Badge {...b} className="mx-auto w-[88px]" />
+        <p className="mt-1.5 text-t15 font-semibold">{b.t}</p>
+        <p className="text-t12 leading-snug text-mute">{b.s}</p>
+      </li>
+    ))}
+  </ul>
+);
 const Empty = ({ children }) => <p className="py-8 text-center text-t16 text-mute">{children}</p>;
 
 function timeline(state) {
@@ -60,7 +71,7 @@ function Records() {
   const [medals, setMedals] = useState(false);
   const all = useMemo(() => badges(state), [state]);
   const got = all.filter((b) => b.on);
-  // 卡片上先列已獲得的，再補上最接近完成的
+  // 卡片先列最近獲得的，再補上最接近完成的
   const near = all.filter((b) => !b.on).sort((a, b) => b.n / b.goal - a.n / a.goal);
   const row = [...got.slice(-4).reverse(), ...near].slice(0, 4);
   const shared = Object.values(state.verse).filter((v) => v.shared).length;
@@ -92,7 +103,6 @@ function Records() {
       <button className="card block w-full text-left" onClick={() => setMedals(true)}>
         <span className="flex items-center">
           <span className="flex-1 text-t18 font-bold">徽章</span>
-          <span className="num mr-2 text-t15 text-mute">{got.length}／{all.length}</span>
           <ChevronRight size={18} />
         </span>
         <span className="mt-3 grid grid-cols-4 gap-2 text-center">
@@ -127,21 +137,18 @@ function Records() {
           </ul>
         </section>
       ) : <Empty>尚未有記錄</Empty>}
-      <Sheet open={medals} onClose={() => setMedals(false)} tall eyebrow={`已獲得 ${got.length} 枚，共 ${all.length} 枚`} title="徽章">
+      <Sheet open={medals} onClose={() => setMedals(false)} tall title="徽章">
+        <section className="mb-8">
+          <h3 className="text-t17">我獲得的徽章</h3>
+          {got.length ? <Medals list={got} /> : <p className="mt-2 text-t15 text-mute">尚未獲得徽章，完成下列任何一項便可獲得。</p>}
+        </section>
         {GROUPS.map(([kind, name]) => (
-          <section key={kind} className="mb-7">
-            <h3 className="text-t17">{name}</h3>
-            <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
-              {all.filter((b) => b.kind === kind).map((b) => (
-                <li key={b.t}>
-                  <Badge {...b} className="mx-auto w-[88px]" />
-                  <p className="mt-1.5 text-t15 font-semibold">{b.t}</p>
-                  <p className="text-t12 leading-snug text-mute">{b.s}</p>
-                  <p className="num mt-0.5 text-t12 text-mute">{b.on ? '已獲得' : `${b.n.toLocaleString()}／${b.goal.toLocaleString()}`}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          near.some((b) => b.kind === kind) && (
+            <section key={kind} className="mb-7">
+              <h3 className="text-t17">尚待獲得：{name}</h3>
+              <Medals list={all.filter((b) => b.kind === kind && !b.on)} />
+            </section>
+          )
         ))}
       </Sheet>
       <ArticleSheet article={article} onClose={() => setArticle(null)} />
@@ -206,7 +213,7 @@ function Personal() {
         <input id="name" className="field mt-2" maxLength={20} value={state.settings.name} onChange={(e) => updateSettings({ name: e.target.value })} placeholder="你希望如何被稱呼" />
         <label htmlFor="temple" className="mt-4 block text-t15 font-semibold">我的道場</label>
         <input id="temple" className="field mt-2" maxLength={30} value={state.settings.temple} onChange={(e) => updateSettings({ temple: e.target.value })} placeholder="常往的寺院或道場" />
-        {state.settings.avatar && <button className="btn-ghost mt-4" onClick={() => updateSettings({ avatar: '' })}>移除頭像照片</button>}
+        {state.settings.avatar && <button className="btn-ghost mt-4" onClick={() => updateSettings({ avatar: '' })}>改用預設頭像</button>}
       </section>
       <Look />
       <section className="card divide-y divide-line/10 !py-1.5">
@@ -258,7 +265,7 @@ export default function Mine() {
         </div>
         <button className="relative shrink-0" aria-label="更換頭像照片" onClick={() => file.current.click()}>
           <span className="grid h-[84px] w-[84px] place-items-center rounded-full border-4 border-mute/70 text-t22 font-semibold text-mute">
-            <Avatar settings={state.settings} icon={34} className="h-full w-full" />
+            <Avatar settings={state.settings} className="h-full w-full" />
           </span>
           <span className="glass glass-thick !absolute -bottom-0.5 -right-1.5 grid h-9 w-9 place-items-center rounded-full"><Camera size={18} className="icon" /></span>
         </button>

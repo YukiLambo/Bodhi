@@ -1,10 +1,14 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { AArrowDown, AArrowUp, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Info, List, Search, X } from 'lucide-react';
+import { AArrowDown, AArrowUp, BookA, BookOpenText, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Info, Library, List, Search, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
 import Sheet from '../components/Sheet';
+import GlossarySheet from '../components/GlossarySheet';
 import ReadPanel, { useReading } from '../components/ReadPanel';
 import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
+import { guideOf, introOf, relatedOf } from '../lib/intro';
+import { termsIn } from '../lib/glossary';
+import { SIGLA } from '../lib/sigla';
 
 const top = () => window.scrollTo({ top: 0 });
 const Loading = ({ text = '載入中…' }) => <p className="animate-shimmer py-16 text-center text-t15 text-mute">{text}</p>;
@@ -19,14 +23,14 @@ function Failed({ error, onRetry }) {
 }
 
 /* ───────── 經文排版 ───────── */
-function Inline({ nodes, onNote, w }) {
+function Inline({ nodes, onNote, w, labels }) {
   return nodes.map((n, i) => {
     if (n.t === 'text') return n.s;
-    if (n.t === 'note') return <span key={i} className="text-[0.82em] text-mute">（<Inline nodes={n.c} onNote={onNote} w={w} />）</span>;
+    if (n.t === 'note') return <span key={i} className="text-[0.82em] text-mute">（<Inline nodes={n.c} onNote={onNote} w={w} labels={labels} />）</span>;
     if (n.t === 'ref')
       return (
-        <button key={i} onClick={(e) => { e.stopPropagation(); onNote(n.n); }} className="num mx-0.5 px-0.5 align-super text-t12 leading-none tracking-normal text-dai" aria-label={`校注 ${n.n}`}>
-          {n.n}
+        <button key={i} onClick={(e) => { e.stopPropagation(); onNote(n.n); }} className="num mx-0.5 px-0.5 align-super text-t12 leading-none tracking-normal text-dai" aria-label={`校注 ${labels[n.n - 1]?.[0] ?? n.n}`}>
+          {labels[n.n - 1]?.[0] ?? n.n}
         </button>
       );
     if (n.t === 'fig') return <a key={i} onClick={(e) => e.stopPropagation()} href={onlineUrl(w)} target="_blank" rel="noreferrer" className="text-dai underline">〔圖〕</a>;
@@ -45,7 +49,7 @@ const STYLE = {
   r: 'border-b hairline pb-1',
 };
 
-const Block = memo(function Block({ block, index, onNote, hl, w, onPick, picked, mark }) {
+const Block = memo(function Block({ block, labels, index, onNote, hl, w, onPick, picked, mark }) {
   const [kind, text] = block;
   const nodes = useMemo(() => parseInline(text), [text]);
   return (
@@ -55,15 +59,17 @@ const Block = memo(function Block({ block, index, onNote, hl, w, onPick, picked,
       onClick={() => onPick(index)}
       className={`sutra -mx-2 scroll-mt-28 cursor-pointer whitespace-pre-wrap break-words rounded-xl px-2 ${STYLE[kind] || ''} ${picked ? 'fill' : hl ? 'bg-gold/20' : ''}`}
     >
-      <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}><Inline nodes={nodes} onNote={onNote} w={w} /></span>
+      <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}><Inline nodes={nodes} onNote={onNote} w={w} labels={labels} /></span>
       {mark?.note && <span className="mt-1 block border-l-2 border-ink/30 pl-3 font-sans text-t15 leading-body tracking-normal">{mark.note}</span>}
     </p>
   );
 });
 
 /* ───────── 閱讀器 ───────── */
-function CanonReader({ id, meta, start, onBack }) {
-  const { state, updateSettings, logActivity, toggleFavorite, notify, patch } = useApp();
+function CanonReader({ id, cat, start, onBack }) {
+  const meta = cat.works[id];
+  const guide = guideOf(id);
+  const { go, state, updateSettings, logActivity, toggleFavorite, notify, patch } = useApp();
   const { picked, zen, pick, hide, close } = useReading();
   const onPick = useRef(pick);
   onPick.current = pick;
@@ -73,7 +79,9 @@ function CanonReader({ id, meta, start, onBack }) {
   const [error, setError] = useState(null);
   const [tries, setTries] = useState(0);
   const [note, setNote] = useState(null);
-  const [panel, setPanel] = useState(null); // toc | search | info
+  const [panel, setPanel] = useState(null); // toc | search | info | terms | related
+  const [term, setTerm] = useState(null);
+  const related = useMemo(() => relatedOf(cat, id), [cat, id]);
   const [hl, setHl] = useState(null);
   const { fontScale } = state.settings;
   const pos = meta.j.indexOf(at.j);
@@ -84,7 +92,8 @@ function CanonReader({ id, meta, start, onBack }) {
     let live = true;
     setDoc(null);
     setError(null);
-    loadJuan(id, at.j).then((d) => live && setDoc({ ...d, j: at.j }), (e) => live && setError(e.message));
+    // 首卷同時載入品目，讓簡介與經文一起出現，版面不會跳動
+    Promise.all([loadJuan(id, at.j), at.j === meta.j[0] ? loadToc(id).catch(() => null) : null]).then(([d, toc]) => live && setDoc({ ...d, toc, j: at.j }), (e) => live && setError(e.message));
     return () => {
       live = false;
     };
@@ -140,11 +149,16 @@ function CanonReader({ id, meta, start, onBack }) {
         <div className="num text-t13 text-mute">{id}</div>
         <h1 className="mt-2 text-t23 leading-snug tracking-[0.08em]">{meta.t}</h1>
         <div className="mt-2 text-t15 text-mute">{meta.a}</div>
+        {doc && at.j === meta.j[0] && <p className="mt-4 text-t15 leading-body text-mute">{introOf(cat, id, doc.toc)}</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          {guide && <button className="btn-primary" onClick={() => go('scriptures', { scriptureId: guide.id })}><BookOpenText size={18} /> 白話與註解</button>}
+          {related.notes.length + related.versions.length > 0 && <button className="btn-ghost" onClick={() => setPanel('related')}><Library size={18} /> 歷代註疏與譯本</button>}
+        </div>
       </header>
 
       {error ? <Failed error={error} onRetry={() => setTries((n) => n + 1)} /> : !doc ? <Loading /> : (
         <div className={`space-y-3 ${picked != null ? 'pb-40' : ''}`} style={{ fontSize: `calc(${18 * fontScale}px * var(--fs))` }}>
-          {doc.b.map((b, i) => <Block key={`${doc.j}-${i}`} block={b} index={i} onNote={setNote} hl={hl === i} w={id} onPick={stablePick} picked={picked === i && !zen} mark={state.marks[`${favId}-${doc.j}-${i}`]} />)}
+          {doc.b.map((b, i) => <Block key={`${doc.j}-${i}`} block={b} labels={doc.n} index={i} onNote={setNote} hl={hl === i} w={id} onPick={stablePick} picked={picked === i && !zen} mark={state.marks[`${favId}-${doc.j}-${i}`]} />)}
         </div>
       )}
       {turn}
@@ -158,15 +172,57 @@ function CanonReader({ id, meta, start, onBack }) {
           item={{ id: `${favId}-${at.j}-${picked}`, text: plain(doc.b[picked][1]).trim(), source: `《${meta.t}》卷 ${at.j}`, open: { canon: { w: id, j: at.j, i: picked } } }}
           onHide={hide}
           onClose={close}
+          extra={[{ Icon: BookA, label: '名詞', act: () => setPanel('terms') }]}
         />
       )}
-      <Sheet open={note != null} onClose={() => setNote(null)} eyebrow={`校注 ${note ?? ''}`} title={meta.t}>
-        <p className="font-serif text-t17 leading-sutra">{note != null && plain(doc?.n[note - 1] || '')}</p>
-      </Sheet>
+      <NoteSheet note={note != null ? doc?.n[note - 1] : null} title={meta.t} onClose={() => setNote(null)} />
+      <TermsSheet open={panel === 'terms'} text={doc && picked != null ? plain(doc.b[picked][1]) : ''} onClose={() => setPanel(null)} onOpen={(t) => { setPanel(null); setTerm(t); }} />
+      <GlossarySheet term={term} onClose={() => setTerm(null)} />
+      <RelatedSheet open={panel === 'related'} cat={cat} title={meta.t} related={related} onClose={() => setPanel(null)} onOpen={(w) => go('scriptures', { canon: { w } })} />
       <TocSheet open={panel === 'toc'} id={id} meta={meta} current={at.j} onClose={() => setPanel(null)} onGo={goTo} />
       <SearchSheet open={panel === 'search'} id={id} meta={meta} onClose={() => setPanel(null)} onGo={goTo} />
       <InfoSheet open={panel === 'info'} id={id} meta={meta} j={at.j} onClose={() => setPanel(null)} />
     </div>
+  );
+}
+
+/** 校注：註標與內容同 CBETA，另附版本略符說明 */
+function NoteSheet({ note, title, onClose }) {
+  const text = note ? plain(note[1]) : '';
+  const used = [...new Set([...text.matchAll(/【([^】]+)】/g)].map((m) => m[1]))].filter((k) => SIGLA[k]);
+  return (
+    <Sheet open={!!note} onClose={onClose} eyebrow={`校注 ${note?.[0] ?? ''}`} title={title}>
+      <p className="font-serif text-t17 leading-sutra">{text}</p>
+      {(used.length > 0 || /－/.test(text)) && (
+        <dl className="mt-5 space-y-1.5 border-t hairline pt-4 text-t14 text-mute">
+          {used.map((k) => <div key={k} className="flex gap-3"><dt className="shrink-0">【{k}】</dt><dd>{SIGLA[k]}</dd></div>)}
+          {/[〔［]－[〕］]/.test(text) && <div className="flex gap-3"><dt className="shrink-0">〔－〕</dt><dd>該版本沒有這些字</dd></div>}
+          {text.includes('＊') && <div className="flex gap-3"><dt className="shrink-0">＊</dt><dd>下文相同之處亦同</dd></div>}
+        </dl>
+      )}
+    </Sheet>
+  );
+}
+
+function TermsSheet({ open, text, onClose, onOpen }) {
+  const terms = useMemo(() => (open ? termsIn(text) : []), [open, text]);
+  return (
+    <Sheet open={open} onClose={onClose} title="本段名詞">
+      {terms.length ? <div className="flex flex-wrap gap-2">{terms.map((t) => <button key={t} className="btn-ghost" onClick={() => onOpen(t)}>{t}</button>)}</div> : <p className="py-4 text-mute">本段沒有辭典收錄的名詞。</p>}
+    </Sheet>
+  );
+}
+
+function RelatedSheet({ open, cat, title, related, onClose, onOpen }) {
+  return (
+    <Sheet open={open} onClose={onClose} tall eyebrow="歷代註疏與譯本" title={title}>
+      {[['其他譯本', related.versions], ['歷代註疏', related.notes]].map(([name, list]) => list.length > 0 && (
+        <section key={name} className="mb-6">
+          <h3 className="text-t17">{name}　<span className="num text-t14 font-normal text-mute">{list.length} 部</span></h3>
+          <ul className="divide-y divide-line/10">{list.map((w) => <li key={w}><WorkRow id={w} meta={cat.works[w]} onOpen={() => onOpen(w)} /></li>)}</ul>
+        </section>
+      ))}
+    </Sheet>
   );
 }
 
@@ -316,7 +372,7 @@ export default function Canon({ onExit, start }) {
       <CanonReader
         key={`${reading.w}-${reading.j}-${reading.i}-${reading.line}`}
         id={reading.w}
-        meta={cat.works[reading.w]}
+        cat={cat}
         start={reading}
         onBack={() => {
           if (start) return onExit();

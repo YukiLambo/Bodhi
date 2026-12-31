@@ -1,278 +1,1051 @@
 [
-  {
-    "term": "觀自在菩薩",
-    "match": [
-      "觀自在菩薩"
-    ],
-    "pinyin": "guān zì zài pú sà",
-    "explanation": "即觀世音菩薩（Avalokiteśvara）之另一譯名。「觀自在」強調以智慧觀照諸法而得自在無礙；「觀世音」強調以大悲聞聲救苦。智悲本為一體之兩面。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "般若",
-    "match": [
-      "般若"
-    ],
-    "pinyin": "bō rě",
-    "explanation": "梵語 prajñā 之音譯，意為能洞見諸法實相的智慧。不同於一般知識或聰明，而是照見「緣起無自性」、使人從執著中解脫的智慧。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "波羅蜜多",
-    "match": [
-      "波羅蜜多"
-    ],
-    "pinyin": "bō luó mì duō",
-    "explanation": "梵語 pāramitā，意為「到彼岸」或「究竟圓滿」。從煩惱生死的此岸，渡到解脫寂靜的彼岸。大乘以布施、持戒、忍辱、精進、禪定、般若為六波羅蜜。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "五蘊",
-    "match": [
-      "五蘊"
-    ],
-    "pinyin": "wǔ yùn",
-    "explanation": "「蘊」為積聚之義。佛法將身心分析為五類：色（物質身體）、受（苦樂捨的感受）、想（取相、認知、概念）、行（意志與心理造作）、識（了別作用）。看清五蘊只是因緣和合的流程，便不再執為「我」。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "空",
-    "match": [
-      "皆空",
-      "空"
-    ],
-    "pinyin": "kōng",
-    "explanation": "空性（śūnyatā）並非「虛無、什麼都沒有」，而是指一切現象皆依因緣而生，沒有獨立、恆常、不變的自性。正因為空，萬物才能變化、成長與轉化。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "苦厄",
-    "match": [
-      "苦厄"
-    ],
-    "pinyin": "kǔ è",
-    "explanation": "苦指身心的逼迫不安，厄指災難困境。佛法中的「苦」（duḥkha）亦包含「不圓滿、不究竟」之意，即一切無常之事皆無法帶來恆久的滿足。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "舍利子",
-    "match": [
-      "舍利子"
-    ],
-    "pinyin": "shè lì zǐ",
-    "explanation": "即舍利弗（Śāriputra），佛陀十大弟子中「智慧第一」者。《心經》由觀自在菩薩向他開示，象徵以最高智慧承接甚深般若法門。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "色",
-    "match": [
-      "色"
-    ],
-    "pinyin": "sè",
-    "explanation": "五蘊之首，泛指一切有質礙、可變壞的物質現象，包括我們的身體與外在環境，並非專指「顏色」或「美色」。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "受想行識",
-    "match": [
-      "受想行識"
-    ],
-    "pinyin": "shòu xiǎng xíng shì",
-    "explanation": "五蘊中屬於心理層面的四者：受是苦、樂、不苦不樂的感受；想是辨認與命名；行是意志、習氣與造作；識是了別、知道的作用。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "諸法空相",
-    "match": [
-      "諸法空相"
-    ],
-    "pinyin": "zhū fǎ kōng xiàng",
-    "explanation": "「諸法」指一切身心與世間現象；「空相」指它們共同的本質：無自性的空。從空相看，生滅、垢淨、增減都是相對的分別。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "十八界",
-    "match": [
-      "眼界"
-    ],
-    "pinyin": "shí bā jiè",
-    "explanation": "六根（眼耳鼻舌身意）、六境（色聲香味觸法）、六識（眼識乃至意識）合為十八界，是佛法分析一切經驗的架構。經文「無眼界，乃至無意識界」即是概括十八界皆空。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "無明",
-    "match": [
-      "無無明"
-    ],
-    "pinyin": "wú míng",
-    "explanation": "對實相的根本不了解，尤其是不明白無常、無我與緣起，因而生起貪愛與執取。無明是十二因緣的第一支，也是一切煩惱的根源。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "十二因緣",
-    "match": [
-      "乃至無老死"
-    ],
-    "pinyin": "shí èr yīn yuán",
-    "explanation": "說明生命流轉的十二個環節：無明→行→識→名色→六入→觸→受→愛→取→有→生→老死。經文以「無明」與「老死」首尾概括，表示這十二支亦皆空無自性。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "苦集滅道",
-    "match": [
-      "苦集滅道"
-    ],
-    "pinyin": "kǔ jí miè dào",
-    "explanation": "即四聖諦：苦諦（生命中的不圓滿）、集諦（苦的成因，主要是渴愛）、滅諦（苦可以止息）、道諦（止息苦的方法，即八正道）。是佛陀初轉法輪的核心教法。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "菩提薩埵",
-    "match": [
-      "菩提薩埵"
-    ],
-    "pinyin": "pú tí sà duǒ",
-    "explanation": "梵語 bodhisattva，簡稱菩薩，意為「覺有情」：既追求覺悟，又以慈悲利益一切眾生的修行者。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "罣礙",
-    "match": [
-      "罣礙"
-    ],
-    "pinyin": "guà ài",
-    "explanation": "罣為牽掛，礙為阻礙。指心被執著、憂慮、得失所束縛的狀態。心無罣礙，並非沒有感受，而是感受來去時不被卡住。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "顛倒夢想",
-    "match": [
-      "顛倒夢想"
-    ],
-    "pinyin": "diān dǎo mèng xiǎng",
-    "explanation": "把無常當作恆常、把苦當作樂、把無我當作有我、把不淨當作淨，稱為四顛倒。如在夢中把夢境當真，醒來才知其虛幻。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "涅槃",
-    "match": [
-      "涅槃"
-    ],
-    "pinyin": "niè pán",
-    "explanation": "梵語 nirvāṇa，原意為「吹熄」，指貪、瞋、癡的火焰熄滅後，寂靜、清涼、解脫的境界。不是死亡或消失，而是煩惱的止息。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "三世諸佛",
-    "match": [
-      "三世諸佛"
-    ],
-    "pinyin": "sān shì zhū fó",
-    "explanation": "過去、現在、未來三世的一切佛。表示覺悟之道並非某一時代、某一人的專利，而是普遍、可行的道路。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "阿耨多羅三藐三菩提",
-    "match": [
-      "阿耨多羅三藐三菩提"
-    ],
-    "pinyin": "ā nòu duō luó sān miǎo sān pú tí",
-    "explanation": "梵語 anuttarā samyaksaṃbodhi 之音譯，意為「無上正等正覺」，即佛陀所證最圓滿的覺悟。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "咒",
-    "match": [
-      "大神咒"
-    ],
-    "pinyin": "zhòu",
-    "explanation": "梵語 mantra（真言），指具有凝聚心念、啟發覺照力量的語句。《心經》說般若本身即是最大的咒：真正破除苦惱的力量是智慧。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "揭諦",
-    "match": [
-      "揭諦揭諦"
-    ],
-    "pinyin": "jiē dì",
-    "explanation": "梵語 gate，意為「去、度」。全句 gate gate pāragate pārasaṃgate bodhi svāhā，常譯為「去吧，去吧，到彼岸去吧，大家一起到彼岸去吧，覺悟成就！」傳統上咒語多不翻譯而直接持誦。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "緣起",
-    "match": [],
-    "pinyin": "yuán qǐ",
-    "explanation": "「此有故彼有，此生故彼生；此無故彼無，此滅故彼滅。」一切現象皆依條件而生、依條件而滅，沒有獨立存在之物。緣起與空性是同一實相的兩種說法。",
-    "relatedScriptureId": "heart-sutra"
-  },
-  {
-    "term": "三法印",
-    "match": [],
-    "pinyin": "sān fǎ yìn",
-    "explanation": "諸行無常、諸法無我、涅槃寂靜。用以檢驗某一教法是否符合佛法的三個準則，如同公文上的印信。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "阿賴耶識",
-    "match": [],
-    "pinyin": "ā lài yē shì",
-    "explanation": "唯識學所說的第八識，又名藏識，含藏一切經驗所熏成的「種子」。《解深密經》稱之為阿陀那識，提醒我們每一個念頭與行為都在塑造未來的心。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "佛性",
-    "match": [],
-    "pinyin": "fó xìng",
-    "explanation": "一切眾生本具成佛的可能與覺性。《大般涅槃經》說「一切眾生悉有佛性」；在佛學心理學中，這是自我慈悲與信任改變的根基。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "明點",
-    "match": [],
-    "pinyin": "míng diǎn",
-    "explanation": "藏語 thig le，梵語 bindu。在觀修中指凝聚光明的點；在十六明點修法中，每一明點化現為無量宮與本尊，層層相攝，象徵一切佛菩薩功德皆攝於一念菩提心中。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "灌頂",
-    "match": [],
-    "pinyin": "guàn dǐng",
-    "explanation": "梵語 abhiṣeka。金剛乘中由具格上師授予弟子修持某一本尊法門的許可與加持，通常伴隨口傳（傳承誦讀）與引導（修法講解）。多數本尊觀修與心咒的正式修持以得灌頂為前提。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "心咒",
-    "match": [],
-    "pinyin": "xīn zhòu",
-    "explanation": "某一本尊或法門最精要的真言，如觀世音菩薩的「嗡嘛呢叭咪吽」。持咒的重點在於以專注與發心攝持，而非單純計數。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "本尊",
-    "match": [],
-    "pinyin": "běn zūn",
-    "explanation": "藏語 yi dam。修行者依止而觀修的佛或菩薩形相，代表某種覺悟特質。透過觀想與持咒，熏習自身本具的相同特質。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "伏藏",
-    "match": [],
-    "pinyin": "fú zàng",
-    "explanation": "藏語 gter ma。寧瑪派傳統中，由蓮花生大士等祖師埋藏、待因緣成熟時由取藏者（伏藏師）取出的教法。「四大總集」即出自白瑪鄧燈尊者所取之「遍空自解」伏藏。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "四無量心",
-    "match": [],
-    "pinyin": "sì wú liàng xīn",
-    "explanation": "慈（願眾生得樂）、悲（願眾生離苦）、喜（隨喜眾生之樂）、捨（平等無分別）。是幾乎所有儀軌開頭都會修的基礎，也是日常可練習的心態。",
-    "relatedScriptureId": null
-  },
-  {
-    "term": "迴向",
-    "match": [],
-    "pinyin": "huí xiàng",
-    "explanation": "將修行所得的功德，轉向利益一切眾生與究竟覺悟。迴向讓修行不停留在個人收穫，而成為慈悲的延伸。",
-    "relatedScriptureId": null
-  }
+ {
+  "term": "觀自在菩薩",
+  "match": [
+   "觀自在菩薩"
+  ],
+  "pinyin": "guān zì zài pú sà",
+  "explanation": "即觀世音菩薩（Avalokiteśvara）之另一譯名。「觀自在」強調以智慧觀照諸法而得自在無礙；「觀世音」強調以大悲聞聲救苦。智悲本為一體之兩面。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "觀自在菩薩",
+   "觀世音菩薩",
+   "觀世音"
+  ]
+ },
+ {
+  "term": "般若",
+  "match": [
+   "般若"
+  ],
+  "pinyin": "bō rě",
+  "explanation": "梵語 prajñā 之音譯，意為能洞見諸法實相的智慧。不同於一般知識或聰明，而是照見「緣起無自性」、使人從執著中解脫的智慧。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "般若"
+  ]
+ },
+ {
+  "term": "波羅蜜多",
+  "match": [
+   "波羅蜜多"
+  ],
+  "pinyin": "bō luó mì duō",
+  "explanation": "梵語 pāramitā，意為「到彼岸」或「究竟圓滿」。從煩惱生死的此岸，渡到解脫寂靜的彼岸。大乘以布施、持戒、忍辱、精進、禪定、般若為六波羅蜜。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "波羅蜜多",
+   "波羅蜜"
+  ]
+ },
+ {
+  "term": "五蘊",
+  "match": [
+   "五蘊"
+  ],
+  "pinyin": "wǔ yùn",
+  "explanation": "「蘊」為積聚之義。佛法將身心分析為五類：色（物質身體）、受（苦樂捨的感受）、想（取相、認知、概念）、行（意志與心理造作）、識（了別作用）。看清五蘊只是因緣和合的流程，便不再執為「我」。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "五蘊",
+   "五陰"
+  ]
+ },
+ {
+  "term": "空",
+  "match": [
+   "皆空",
+   "空"
+  ],
+  "pinyin": "kōng",
+  "explanation": "空性（śūnyatā）並非「虛無、什麼都沒有」，而是指一切現象皆依因緣而生，沒有獨立、恆常、不變的自性。正因為空，萬物才能變化、成長與轉化。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "空性",
+   "皆空"
+  ]
+ },
+ {
+  "term": "苦厄",
+  "match": [
+   "苦厄"
+  ],
+  "pinyin": "kǔ è",
+  "explanation": "苦指身心的逼迫不安，厄指災難困境。佛法中的「苦」（duḥkha）亦包含「不圓滿、不究竟」之意，即一切無常之事皆無法帶來恆久的滿足。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "苦厄"
+  ]
+ },
+ {
+  "term": "舍利子",
+  "match": [
+   "舍利子"
+  ],
+  "pinyin": "shè lì zǐ",
+  "explanation": "即舍利弗（Śāriputra），佛陀十大弟子中「智慧第一」者。《心經》由觀自在菩薩向他開示，象徵以最高智慧承接甚深般若法門。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "舍利子",
+   "舍利弗"
+  ]
+ },
+ {
+  "term": "色",
+  "match": [
+   "色"
+  ],
+  "pinyin": "sè",
+  "explanation": "五蘊之首，泛指一切有質礙、可變壞的物質現象，包括我們的身體與外在環境，並非專指「顏色」或「美色」。",
+  "relatedScriptureId": "heart-sutra",
+  "find": []
+ },
+ {
+  "term": "受想行識",
+  "match": [
+   "受想行識"
+  ],
+  "pinyin": "shòu xiǎng xíng shì",
+  "explanation": "五蘊中屬於心理層面的四者：受是苦、樂、不苦不樂的感受；想是辨認與命名；行是意志、習氣與造作；識是了別、知道的作用。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "受想行識",
+   "受、想、行、識"
+  ]
+ },
+ {
+  "term": "諸法空相",
+  "match": [
+   "諸法空相"
+  ],
+  "pinyin": "zhū fǎ kōng xiàng",
+  "explanation": "「諸法」指一切身心與世間現象；「空相」指它們共同的本質：無自性的空。從空相看，生滅、垢淨、增減都是相對的分別。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "諸法空相"
+  ]
+ },
+ {
+  "term": "十八界",
+  "match": [
+   "眼界"
+  ],
+  "pinyin": "shí bā jiè",
+  "explanation": "六根（眼耳鼻舌身意）、六境（色聲香味觸法）、六識（眼識乃至意識）合為十八界，是佛法分析一切經驗的架構。經文「無眼界，乃至無意識界」即是概括十八界皆空。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "十八界"
+  ]
+ },
+ {
+  "term": "無明",
+  "match": [
+   "無無明"
+  ],
+  "pinyin": "wú míng",
+  "explanation": "對實相的根本不了解，尤其是不明白無常、無我與緣起，因而生起貪愛與執取。無明是十二因緣的第一支，也是一切煩惱的根源。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "無明"
+  ]
+ },
+ {
+  "term": "十二因緣",
+  "match": [
+   "乃至無老死"
+  ],
+  "pinyin": "shí èr yīn yuán",
+  "explanation": "說明生命流轉的十二個環節：無明→行→識→名色→六入→觸→受→愛→取→有→生→老死。經文以「無明」與「老死」首尾概括，表示這十二支亦皆空無自性。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "十二因緣",
+   "十二緣起"
+  ]
+ },
+ {
+  "term": "苦集滅道",
+  "match": [
+   "苦集滅道"
+  ],
+  "pinyin": "kǔ jí miè dào",
+  "explanation": "即四聖諦：苦諦（生命中的不圓滿）、集諦（苦的成因，主要是渴愛）、滅諦（苦可以止息）、道諦（止息苦的方法，即八正道）。是佛陀初轉法輪的核心教法。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "苦集滅道",
+   "苦、集、滅、道"
+  ]
+ },
+ {
+  "term": "菩提薩埵",
+  "match": [
+   "菩提薩埵"
+  ],
+  "pinyin": "pú tí sà duǒ",
+  "explanation": "梵語 bodhisattva，簡稱菩薩，意為「覺有情」：既追求覺悟，又以慈悲利益一切眾生的修行者。",
+  "relatedScriptureId": "heart-sutra"
+ },
+ {
+  "term": "罣礙",
+  "match": [
+   "罣礙"
+  ],
+  "pinyin": "guà ài",
+  "explanation": "罣為牽掛，礙為阻礙。指心被執著、憂慮、得失所束縛的狀態。心無罣礙，並非沒有感受，而是感受來去時不被卡住。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "罣礙",
+   "罣閡"
+  ]
+ },
+ {
+  "term": "顛倒夢想",
+  "match": [
+   "顛倒夢想"
+  ],
+  "pinyin": "diān dǎo mèng xiǎng",
+  "explanation": "把無常當作恆常、把苦當作樂、把無我當作有我、把不淨當作淨，稱為四顛倒。如在夢中把夢境當真，醒來才知其虛幻。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "顛倒夢想",
+   "四顛倒"
+  ]
+ },
+ {
+  "term": "涅槃",
+  "match": [
+   "涅槃"
+  ],
+  "pinyin": "niè pán",
+  "explanation": "梵語 nirvāṇa，原意為「吹熄」，指貪、瞋、癡的火焰熄滅後，寂靜、清涼、解脫的境界。不是死亡或消失，而是煩惱的止息。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "涅槃",
+   "泥洹"
+  ]
+ },
+ {
+  "term": "三世諸佛",
+  "match": [
+   "三世諸佛"
+  ],
+  "pinyin": "sān shì zhū fó",
+  "explanation": "過去、現在、未來三世的一切佛。表示覺悟之道並非某一時代、某一人的專利，而是普遍、可行的道路。",
+  "relatedScriptureId": "heart-sutra"
+ },
+ {
+  "term": "阿耨多羅三藐三菩提",
+  "match": [
+   "阿耨多羅三藐三菩提"
+  ],
+  "pinyin": "ā nòu duō luó sān miǎo sān pú tí",
+  "explanation": "梵語 anuttarā samyaksaṃbodhi 之音譯，意為「無上正等正覺」，即佛陀所證最圓滿的覺悟。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "阿耨多羅三藐三菩提"
+  ]
+ },
+ {
+  "term": "咒",
+  "match": [
+   "大神咒"
+  ],
+  "pinyin": "zhòu",
+  "explanation": "梵語 mantra（真言），指具有凝聚心念、啟發覺照力量的語句。《心經》說般若本身即是最大的咒：真正破除苦惱的力量是智慧。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "神咒",
+   "神呪"
+  ]
+ },
+ {
+  "term": "揭諦",
+  "match": [
+   "揭諦揭諦"
+  ],
+  "pinyin": "jiē dì",
+  "explanation": "梵語 gate，意為「去、度」。全句 gate gate pāragate pārasaṃgate bodhi svāhā，常譯為「去吧，去吧，到彼岸去吧，大家一起到彼岸去吧，覺悟成就！」傳統上咒語多不翻譯而直接持誦。",
+  "relatedScriptureId": "heart-sutra",
+  "find": []
+ },
+ {
+  "term": "緣起",
+  "match": [],
+  "pinyin": "yuán qǐ",
+  "explanation": "「此有故彼有，此生故彼生；此無故彼無，此滅故彼滅。」一切現象皆依條件而生、依條件而滅，沒有獨立存在之物。緣起與空性是同一實相的兩種說法。",
+  "relatedScriptureId": "heart-sutra",
+  "find": [
+   "緣起",
+   "因緣生"
+  ]
+ },
+ {
+  "term": "三法印",
+  "match": [],
+  "pinyin": "sān fǎ yìn",
+  "explanation": "諸行無常、諸法無我、涅槃寂靜。用以檢驗某一教法是否符合佛法的三個準則，如同公文上的印信。",
+  "relatedScriptureId": null,
+  "find": [
+   "三法印"
+  ]
+ },
+ {
+  "term": "阿賴耶識",
+  "match": [],
+  "pinyin": "ā lài yē shì",
+  "explanation": "唯識學所說的第八識，又名藏識，含藏一切經驗所熏成的「種子」。《解深密經》稱之為阿陀那識，提醒我們每一個念頭與行為都在塑造未來的心。",
+  "relatedScriptureId": null,
+  "find": [
+   "阿賴耶識",
+   "阿賴耶",
+   "藏識"
+  ]
+ },
+ {
+  "term": "佛性",
+  "match": [],
+  "pinyin": "fó xìng",
+  "explanation": "一切眾生本具成佛的可能與覺性。《大般涅槃經》說「一切眾生悉有佛性」；在佛學心理學中，這是自我慈悲與信任改變的根基。",
+  "relatedScriptureId": null,
+  "find": [
+   "佛性"
+  ]
+ },
+ {
+  "term": "明點",
+  "match": [],
+  "pinyin": "míng diǎn",
+  "explanation": "藏語 thig le，梵語 bindu。在觀修中指凝聚光明的點；在十六明點修法中，每一明點化現為無量宮與本尊，層層相攝，象徵一切佛菩薩功德皆攝於一念菩提心中。",
+  "relatedScriptureId": null,
+  "find": []
+ },
+ {
+  "term": "灌頂",
+  "match": [],
+  "pinyin": "guàn dǐng",
+  "explanation": "梵語 abhiṣeka。金剛乘中由具格上師授予弟子修持某一本尊法門的許可與加持，通常伴隨口傳（傳承誦讀）與引導（修法講解）。多數本尊觀修與心咒的正式修持以得灌頂為前提。",
+  "relatedScriptureId": null,
+  "find": [
+   "灌頂"
+  ]
+ },
+ {
+  "term": "心咒",
+  "match": [],
+  "pinyin": "xīn zhòu",
+  "explanation": "某一本尊或法門最精要的真言，如觀世音菩薩的「嗡嘛呢叭咪吽」。持咒的重點在於以專注與發心攝持，而非單純計數。",
+  "relatedScriptureId": null,
+  "find": []
+ },
+ {
+  "term": "本尊",
+  "match": [],
+  "pinyin": "běn zūn",
+  "explanation": "藏語 yi dam。修行者依止而觀修的佛或菩薩形相，代表某種覺悟特質。透過觀想與持咒，熏習自身本具的相同特質。",
+  "relatedScriptureId": null,
+  "find": [
+   "本尊"
+  ]
+ },
+ {
+  "term": "伏藏",
+  "match": [],
+  "pinyin": "fú zàng",
+  "explanation": "藏語 gter ma。寧瑪派傳統中，由蓮花生大士等祖師埋藏、待因緣成熟時由取藏者（伏藏師）取出的教法。「四大總集」即出自白瑪鄧燈尊者所取之「遍空自解」伏藏。",
+  "relatedScriptureId": null,
+  "find": []
+ },
+ {
+  "term": "四無量心",
+  "match": [],
+  "pinyin": "sì wú liàng xīn",
+  "explanation": "慈（願眾生得樂）、悲（願眾生離苦）、喜（隨喜眾生之樂）、捨（平等無分別）。是幾乎所有儀軌開頭都會修的基礎，也是日常可練習的心態。",
+  "relatedScriptureId": null,
+  "find": [
+   "四無量心",
+   "慈悲喜捨"
+  ]
+ },
+ {
+  "term": "迴向",
+  "match": [],
+  "pinyin": "huí xiàng",
+  "explanation": "將修行所得的功德，轉向利益一切眾生與究竟覺悟。迴向讓修行不停留在個人收穫，而成為慈悲的延伸。",
+  "relatedScriptureId": null,
+  "find": [
+   "迴向",
+   "回向"
+  ]
+ },
+ {
+  "term": "如來",
+  "match": [
+   "如來"
+  ],
+  "pinyin": "rú lái",
+  "explanation": "梵語 tathāgata，佛的十種稱號之一。意為乘真如之道而來，亦指諸法的真實相，無來亦無去。"
+ },
+ {
+  "term": "世尊",
+  "match": [
+   "世尊"
+  ],
+  "pinyin": "shì zūn",
+  "explanation": "梵語 bhagavat，對佛的尊稱，意為世間所尊敬的覺者。"
+ },
+ {
+  "term": "菩薩",
+  "match": [
+   "菩薩"
+  ],
+  "pinyin": "pú sà",
+  "explanation": "「菩提薩埵」的簡稱。發心追求覺悟，同時利益一切眾生的修行者。"
+ },
+ {
+  "term": "摩訶薩",
+  "match": [
+   "摩訶薩"
+  ],
+  "pinyin": "mó hē sà",
+  "explanation": "意譯大士、大有情，指發大心、行大行的菩薩，常與「菩薩」並稱。"
+ },
+ {
+  "term": "阿羅漢",
+  "match": [
+   "阿羅漢"
+  ],
+  "pinyin": "ā luó hàn",
+  "explanation": "斷盡煩惱、不再輪迴的聖者，為聲聞四果中的最高果位。含應供、殺賊（斷煩惱）、無生三義。"
+ },
+ {
+  "term": "須陀洹",
+  "match": [
+   "須陀洹"
+  ],
+  "pinyin": "xū tuó huán",
+  "explanation": "聲聞初果，意譯預流或入流，已進入聖者之流，不再墮惡道。"
+ },
+ {
+  "term": "斯陀含",
+  "match": [
+   "斯陀含"
+  ],
+  "pinyin": "sī tuó hán",
+  "explanation": "聲聞二果，意譯一來，再往返天上人間一次便得解脫。"
+ },
+ {
+  "term": "阿那含",
+  "match": [
+   "阿那含"
+  ],
+  "pinyin": "ā nà hán",
+  "explanation": "聲聞三果，意譯不還，不再回到欲界受生。"
+ },
+ {
+  "term": "辟支佛",
+  "match": [
+   "辟支佛"
+  ],
+  "pinyin": "bì zhī fó",
+  "explanation": "又稱緣覺、獨覺。不從師教，自觀因緣而覺悟的聖者。"
+ },
+ {
+  "term": "聲聞",
+  "match": [
+   "聲聞"
+  ],
+  "pinyin": "shēng wén",
+  "explanation": "聽聞佛陀言教、修習四諦而求解脫的弟子。"
+ },
+ {
+  "term": "比丘",
+  "match": [
+   "比丘"
+  ],
+  "pinyin": "bǐ qiū",
+  "explanation": "受具足戒的出家男眾，含乞士、破惡、怖魔三義。女眾稱比丘尼。"
+ },
+ {
+  "term": "優婆塞",
+  "match": [
+   "優婆塞",
+   "優婆夷"
+  ],
+  "pinyin": "yōu pó sè",
+  "explanation": "受三皈依、持五戒的在家男眾。女眾稱優婆夷。"
+ },
+ {
+  "term": "善知識",
+  "match": [
+   "善知識"
+  ],
+  "pinyin": "shàn zhī shí",
+  "explanation": "能引導人向善、修學佛法的良師益友。"
+ },
+ {
+  "term": "眾生",
+  "match": [
+   "眾生"
+  ],
+  "pinyin": "zhòng shēng",
+  "explanation": "梵語 sattva，泛指一切有情識的生命，由眾多因緣和合而生。"
+ },
+ {
+  "term": "三寶",
+  "match": [
+   "三寶"
+  ],
+  "pinyin": "sān bǎo",
+  "explanation": "佛、法、僧。佛是覺悟者，法是教法，僧是和合修行的團體，為佛弟子所皈依。"
+ },
+ {
+  "term": "皈依",
+  "match": [
+   "皈依",
+   "歸依"
+  ],
+  "pinyin": "guī yī",
+  "explanation": "回轉依靠之意。以佛、法、僧為生命的依止，是成為佛弟子的開始。"
+ },
+ {
+  "term": "五戒",
+  "match": [
+   "五戒"
+  ],
+  "pinyin": "wǔ jiè",
+  "explanation": "不殺生、不偷盜、不邪淫、不妄語、不飲酒，是在家佛弟子的基本行為準則。"
+ },
+ {
+  "term": "八關齋",
+  "match": [
+   "八關齋",
+   "八戒齋"
+  ],
+  "pinyin": "bā guān zhāi",
+  "explanation": "在家眾於一日一夜之間受持八戒，體驗出家的清淨生活，多在六齋日舉行。"
+ },
+ {
+  "term": "十善",
+  "match": [
+   "十善"
+  ],
+  "pinyin": "shí shàn",
+  "explanation": "不殺、不盜、不邪淫、不妄語、不兩舌、不惡口、不綺語、不貪、不瞋、不癡。"
+ },
+ {
+  "term": "布施",
+  "match": [
+   "布施"
+  ],
+  "pinyin": "bù shī",
+  "explanation": "給予。分財施、法施、無畏施三種，為六波羅蜜之首，用以對治慳貪。"
+ },
+ {
+  "term": "持戒",
+  "match": [
+   "持戒"
+  ],
+  "pinyin": "chí jiè",
+  "explanation": "守持戒律，不傷害自己與他人，使身心安穩。六波羅蜜之一。"
+ },
+ {
+  "term": "忍辱",
+  "match": [
+   "忍辱"
+  ],
+  "pinyin": "rěn rǔ",
+  "explanation": "面對傷害、逆境與艱深的道理而心不動搖。並非壓抑，六波羅蜜之一。"
+ },
+ {
+  "term": "精進",
+  "match": [
+   "精進"
+  ],
+  "pinyin": "jīng jìn",
+  "explanation": "努力斷惡修善而不懈怠。六波羅蜜之一，也是八正道與七覺支的內容。"
+ },
+ {
+  "term": "禪定",
+  "match": [
+   "禪定"
+  ],
+  "pinyin": "chán dìng",
+  "explanation": "心專注一境而不散亂。六波羅蜜之一，為開發智慧的基礎。"
+ },
+ {
+  "term": "三昧",
+  "match": [
+   "三昧",
+   "三摩地"
+  ],
+  "pinyin": "sān mèi",
+  "explanation": "梵語 samādhi，又譯三摩地、等持，指心安住一境、不散不沉的狀態。"
+ },
+ {
+  "term": "陀羅尼",
+  "match": [
+   "陀羅尼"
+  ],
+  "pinyin": "tuó luó ní",
+  "explanation": "梵語 dhāraṇī，意譯總持，能持善法而不失。後多指篇幅較長的咒語。"
+ },
+ {
+  "term": "止觀",
+  "match": [
+   "止觀"
+  ],
+  "pinyin": "zhǐ guān",
+  "explanation": "止是使心安定，觀是清楚照見。兩者相輔相成，是禪修的核心。"
+ },
+ {
+  "term": "四念處",
+  "match": [
+   "四念處"
+  ],
+  "pinyin": "sì niàn chù",
+  "explanation": "觀身、受、心、法四者，如實覺知，是佛陀所教的正念修習方法。"
+ },
+ {
+  "term": "七菩提分",
+  "match": [
+   "七菩提分",
+   "七覺支",
+   "七覺分"
+  ],
+  "pinyin": "qī pú tí fēn",
+  "explanation": "又稱七覺支：念、擇法、精進、喜、輕安、定、捨，為助成覺悟的七個條件。"
+ },
+ {
+  "term": "八正道",
+  "match": [
+   "八正道",
+   "八聖道"
+  ],
+  "pinyin": "bā zhèng dào",
+  "explanation": "正見、正思惟、正語、正業、正命、正精進、正念、正定，為止息痛苦的道路。"
+ },
+ {
+  "term": "四諦",
+  "match": [
+   "四諦",
+   "四聖諦"
+  ],
+  "pinyin": "sì dì",
+  "explanation": "苦、集、滅、道四種真實的道理，為佛陀說法的綱要。"
+ },
+ {
+  "term": "六根",
+  "match": [
+   "六根"
+  ],
+  "pinyin": "liù gēn",
+  "explanation": "眼、耳、鼻、舌、身、意，六種認識世界的能力。"
+ },
+ {
+  "term": "六塵",
+  "match": [
+   "六塵"
+  ],
+  "pinyin": "liù chén",
+  "explanation": "色、聲、香、味、觸、法，六根所對的境，因能染污內心而稱為塵。"
+ },
+ {
+  "term": "三毒",
+  "match": [
+   "三毒"
+  ],
+  "pinyin": "sān dú",
+  "explanation": "貪、瞋、癡，三種根本煩惱，能毒害身心。"
+ },
+ {
+  "term": "煩惱",
+  "match": [
+   "煩惱"
+  ],
+  "pinyin": "fán nǎo",
+  "explanation": "梵語 kleśa，擾亂身心、使人不得安寧的心理作用，以貪、瞋、癡為根本。"
+ },
+ {
+  "term": "業",
+  "match": [
+   "業"
+  ],
+  "pinyin": "yè",
+  "explanation": "梵語 karma，身、口、意的有意行為，以及由此留下的影響力。",
+  "find": []
+ },
+ {
+  "term": "果報",
+  "match": [
+   "果報"
+  ],
+  "pinyin": "guǒ bào",
+  "explanation": "由過去行為所引生的結果。善因感樂果，惡因感苦果。"
+ },
+ {
+  "term": "輪迴",
+  "match": [
+   "輪迴",
+   "輪廻"
+  ],
+  "pinyin": "lún huí",
+  "explanation": "眾生因煩惱與業力，在六道中生死相續，如車輪轉動。"
+ },
+ {
+  "term": "六道",
+  "match": [
+   "六道"
+  ],
+  "pinyin": "liù dào",
+  "explanation": "天、人、阿修羅、畜生、餓鬼、地獄，眾生輪迴的六種去處。"
+ },
+ {
+  "term": "三界",
+  "match": [
+   "三界"
+  ],
+  "pinyin": "sān jiè",
+  "explanation": "欲界、色界、無色界，眾生生死流轉的三個層次。"
+ },
+ {
+  "term": "娑婆",
+  "match": [
+   "娑婆"
+  ],
+  "pinyin": "suō pó",
+  "explanation": "意譯堪忍，指我們所居的世界，眾生能忍受其中的苦。"
+ },
+ {
+  "term": "極樂",
+  "match": [
+   "極樂"
+  ],
+  "pinyin": "jí lè",
+  "explanation": "阿彌陀佛的淨土，位於西方，眾生無有眾苦，但受諸樂。"
+ },
+ {
+  "term": "阿彌陀佛",
+  "match": [
+   "阿彌陀佛"
+  ],
+  "pinyin": "ā mí tuó fó",
+  "explanation": "西方極樂世界的教主，名號含無量光、無量壽兩義。"
+ },
+ {
+  "term": "往生",
+  "match": [
+   "往生"
+  ],
+  "pinyin": "wǎng shēng",
+  "explanation": "命終之後，生到佛國淨土。"
+ },
+ {
+  "term": "彌勒",
+  "match": [
+   "彌勒"
+  ],
+  "pinyin": "mí lè",
+  "explanation": "意譯慈氏，現居兜率天的菩薩，將來下生人間成佛。"
+ },
+ {
+  "term": "文殊師利",
+  "match": [
+   "文殊師利",
+   "文殊"
+  ],
+  "pinyin": "wén shū shī lì",
+  "explanation": "意譯妙吉祥，象徵智慧的菩薩，常騎獅持劍。"
+ },
+ {
+  "term": "普賢",
+  "match": [
+   "普賢"
+  ],
+  "pinyin": "pǔ xián",
+  "explanation": "象徵大行與大願的菩薩，常騎六牙白象，以十大願王著稱。"
+ },
+ {
+  "term": "地藏",
+  "match": [
+   "地藏菩薩",
+   "地藏"
+  ],
+  "pinyin": "dì zàng",
+  "explanation": "象徵大願的菩薩，立願救度六道，尤其是地獄中的眾生。"
+ },
+ {
+  "term": "法身",
+  "match": [
+   "法身"
+  ],
+  "pinyin": "fǎ shēn",
+  "explanation": "佛的真理之身，無形無相，遍一切處。與報身、應身合稱三身。"
+ },
+ {
+  "term": "真如",
+  "match": [
+   "真如"
+  ],
+  "pinyin": "zhēn rú",
+  "explanation": "諸法本來如此、不變不異的真實。"
+ },
+ {
+  "term": "如來藏",
+  "match": [
+   "如來藏"
+  ],
+  "pinyin": "rú lái zàng",
+  "explanation": "一切眾生本具的清淨覺性，只為煩惱所覆而未顯現。"
+ },
+ {
+  "term": "法界",
+  "match": [
+   "法界"
+  ],
+  "pinyin": "fǎ jiè",
+  "explanation": "泛指一切事物的總體，亦指萬法的真實本性。"
+ },
+ {
+  "term": "中道",
+  "match": [
+   "中道"
+  ],
+  "pinyin": "zhōng dào",
+  "explanation": "離開苦樂、有無、常斷等兩邊的正確道路。"
+ },
+ {
+  "term": "有為法",
+  "match": [
+   "有為法"
+  ],
+  "pinyin": "yǒu wéi fǎ",
+  "explanation": "由因緣造作、有生滅變化的一切現象。"
+ },
+ {
+  "term": "無為法",
+  "match": [
+   "無為法"
+  ],
+  "pinyin": "wú wéi fǎ",
+  "explanation": "不由因緣造作、沒有生滅的法，如涅槃。"
+ },
+ {
+  "term": "無生法忍",
+  "match": [
+   "無生法忍"
+  ],
+  "pinyin": "wú shēng fǎ rěn",
+  "explanation": "確認諸法不生不滅，並安住於此而不動搖的智慧。"
+ },
+ {
+  "term": "菩提心",
+  "match": [
+   "菩提心"
+  ],
+  "pinyin": "pú tí xīn",
+  "explanation": "為利益一切眾生而求成佛的心，是大乘修行的起點。"
+ },
+ {
+  "term": "方便",
+  "match": [
+   "方便"
+  ],
+  "pinyin": "fāng biàn",
+  "explanation": "隨順眾生的根器，以適當方法引導，是智慧的善巧運用。"
+ },
+ {
+  "term": "一乘",
+  "match": [
+   "一乘",
+   "一佛乘"
+  ],
+  "pinyin": "yī chéng",
+  "explanation": "引導一切眾生成佛的唯一教法。《法華經》說，三乘是方便，一乘是真實。"
+ },
+ {
+  "term": "解脫",
+  "match": [
+   "解脫"
+  ],
+  "pinyin": "jiě tuō",
+  "explanation": "從煩惱與生死的束縛中得到自由。"
+ },
+ {
+  "term": "神通",
+  "match": [
+   "神通"
+  ],
+  "pinyin": "shén tōng",
+  "explanation": "由禪定而得的超常能力，如天眼、天耳。佛教不以此為修行目的。"
+ },
+ {
+  "term": "供養",
+  "match": [
+   "供養"
+  ],
+  "pinyin": "gòng yǎng",
+  "explanation": "以香花、飲食、燈明或身心行為，恭敬奉獻三寶、父母與師長。"
+ },
+ {
+  "term": "懺悔",
+  "match": [
+   "懺悔"
+  ],
+  "pinyin": "chàn huǐ",
+  "explanation": "坦白承認過失，並決心不再犯，使內心回復清淨。"
+ },
+ {
+  "term": "功德",
+  "match": [
+   "功德"
+  ],
+  "pinyin": "gōng dé",
+  "explanation": "修善所得的利益與內在德行。"
+ },
+ {
+  "term": "善根",
+  "match": [
+   "善根"
+  ],
+  "pinyin": "shàn gēn",
+  "explanation": "能生出善法的根本，如無貪、無瞋、無癡，亦指過去種下的善因。"
+ },
+ {
+  "term": "阿僧祇劫",
+  "match": [
+   "阿僧祇劫",
+   "阿僧祇"
+  ],
+  "pinyin": "ā sēng qí jié",
+  "explanation": "阿僧祇意為無數，劫是極長的時間單位，合指無法計算的漫長歲月。"
+ },
+ {
+  "term": "由旬",
+  "match": [
+   "由旬"
+  ],
+  "pinyin": "yóu xún",
+  "explanation": "古印度的長度單位，約為一日行軍的路程，確實長度諸說不一。"
+ },
+ {
+  "term": "須彌山",
+  "match": [
+   "須彌山"
+  ],
+  "pinyin": "xū mí shān",
+  "explanation": "佛教世界觀中位於世界中央的高山，常用來比喻極大。"
+ },
+ {
+  "term": "三千大千世界",
+  "match": [
+   "三千大千世界"
+  ],
+  "pinyin": "sān qiān dà qiān shì jiè",
+  "explanation": "由千個小世界三重累積而成的廣大宇宙，為一佛教化的範圍。"
+ },
+ {
+  "term": "轉輪聖王",
+  "match": [
+   "轉輪聖王"
+  ],
+  "pinyin": "zhuǎn lún shèng wáng",
+  "explanation": "以正法治理天下的理想君王，具足三十二相。"
+ },
+ {
+  "term": "天龍八部",
+  "match": [
+   "天龍八部"
+  ],
+  "pinyin": "tiān lóng bā bù",
+  "explanation": "天、龍、夜叉、乾闥婆、阿修羅、迦樓羅、緊那羅、摩睺羅伽，護持佛法的八類眾生。"
+ },
+ {
+  "term": "阿修羅",
+  "match": [
+   "阿修羅"
+  ],
+  "pinyin": "ā xiū luó",
+  "explanation": "六道之一，福報近於天人而好鬥。"
+ },
+ {
+  "term": "閻浮提",
+  "match": [
+   "閻浮提"
+  ],
+  "pinyin": "yán fú tí",
+  "explanation": "須彌山南方的大洲，泛指我們所居的人間。"
+ },
+ {
+  "term": "舍利",
+  "match": [
+   "舍利"
+  ],
+  "pinyin": "shè lì",
+  "explanation": "佛陀或高僧火化後的遺骨。經中亦有作鳥名，為鶖鷺或八哥一類。"
+ },
+ {
+  "term": "袈裟",
+  "match": [
+   "袈裟"
+  ],
+  "pinyin": "jiā shā",
+  "explanation": "僧人的法衣，以雜染之色製成，象徵離欲。"
+ },
+ {
+  "term": "公案",
+  "match": [
+   "公案"
+  ],
+  "pinyin": "gōng àn",
+  "explanation": "禪宗祖師的言行事例，供參禪者參究，以開發悟境。"
+ },
+ {
+  "term": "頓悟",
+  "match": [
+   "頓悟"
+  ],
+  "pinyin": "dùn wù",
+  "explanation": "當下徹見本性，不經漸次。與「漸修」相對。"
+ },
+ {
+  "term": "自性",
+  "match": [
+   "自性"
+  ],
+  "pinyin": "zì xìng",
+  "explanation": "事物自身固有、不依他而存在的本質，中觀否定有此自性；禪宗所說的「自性」則指本具的覺性，兩者用法不同。"
+ },
+ {
+  "term": "末那識",
+  "match": [
+   "末那識"
+  ],
+  "pinyin": "mò nà shí",
+  "explanation": "唯識所說的第七識，恆常執著第八識為「我」。"
+ },
+ {
+  "term": "三自性",
+  "match": [
+   "三自性",
+   "遍計所執"
+  ],
+  "pinyin": "sān zì xìng",
+  "explanation": "唯識說諸法有三種性質：遍計所執性、依他起性、圓成實性。"
+ },
+ {
+  "term": "四攝",
+  "match": [
+   "四攝"
+  ],
+  "pinyin": "sì shè",
+  "explanation": "布施、愛語、利行、同事，菩薩接引眾生的四種方法。"
+ },
+ {
+  "term": "戒定慧",
+  "match": [
+   "戒定慧",
+   "戒、定、慧"
+  ],
+  "pinyin": "jiè dìng huì",
+  "explanation": "合稱三學。由戒使身心安穩，由定使心專注，由慧斷除煩惱。"
+ }
 ]

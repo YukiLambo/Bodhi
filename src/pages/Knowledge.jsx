@@ -15,7 +15,7 @@ import { addDoc, deleteDoc, getDoc, listDocs, readTextFile, searchDocs } from '.
 
 const allNodes = conceptMap.flatMap((l) => l.nodes.map((n) => ({ ...n, levelName: l.levelName })));
 const libById = Object.fromEntries(library.map((l) => [l.id, l]));
-const POPULAR = ['T0235', 'T0262', 'T0366', 'T0475', 'T2008', 'T0945', 'T0210'];
+const POPULAR = ['T0262', 'T0475', 'T2008', 'T0945', 'T0210', 'T0412', 'T0450'];
 // 書目與大藏經原典的對應
 const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'], 'lankavatara-intro': ['T0670'], 'shurangama-overview': ['T0945'], 'shurangama-lecture': ['T0945'], 'shurangama-samadhi-paper': ['T0642', 'T0945'], 'nianfo-deep-entry': ['T0366', 'T0365'], 'amitabha-practice': ['T0366'], 'manjushri-nama': ['T1190'] };
 const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];
@@ -538,7 +538,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
   useEffect(() => {
     loadCatalog().then(setCat, () => setCat(null));
   }, []);
-  const passages = scriptures.flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.original, c.plain, c.coreInsight));
+  const passages = scriptures.flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.title, c.original, c.plain, c.coreInsight, ...(c.notes || []).flat()));
   const works = useMemo(() => (cat ? searchCatalog(cat.works, q, 30) : []), [cat, q]);
   const [docHits, setDocHits] = useState(null);
   useEffect(() => {
@@ -583,7 +583,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
     <div className="space-y-6 animate-fadeIn">
       {docHits !== null && cat !== undefined && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
       <Group icon={BookOpen} title="經文段落" count={passages.length}>
-        {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》第 ${i + 1} 段`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
+        {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》${c.title || `第 ${i + 1} 段`}`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>
       <Group icon={ScrollText} title="大藏經典籍" count={works.length}>
         {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || 'CBETA'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
