@@ -3,7 +3,7 @@ import { dayKey } from './date';
 
 /** 分享圖片：經文排在宣紙、夜金或風景之上，附出處與標誌 */
 export const SIZES = { story: [1080, 1920, '限時動態'], post: [1080, 1440, '朋友圈'] };
-export const LOOKS = { paper: '宣紙', night: '夜金', scene: '風景' };
+export const LOOKS = { scene: '當日風景', paper: '宣紙', night: '夜金' };
 const INK = {
   paper: { ink: '#2b1a08', mute: '#664822', gold: '#96620a' },
   night: { ink: '#faeccd', mute: '#d0b484', gold: '#e8be60' },
@@ -49,7 +49,7 @@ function wrap(g, text, max) {
 }
 
 /** 回傳 { blob, fits }；文字過長、最小字級仍放不下時 fits 為 false */
-export async function shareImage({ text: raw, source, size = 'story', look = 'paper' }) {
+export async function shareImage({ text: raw, source, size = 'story', look = 'scene', day = dayKey() }) {
   // 偈頌與短句按句讀分行
   const clauses = raw.match(/[^，。！？；、\n]+[，。！？；、」』]*/g) || [];
   const text = raw.length <= 64 && clauses.every((x) => x.length <= 11) ? clauses.join('\n') : raw;
@@ -69,13 +69,24 @@ export async function shareImage({ text: raw, source, size = 'story', look = 'pa
   } else {
     let src = `${base}gold.jpg`;
     if (look === 'scene') {
-      const [css, by] = sceneOf(dayKey());
+      const [css, by] = sceneOf(day);
       src = css.slice(5, -2);
       credit = `攝影：${by}／Unsplash`;
     }
     cover(g, await image(src), w, h);
-    g.fillStyle = look === 'night' ? 'rgb(22 14 5 / .8)' : 'rgb(18 11 3 / .5)';
+    if (look === 'night') g.fillStyle = 'rgb(22 14 5 / .8)';
+    else {
+      // 風景保持清晰，只在文字後面及底部略為調暗
+      const v = g.createLinearGradient(0, 0, 0, h);
+      [[0, 0.18], [0.25, 0.4], [0.6, 0.42], [0.8, 0.45], [1, 0.72]].forEach(([p, a]) => v.addColorStop(p, `rgb(18 11 3 / ${a})`));
+      g.fillStyle = v;
+    }
     g.fillRect(0, 0, w, h);
+  }
+
+  if (look === 'scene') {
+    g.shadowColor = 'rgb(18 11 3 / .55)';
+    g.shadowBlur = 18;
   }
 
   // 內文：由大至小，選能容納的最大字級
