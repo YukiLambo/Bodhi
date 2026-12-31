@@ -79,9 +79,10 @@ export default function Splash() {
           />
         )}
         <div className={`splash-text ${title || still ? 'splash-text-on' : ''}`}>
-          <div className="flex items-baseline justify-center gap-2.5 font-serif leading-none">
+          <div className="flex items-center justify-center gap-3 font-serif leading-none">
             <span className="text-[19px] tracking-[0.22em]">菩提</span>
-            <span className="text-[11px] tracking-[0.3em] opacity-90">BODHI</span>
+            {/* 大寫字母較字框矮，故字號略大，令高度與中文一致 */}
+            <span className="-mr-[0.14em] text-[23px] tracking-[0.14em]">BODHI</span>
           </div>
           <div className="splash-motto pl-[0.6em] font-serif text-[13px] leading-none tracking-[0.6em]">照見當下</div>
         </div>
