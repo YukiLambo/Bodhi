@@ -1,5 +1,5 @@
-/* 墨禪 Service Worker：App 殼層快取優先，支援離線使用 */
-const CACHE = 'mochan-v1';
+/* 菩提 Bodhi Service Worker：App 殼層快取優先，支援離線使用 */
+const CACHE = 'bodhi-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {

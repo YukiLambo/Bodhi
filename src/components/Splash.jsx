@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
 /**
- * 「墨禪」開場動畫（方案 A：一念微光，總長 3.2 秒）
+ * 「菩提 Bodhi」開場動畫（方案 A：一念微光，總長 3.2 秒）
  * 0.0–0.3s 靜止凝神 → 0.3–1.2s 微光初生 → 0.9–1.9s 墨韻題字
  * → 1.9–2.6s 駐留呼吸 → 2.6–3.2s 化光入頁
  * 每次開啟 App（每個瀏覽器分頁工作階段）播放一次，輕觸可略過。
  */
-const KEY = 'mochan.splash';
+const KEY = 'bodhi.splash';
 
 export default function Splash() {
   const [show, setShow] = useState(() => {
@@ -32,7 +32,8 @@ export default function Splash() {
       <div className="splash-aura splash-aura-outer" />
       <div className="splash-aura splash-aura-inner" />
       <div className="splash-text">
-        <div className="font-serif text-[44px] leading-none tracking-[0.35em] pl-[0.35em] text-ink">墨禪</div>
+        <div className="font-serif text-[44px] leading-none tracking-[0.35em] pl-[0.35em] text-ink">菩提</div>
+        <div className="mt-3 font-serif text-base leading-none tracking-[0.3em] pl-[0.3em] text-ink">Bodhi</div>
         <div className="mx-auto my-4 h-px w-16 bg-gradient-to-r from-transparent via-gold to-transparent" />
         <div className="font-serif text-sm tracking-[0.5em] pl-[0.5em] text-mute">照見當下</div>
       </div>
