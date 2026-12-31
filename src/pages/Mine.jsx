@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import { Bell, Bookmark, Camera, ChevronRight, Heart, Highlighter, Landmark, Medal, NotebookPen, PenLine, Send, Settings as Gear, Share, SquareCheckBig, Trash2, Zap } from 'lucide-react';
+import { Bell, Bookmark, Camera, ChevronRight, Heart, Highlighter, Landmark, NotebookPen, PenLine, Send, Settings as Gear, Share, SquareCheckBig, Trash2, Zap } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Avatar from '../components/Avatar';
+import Badge from '../components/Badge';
 import Sheet from '../components/Sheet';
 import { ArticleSheet } from './Knowledge';
 import articles from '../data/articles.json';
@@ -10,7 +11,7 @@ import { TAG_TO_ARTICLE } from '../store/schema';
 import { activeDays, longest, streak } from '../lib/progress';
 import { dayKey } from '../lib/date';
 import { zhDate } from '../lib/calendar';
-import { badges } from '../lib/badges';
+import { badges, GROUPS } from '../lib/badges';
 import { shareText } from '../lib/share';
 import { squarePhoto } from '../lib/photo';
 import PLANS from '../data/plans';
@@ -59,6 +60,9 @@ function Records() {
   const [medals, setMedals] = useState(false);
   const all = useMemo(() => badges(state), [state]);
   const got = all.filter((b) => b.on);
+  // 卡片上先列已獲得的，再補上最接近完成的
+  const near = all.filter((b) => !b.on).sort((a, b) => b.n / b.goal - a.n / a.goal);
+  const row = [...got.slice(-4).reverse(), ...near].slice(0, 4);
   const shared = Object.values(state.verse).filter((v) => v.shared).length;
   const today = dayKey();
   const days = useMemo(() => activeDays(state), [state]);
@@ -91,7 +95,9 @@ function Records() {
           <span className="num mr-2 text-t15 text-mute">{got.length}／{all.length}</span>
           <ChevronRight size={18} />
         </span>
-        <span className="mt-2 block text-t14 text-mute">{got.length ? got.map((b) => b.t).join('、') : '完成第一日修持，即可獲得「初發心」'}</span>
+        <span className="mt-3 grid grid-cols-4 gap-2 text-center">
+          {row.map((b) => <span key={b.t}><Badge {...b} className="mx-auto w-full max-w-[68px]" /><span className={`mt-1 block text-t12 ${b.on ? '' : 'text-mute'}`}>{b.t}</span></span>)}
+        </span>
       </button>
       {top.length > 0 && (
         <section className="card">
@@ -121,16 +127,22 @@ function Records() {
           </ul>
         </section>
       ) : <Empty>尚未有記錄</Empty>}
-      <Sheet open={medals} onClose={() => setMedals(false)} title="徽章">
-        <ul className="divide-y divide-line/10">
-          {all.map((b) => (
-            <li key={b.t} className={`flex items-center gap-4 py-3.5 ${b.on ? '' : 'opacity-50'}`}>
-              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${b.on ? 'bg-ink text-bg' : 'fill'}`}><Medal size={21} className="icon" /></span>
-              <span className="flex-1"><span className="block text-t17 font-semibold">{b.t}</span><span className="text-t14 text-mute">{b.s}</span></span>
-              <span className="text-t14 text-mute">{b.on ? '已獲得' : '未獲得'}</span>
-            </li>
-          ))}
-        </ul>
+      <Sheet open={medals} onClose={() => setMedals(false)} tall eyebrow={`已獲得 ${got.length} 枚，共 ${all.length} 枚`} title="徽章">
+        {GROUPS.map(([kind, name]) => (
+          <section key={kind} className="mb-7">
+            <h3 className="text-t17">{name}</h3>
+            <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
+              {all.filter((b) => b.kind === kind).map((b) => (
+                <li key={b.t}>
+                  <Badge {...b} className="mx-auto w-[88px]" />
+                  <p className="mt-1.5 text-t15 font-semibold">{b.t}</p>
+                  <p className="text-t12 leading-snug text-mute">{b.s}</p>
+                  <p className="num mt-0.5 text-t12 text-mute">{b.on ? '已獲得' : `${b.n.toLocaleString()}／${b.goal.toLocaleString()}`}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </Sheet>
       <ArticleSheet article={article} onClose={() => setArticle(null)} />
     </>

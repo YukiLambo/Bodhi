@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────── 色彩：暖金（稍白的金色紙底、深棕文字）與夜金 ───────── */
+/* ───────── 色彩：暖金（米白宣紙底、深棕文字）與夜金 ───────── */
 @layer base {
   :root {
     --bg: 255 246 222;
@@ -25,9 +25,8 @@
     --bead: linear-gradient(180deg, rgb(255 254 250 / 0.8), rgb(255 249 234 / 0.44));
     --rim: linear-gradient(140deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.25) 28%, rgb(196 146 60 / 0.3) 55%, rgb(255 255 255 / 0.3) 76%, rgb(255 255 255 / 0.95));
     --fs: 0.88; /* 字體比例，由設定改變 */
-    --page: #fcf7ea;
-    --paper: url('/moon.jpg'); /* 月下佛陀，極低飽和度 */
-    --veil: linear-gradient(transparent, transparent);
+    --page: #f6f1e7;
+    --backdrop: url('/xuan.webp') top center / 560px; /* 米白宣紙：無縫纖維紋理 */
     --shade: 130 84 20;
     color-scheme: light;
   }
@@ -52,8 +51,7 @@
     --bead: linear-gradient(180deg, rgb(250 220 150 / 0.2), rgb(250 220 150 / 0.09));
     --rim: linear-gradient(140deg, rgb(255 234 184 / 0.6), rgb(255 234 184 / 0.08) 30%, rgb(255 234 184 / 0.05) 70%, rgb(255 234 184 / 0.38));
     --page: #1a1107;
-    --paper: url('/gold.jpg');
-    --veil: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86));
+    --backdrop: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86)), url('/gold.jpg') center / cover;
     --shade: 0 0 0;
     color-scheme: dark;
   }
@@ -63,11 +61,11 @@
     @apply text-ink font-sans text-t16 leading-body antialiased;
     min-height: 100dvh;
   }
-  /* 背景：暖金為極淡的月下佛陀，夜金為金箔紋理；閱讀經文時（.reading）只有純色，不放圖 */
+  /* 背景：極淡的暖金紙；閱讀經文時（.reading）只有純色，不放圖 */
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: var(--veil), var(--paper) center / cover;
+    background: var(--backdrop);
   }
   .reading body::before { background: var(--page); }
   h1, h2, h3 { font-weight: 700; }
@@ -168,6 +166,10 @@
   .row { @apply flex min-h-[56px] w-full items-center gap-3 py-2.5 text-left; }
   .glossary-term { text-decoration: underline; text-decoration-style: dotted; text-decoration-color: rgb(var(--mute) / 0.6); text-underline-offset: 6px; }
   .icon { stroke-width: 1.7; }
+  /* 徽章圖案：f 為淡淡填色的輪廓，s 為實心 */
+  .emblem { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .emblem .f { fill: currentColor; fill-opacity: 0.16; }
+  .emblem .s { fill: currentColor; stroke: none; }
 }
 
 @layer utilities {

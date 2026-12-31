@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMonths, format, getDaysInMonth, parseISO } from 'date-fns';
 import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Moon, Plus, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
+import BodhiLeaf from '../components/BodhiLeaf';
 import PageHeader from '../components/PageHeader';
 import CalmSheet from '../components/CalmSheet';
 import { dayKey, weekdayZh } from '../lib/date';
@@ -282,14 +283,15 @@ function Calendar({ date, setDate }) {
           return (
             <button key={k} onClick={() => setDate(k)} aria-pressed={on} aria-label={`${zhDate(k)}${f.lunar && `，農曆${f.lunar}`}${f.items.length ? `，${f.items.map((x) => x.t).join('、')}` : ''}${m?.mood ? `，心情${m.mood}` : ''}${wrote ? '，已寫日記' : ''}`} className="relative flex h-[56px] flex-col items-center">
               <span className={`num grid h-9 w-9 place-items-center rounded-full text-t16 ${on ? 'bg-ink font-semibold text-bg' : k === today ? 'font-bold ring-2 ring-ink' : wrote ? 'font-bold' : ''}`} style={!on && colour ? { background: colour, color: '#111214' } : undefined}>{+k.slice(8)}</span>
-              <span className={`mt-0.5 text-t11 leading-tight ${f.special ? 'font-bold text-ink' : 'text-mute'}`}>{f.short}</span>
+              <span className={`mt-0.5 text-t11 leading-tight ${f.special ? 'font-medium text-ink' : 'text-mute'}`}>{f.short}</span>
+              {f.special && <BodhiLeaf className="absolute left-[calc(50%-28px)] top-[-4px] h-[15px] w-[15px] text-gold" />}
               {f.mark && <i className="absolute right-[calc(50%-20px)] top-0 h-2 w-2 rounded-full bg-gold ring-2 ring-card" />}
             </button>
           );
         })}
       </div>
       <div className="mt-2 flex items-center justify-between pl-2 text-t13 text-mute">
-        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" /> 佛日或法會<b className="ml-2 text-ink">粗體</b>齋日</span>
+        <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-gold" /> 佛日或法會<BodhiLeaf className="ml-2.5 h-[15px] w-[15px] text-gold" /> 齋日</span>
         <button className="flex h-11 items-center gap-1 px-2 text-t15 font-medium text-ink" onClick={fold}>{wide ? '收起' : '展開'}{wide ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       </div>
     </section>

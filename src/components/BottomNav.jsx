@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { House, BookOpen, SquareCheckBig, PenLine, User } from 'lucide-react';
+import { House, SquareCheckBig, PenLine, User } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Avatar from './Avatar';
+import SutraIcon from './SutraIcon';
 
 export const TABS = [
   { id: 'home', label: '今日', Icon: House },
-  { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge'] },
+  { id: 'scriptures', label: '經藏', Icon: SutraIcon, sub: ['knowledge'] },
   { id: 'plans', label: '計劃', Icon: SquareCheckBig },
   { id: 'journal', label: '日記', Icon: PenLine },
   { id: 'mine', label: '我的', Icon: User, sub: ['remind', 'give', 'settings'] },
