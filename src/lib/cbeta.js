@@ -5,7 +5,7 @@
 const V = import.meta.env.VITE_CBETA_VERSION || 'dev';
 const BASE = `${import.meta.env.BASE_URL}cbeta/`;
 
-async function load(path) {
+export async function load(path) {
   if (typeof DecompressionStream === 'undefined') throw new Error('瀏覽器版本過舊，請更新系統後再閱讀大藏經。');
   let res;
   try {
