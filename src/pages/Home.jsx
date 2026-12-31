@@ -123,7 +123,7 @@ function DailyVerse() {
         </div>
       )}
       <div className="mt-1 text-center text-t11 opacity-75">攝影：{by}／Unsplash</div>
-      <ShareSheet open={sharing} item={v} onClose={() => setSharing(false)} onShared={shared} />
+      <ShareSheet open={sharing} item={v} day={day} onClose={() => setSharing(false)} onShared={shared} />
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
     </section>
   );
