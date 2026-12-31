@@ -3,6 +3,7 @@ import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight,
 import { getISOWeek } from 'date-fns';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
+import Seal from '../components/Seal';
 import Care from '../components/Care';
 import CalmSheet from '../components/CalmSheet';
 import practices from '../data/microPractices.json';
@@ -304,10 +305,13 @@ export default function Home() {
 
   return (
     <div className="pt-[calc(env(safe-area-inset-top)+10px)]">
-      <div className="flex gap-7" role="tablist">
-        {['今日', '本週'].map((t, i) => (
-          <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`h-12 border-b-[3px] text-t19 font-bold ${tab === i ? 'border-ink' : 'border-transparent text-mute'}`}>{t}</button>
-        ))}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-7" role="tablist">
+          {['今日', '本週'].map((t, i) => (
+            <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`h-12 border-b-[3px] text-t19 font-bold ${tab === i ? 'border-ink' : 'border-transparent text-mute'}`}>{t}</button>
+          ))}
+        </div>
+        <Seal className="h-10 w-10" />
       </div>
       {tab === 1 ? <Week /> : (
         <>

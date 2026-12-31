@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Download, Upload, Trash2, Plus, X, Info } from 'lucide-react';
+import Seal from '../components/Seal';
+import { Download, Upload, Trash2, Plus, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
 import Toggle from '../components/Toggle';
@@ -149,8 +150,8 @@ export default function Settings() {
       </section>
 
       <section className="card text-t13 leading-relaxed text-mute">
-        <div className="mb-1.5 flex items-center gap-1.5 text-t15 text-ink">
-          <Info size={15} className="icon" /> 關於菩提 Bodhi
+        <div className="mb-3 flex items-center gap-3 text-t17 text-ink">
+          <Seal className="h-14 w-14" /> 關於菩提 Bodhi
         </div>
         <p>《心經》採玄奘大師譯本。白話翻譯、核心真諦與佛學心理學短文為導讀性質的現代詮釋，僅供學習與自我覺察參考，不能取代專業心理諮商或醫療。若情緒長期困擾，請尋求專業協助。</p>
         <p className="mt-2">可透過瀏覽器「加入主畫面」安裝為 App，離線亦可使用。</p>
