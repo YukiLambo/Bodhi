@@ -76,7 +76,13 @@ export function useReading() {
   useEffect(() => {
     setReading(picked != null || zen);
   }, [picked, zen, setReading]);
-  useEffect(() => () => setReading(false), [setReading]);
+  useEffect(() => {
+    document.documentElement.classList.add('reading'); // 較淡的背景，久讀不累
+    return () => {
+      document.documentElement.classList.remove('reading');
+      setReading(false);
+    };
+  }, [setReading]);
   return {
     picked,
     zen,

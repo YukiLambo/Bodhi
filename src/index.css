@@ -2,59 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────── 色彩：白底、黑字、淺灰；淡金只用於標示佛日 ───────── */
+/* ───────── 色彩：金箔底、米金卡片、深棕文字 ───────── */
 @layer base {
   :root {
-    --bg: 255 255 255;
-    --card: 255 255 255;
-    --ink: 17 18 20;
-    --mute: 95 98 101;
-    --accent: 17 18 20;
-    --dai: 95 98 101;
-    --gold: 168 127 20;
-    --line: 17 18 20;
-    --line-a: 0.08;
-    --card-a: 0.88;
-    --fill: rgb(118 118 128 / 0.11);
-    --glass-1: rgb(255 255 255 / 0.84);
-    --glass-2: rgb(255 255 255 / 0.7);
-    --glass-edge: rgb(60 64 67 / 0.13);
-    --glass-hi: rgb(255 255 255 / 0.95);
-    --glass-solid: rgb(255 255 255 / 0.96);
+    --bg: 255 246 222;
+    --card: 255 249 233;
+    --ink: 43 26 8;
+    --mute: 68 42 12;
+    --accent: 43 26 8;
+    --dai: 98 66 26;
+    --gold: 150 98 10;
+    --line: 92 58 16;
+    --line-a: 0.15;
+    --card-a: 0.87;
+    --fill: rgb(166 112 30 / 0.17);
+    --glass-1: rgb(255 247 226 / 0.86);
+    --glass-2: rgb(250 230 184 / 0.76);
+    --glass-edge: rgb(150 104 32 / 0.24);
+    --glass-hi: rgb(255 252 238 / 0.95);
+    --glass-solid: rgb(255 245 220 / 0.97);
+    --page: #d2a548;
+    --veil: linear-gradient(rgb(255 238 196 / 0.12), rgb(255 238 196 / 0.32));
+    --veil-read: linear-gradient(rgb(253 246 231 / 0.8), rgb(253 246 231 / 0.87));
+    --shade: 96 54 8;
     color-scheme: light;
   }
   .dark {
-    --bg: 15 16 17;
-    --card: 28 29 31;
-    --ink: 242 242 243;
-    --mute: 165 167 171;
-    --accent: 242 242 243;
-    --dai: 180 182 186;
-    --gold: 222 190 112;
-    --line: 255 255 255;
-    --line-a: 0.1;
-    --card-a: 0.92;
-    --fill: rgb(150 150 160 / 0.2);
-    --glass-1: rgb(58 60 64 / 0.8);
-    --glass-2: rgb(38 40 43 / 0.72);
-    --glass-edge: rgb(255 255 255 / 0.12);
-    --glass-hi: rgb(255 255 255 / 0.22);
-    --glass-solid: rgb(38 40 43 / 0.97);
+    --bg: 26 17 7;
+    --card: 44 31 15;
+    --ink: 250 236 205;
+    --mute: 208 180 132;
+    --accent: 250 236 205;
+    --dai: 208 180 132;
+    --gold: 232 190 96;
+    --line: 240 204 130;
+    --line-a: 0.16;
+    --card-a: 0.9;
+    --fill: rgb(232 190 96 / 0.15);
+    --glass-1: rgb(84 60 28 / 0.84);
+    --glass-2: rgb(54 38 17 / 0.78);
+    --glass-edge: rgb(240 204 130 / 0.2);
+    --glass-hi: rgb(255 226 160 / 0.25);
+    --glass-solid: rgb(56 40 19 / 0.97);
+    --page: #1a1107;
+    --veil: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86));
+    --veil-read: linear-gradient(rgb(22 14 5 / 0.9), rgb(22 14 5 / 0.94));
+    --shade: 0 0 0;
     color-scheme: dark;
   }
 
-  html { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; background: var(--page); }
   body {
-    @apply bg-bg text-ink font-sans leading-body antialiased;
+    @apply text-ink font-sans leading-body antialiased;
     min-height: 100dvh;
   }
-  /* 背景：極淡的水面蓮花；深色模式不顯示 */
+  /* 背景：金箔；閱讀經文時（.reading）改用較淡的金色 */
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: linear-gradient(rgb(255 255 255 / 0.84), rgb(255 255 255 / 0.84)), url('/bg.jpg') center / cover;
+    background: var(--veil), url('/gold.jpg') center / cover;
   }
-  .dark body::before { display: none; }
+  .reading body::before { background: var(--veil-read), url('/gold.jpg') center / cover; }
   h1, h2, h3 { font-weight: 700; }
   ::selection { background: rgb(var(--gold) / 0.28); }
   input, textarea, select { font: inherit; color: inherit; }
@@ -67,7 +75,7 @@
   .glass {
     background: var(--glass-solid);
     border: 1px solid var(--glass-edge);
-    box-shadow: 0 8px 30px rgb(0 0 0 / 0.12), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+    box-shadow: 0 8px 30px rgb(var(--shade) / 0.24), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(255 255 255 / 0.12);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
@@ -84,8 +92,15 @@
   .card {
     @apply rounded-card p-5;
     background: rgb(var(--card) / var(--card-a));
-    box-shadow: 0 1px 18px rgb(0 0 0 / 0.05);
+    box-shadow: 0 2px 18px rgb(var(--shade) / 0.16);
   }
+  /* 每日一偈：金箔 */
+  .leaf {
+    color: #2b1a08;
+    background: linear-gradient(rgb(255 244 212 / 0.34), rgb(255 244 212 / 0.12)), url('/gold.jpg') center 12% / cover;
+    box-shadow: 0 8px 28px rgb(120 72 16 / 0.22), inset 0 1px 0 rgb(255 246 214 / 0.6);
+  }
+  .leaf-pill { background: rgb(255 250 236 / 0.92); color: #2b1a08; }
   .hairline { border-color: rgb(var(--line) / var(--line-a)); }
   .fill { background: var(--fill); }
   .sutra { @apply font-serif leading-sutra tracking-sutra; font-weight: 400; }

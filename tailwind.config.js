@@ -16,7 +16,7 @@ export default {
         gold: v('gold'),
         line: v('line'),
         // 固定色（日曆色點）
-        dot: { gold: '#A87F14', dai: '#5F6265', tan: '#9A9DA1' },
+        dot: { gold: '#A87F14', dai: '#62421A', tan: '#B08A4A' },
       },
       fontFamily: {
         serif: ['"Noto Serif TC"', '"Songti TC"', 'serif'],
@@ -29,8 +29,8 @@ export default {
       letterSpacing: { sutra: '0.03em' },
       lineHeight: { sutra: '2', body: '1.65' },
       boxShadow: {
-        glow: '0 1px 18px rgb(0 0 0 / 0.06)',
-        soft: '0 8px 30px rgb(0 0 0 / 0.12)',
+        glow: '0 2px 18px rgb(96 54 8 / 0.16)',
+        soft: '0 8px 30px rgb(60 34 6 / 0.24)',
       },
       keyframes: {
         fadeUp: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'none' } },

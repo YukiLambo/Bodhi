@@ -92,7 +92,7 @@ function DailyVerse() {
   ];
 
   return (
-    <section aria-label="每日一偈" className="rounded-[26px] bg-gradient-to-b from-[#76777a] from-0% via-[#6b6c6f] via-55% to-[#121315] to-100% p-5 text-white shadow-[0_6px_28px_rgb(0_0_0/0.14)]">
+    <section aria-label="每日一偈" className="leaf rounded-[26px] p-5">
       <div className="flex items-start justify-between">
         <div className="min-w-0">
           <div className="text-[15px]">{day === today ? '每日一偈' : zhDate(day)}{lunar && `　農曆${lunar}`}</div>
@@ -115,9 +115,9 @@ function DailyVerse() {
         ))}
       </div>
       {tip && (
-        <div className="mt-3 flex h-12 overflow-hidden rounded-full bg-[#f4f4f5] text-[#111214]">
+        <div className="mt-3 flex h-12 overflow-hidden rounded-full leaf-pill">
           <button onClick={remind} className="flex flex-1 items-center justify-center gap-2 text-[15px] font-medium"><BellPlus size={20} /> 每日提醒我</button>
-          <button onClick={() => updateSettings({ verseTip: false })} aria-label="不再顯示提醒建議" className="grid w-14 place-items-center border-l border-black/20"><X size={20} /></button>
+          <button onClick={() => updateSettings({ verseTip: false })} aria-label="不再顯示提醒建議" className="grid w-14 place-items-center border-l border-[#33200b]/20"><X size={20} /></button>
         </div>
       )}
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
