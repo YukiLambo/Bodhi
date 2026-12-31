@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Heart, Minus, Plus, Eye, EyeOff, PenLine, ChevronRight, Library, BookMarked } from 'lucide-react';
+import { ArrowLeft, Heart, Minus, Plus, Eye, EyeOff, PenLine, ChevronRight, Library, BookMarked, ScrollText } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
 import GlossarySheet from '../components/GlossarySheet';
+import Canon from './Canon';
 import scriptures from '../data/scriptures.json';
 import library from '../data/library.json';
 import { segmentText } from '../lib/glossary';
@@ -150,14 +151,18 @@ export default function Scriptures() {
   const { nav, go } = useApp();
   const [openId, setOpenId] = useState(nav.payload?.scriptureId || null);
   const [focus, setFocus] = useState(nav.payload?.sectionIndex ?? null);
+  const [canon, setCanon] = useState(nav.payload?.canon || null);
 
   useEffect(() => {
     setOpenId(nav.payload?.scriptureId || null);
     setFocus(nav.payload?.sectionIndex ?? null);
+    setCanon(nav.payload?.canon || null);
   }, [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = scriptures.find((s) => s.id === openId);
   if (open) return <Reader scripture={open} focusIndex={focus} onBack={() => setOpenId(null)} />;
+
+  if (canon) return <Canon start={canon.w ? canon : null} onExit={() => setCanon(null)} />;
 
   const related = library.filter((l) => !l.builtIn);
 
@@ -180,6 +185,15 @@ export default function Scriptures() {
           </div>
         </button>
       ))}
+
+      <button onClick={() => { setCanon({}); window.scrollTo({ top: 0 }); }} className="card group flex w-full items-center gap-4 text-left transition-all duration-600 hover:shadow-glow">
+        <ScrollText size={26} className="icon shrink-0 text-accent" />
+        <div className="min-w-0 flex-1">
+          <div className="font-serif text-lg tracking-sutra">大藏經</div>
+          <p className="mt-1 text-sm leading-body text-mute">CBETA 四千八百餘部典籍全文，依部類瀏覽與搜尋</p>
+        </div>
+        <ChevronRight size={20} className="icon text-mute transition-transform duration-500 group-hover:translate-x-1" />
+      </button>
 
       <section className="card">
         <div className="flex items-center justify-between">
