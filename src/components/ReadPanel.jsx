@@ -77,7 +77,7 @@ export function useReading() {
     setReading(picked != null || zen);
   }, [picked, zen, setReading]);
   useEffect(() => {
-    document.documentElement.classList.add('reading'); // 較淡的背景，久讀不累
+    document.documentElement.classList.add('reading'); // 純色背景，閱讀時沒有圖案
     return () => {
       document.documentElement.classList.remove('reading');
       setReading(false);

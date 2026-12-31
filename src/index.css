@@ -26,9 +26,8 @@
     --rim: linear-gradient(140deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.25) 28%, rgb(196 146 60 / 0.3) 55%, rgb(255 255 255 / 0.3) 76%, rgb(255 255 255 / 0.95));
     --fs: 0.88; /* 字體比例，由設定改變 */
     --page: #fcf7ea;
-    --paper: url('/gold-light.jpg'); /* 由 gold.jpg 調淺，保留金箔方格與紋理 */
+    --paper: url('/moon.jpg'); /* 月下佛陀，極低飽和度 */
     --veil: linear-gradient(transparent, transparent);
-    --veil-read: linear-gradient(rgb(255 254 250 / 0.62), rgb(255 254 250 / 0.7));
     --shade: 130 84 20;
     color-scheme: light;
   }
@@ -55,7 +54,6 @@
     --page: #1a1107;
     --paper: url('/gold.jpg');
     --veil: linear-gradient(rgb(22 14 5 / 0.76), rgb(22 14 5 / 0.86));
-    --veil-read: linear-gradient(rgb(22 14 5 / 0.9), rgb(22 14 5 / 0.94));
     --shade: 0 0 0;
     color-scheme: dark;
   }
@@ -65,13 +63,13 @@
     @apply text-ink font-sans text-t16 leading-body antialiased;
     min-height: 100dvh;
   }
-  /* 背景：極淡的金箔紋理；閱讀經文時（.reading）更淡 */
+  /* 背景：暖金為極淡的月下佛陀，夜金為金箔紋理；閱讀經文時（.reading）只有純色，不放圖 */
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
     background: var(--veil), var(--paper) center / cover;
   }
-  .reading body::before { background: var(--veil-read), var(--paper) center / cover; }
+  .reading body::before { background: var(--page); }
   h1, h2, h3 { font-weight: 700; }
   ::selection { background: rgb(var(--gold) / 0.28); }
   input, textarea, select { font: inherit; color: inherit; }
@@ -100,6 +98,7 @@
     .refract .glass-lens { backdrop-filter: blur(8px) url(#liquid-lens) saturate(170%); }
   }
   .glass-thick { background: linear-gradient(180deg, rgb(var(--card) / 0.95), rgb(var(--card) / 0.88)) !important; }
+  .sheet-read { background: var(--page) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .card {
     @apply rounded-card p-5;
     position: relative;

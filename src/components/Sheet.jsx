@@ -21,7 +21,7 @@ export default function Sheet({ open, onClose, title, eyebrow, children, footer,
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
       <button aria-label="關閉" className="absolute inset-0 bg-black/40 animate-fadeIn" onClick={onClose} />
       <div
-        className={`z-10 w-full max-w-lg animate-sheetUp rounded-t-[28px] sm:rounded-[28px] glass glass-thick shadow-soft flex flex-col ${tall ? 'h-[88dvh]' : 'max-h-[88dvh]'}`}
+        className={`z-10 w-full max-w-lg animate-sheetUp rounded-t-[28px] sm:rounded-[28px] glass glass-thick shadow-soft flex flex-col ${tall ? 'sheet-read h-[88dvh]' : 'max-h-[88dvh]'}`}
       >
         <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-mute/25 sm:hidden" />
         <div className="flex items-start justify-between gap-3 px-6 pt-4 pb-2">
