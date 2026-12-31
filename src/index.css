@@ -2,29 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────── 色彩：金箔底、米金卡片、深棕文字 ───────── */
+/* ───────── 色彩：暖金紙底、米白卡片、深棕文字；金箔只用於每日一偈 ───────── */
 @layer base {
   :root {
     --bg: 255 246 222;
-    --card: 255 249 233;
+    --card: 255 251 241;
     --ink: 43 26 8;
-    --mute: 68 42 12;
+    --mute: 102 72 34;
     --accent: 43 26 8;
     --dai: 98 66 26;
     --gold: 150 98 10;
     --line: 92 58 16;
     --line-a: 0.15;
-    --card-a: 0.87;
-    --fill: rgb(166 112 30 / 0.17);
-    --glass-1: rgb(255 247 226 / 0.86);
-    --glass-2: rgb(250 230 184 / 0.76);
+    --card-a: 0.94;
+    --fill: rgb(176 124 40 / 0.15);
+    --glass-1: rgb(255 249 233 / 0.86);
+    --glass-2: rgb(252 240 212 / 0.76);
     --glass-edge: rgb(150 104 32 / 0.24);
     --glass-hi: rgb(255 252 238 / 0.95);
     --glass-solid: rgb(255 245 220 / 0.97);
-    --page: #d2a548;
-    --veil: linear-gradient(rgb(255 238 196 / 0.12), rgb(255 238 196 / 0.32));
-    --veil-read: linear-gradient(rgb(253 246 231 / 0.8), rgb(253 246 231 / 0.87));
-    --shade: 96 54 8;
+    --page: #f3e6c8;
+    --veil: linear-gradient(rgb(252 245 230 / 0.8), rgb(252 245 230 / 0.86));
+    --veil-read: linear-gradient(rgb(253 247 234 / 0.86), rgb(253 247 234 / 0.9));
+    --shade: 130 84 20;
     color-scheme: light;
   }
   .dark {
@@ -56,7 +56,7 @@
     @apply text-ink font-sans leading-body antialiased;
     min-height: 100dvh;
   }
-  /* 背景：金箔；閱讀經文時（.reading）改用較淡的金色 */
+  /* 背景：極淡的金箔紋理；閱讀經文時（.reading）更淡 */
   body::before {
     content: '';
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
@@ -75,7 +75,7 @@
   .glass {
     background: var(--glass-solid);
     border: 1px solid var(--glass-edge);
-    box-shadow: 0 8px 30px rgb(var(--shade) / 0.24), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+    box-shadow: 0 8px 30px rgb(var(--shade) / 0.18), inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgb(255 255 255 / 0.12);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
@@ -92,12 +92,12 @@
   .card {
     @apply rounded-card p-5;
     background: rgb(var(--card) / var(--card-a));
-    box-shadow: 0 2px 18px rgb(var(--shade) / 0.16);
+    box-shadow: 0 2px 18px rgb(var(--shade) / 0.1);
   }
   /* 每日一偈：金箔 */
   .leaf {
     color: #2b1a08;
-    background: linear-gradient(rgb(255 244 212 / 0.34), rgb(255 244 212 / 0.12)), url('/gold.jpg') center 12% / cover;
+    background: linear-gradient(rgb(255 240 200 / 0.16), rgb(255 240 200 / 0.05)), url('/gold.jpg') center 12% / cover;
     box-shadow: 0 8px 28px rgb(120 72 16 / 0.22), inset 0 1px 0 rgb(255 246 214 / 0.6);
   }
   .leaf-pill { background: rgb(255 250 236 / 0.92); color: #2b1a08; }
