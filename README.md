@@ -25,7 +25,7 @@ npm run preview   # 預覽建置結果
 | --- | --- |
 | 開場動畫 | 「晨光漸照」5 秒影片：由暗淡入 → 光自樹間灑落 → 照亮佛陀並浮現題字 → 淡出入頁；輕觸可略過；未能播放影片時改用靜態畫面 |
 | 今日 | 每日一偈（365 則，附農曆、讚、留言、分享、收藏）、當下覺察／情緒急救（十秒呼吸，可配合震動）、繼續讀經、臨近佛日、今日一問；「本週」分頁有微練習與進行中的計劃 |
-| 經藏 | 一個搜尋框同時查找經文段落、CBETA 典籍、概念、辭典、短文、書目與我的典藏；書目可直接連到大藏經原典。閱讀時輕觸段落顯示工具列（白話、真諦、名詞、筆記、標示、收藏、複製、分享），可隱藏 |
+| 經藏 | 一個搜尋框同時查找經文段落、CBETA 典籍、概念、短文、書目與我的典藏；書目可直接連到大藏經原典。閱讀時輕觸段落顯示工具列（白話、真諦、名詞、筆記、標示、收藏、複製、分享），可隱藏 |
 | 計劃 | 九個修行計劃：持戒素食、讀誦、念佛禪修、禮佛發願；初一十五與六齋日計劃按農曆安排 |
 | 日記 | 月曆（農曆、佛日、法會、心情顏色）、今日一問、心情與日記同在一頁，輸入後自動儲存 |
 | 我的 | 修持統計、記錄、收藏、禮佛提醒（App 內通知及匯出 .ics 至手機日曆）、布施護持（示範，未開放）、設定與備份 |
@@ -56,7 +56,7 @@ src/
     libraryDb.js                       # 「我的典藏」IndexedDB 全文資料庫
   lib/                                 # 日期、農曆、提醒、計劃進度、Firebase、辭典、分享
   data/                                # 靜態 JSON 資料庫
-    scriptures.json  glossary.json  conceptMap.json  emergencyKit.json
+    scriptures.json  glossary.json  concepts.json  emergencyKit.json
     articles.json  microPractices.json  dailyVerses.json  library.json
 tailwind.config.js                     # 色彩 token 對應 CSS 變數、字體、圓角、動效
 ```
@@ -74,6 +74,8 @@ tailwind.config.js                     # 色彩 token 對應 CSS 變數、字體
 1. 下載 `scripts/cbeta/source.env` 指定版本的 [CBETA XML P5](https://github.com/cbeta-org/xml-p5)（更新經文時改這個 commit）。
 2. `build.py` 轉為每卷一檔，並依 CBETA 官方部類目錄 `bulei.txt` 分類。
 3. `verify.py` 以另一套解析器重讀原始 XML，逐卷逐字比對，有任何一字不符即停止部署。
+
+`npm run cbeta` 最後會執行 `scripts/concepts/build.py`，由大藏經內的《三藏法數》《法界次第初門》《法門名義集》《翻譯名義集》整理出概念索引（`concepts.bin`），並核對 `src/data/concepts.json` 所引經文與大藏經逐字相符。App 以 `src/lib/concepts.js` 把核心概念、常用名詞與這四部辭典同名合併；辭典原文即時讀取該卷，不另存一份。
 
 正文採 CBETA 校訂用字，原書用字見校注；Unicode 未收字顯示組字式，悉曇字顯示羅馬轉寫，圖版連回 CBETA。
 

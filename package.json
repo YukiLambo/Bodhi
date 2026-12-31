@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "cbeta": "bash scripts/cbeta/fetch.sh"
+    "cbeta": "bash scripts/cbeta/fetch.sh && python3 scripts/concepts/build.py"
   },
   "keywords": [],
   "author": "",
