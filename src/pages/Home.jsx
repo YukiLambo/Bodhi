@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Check, PenLine, Flag, Trash2 } from 'lucide-react';
-import { getISOWeek } from 'date-fns';
+import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, PenLine, Flag, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
 import Care from '../components/Care';
 import CalmSheet from '../components/CalmSheet';
-import practices from '../data/microPractices.json';
+import Community from '../components/Community';
 import scriptures from '../data/scriptures.json';
-import { dayKey, weekDays, weekdayZh } from '../lib/date';
+import { dayKey } from '../lib/date';
 import { addDay, dayInfo, daysBetween, upcoming, zhDate } from '../lib/calendar';
 import { sceneOf } from '../lib/scene';
 import ShareSheet from '../components/ShareSheet';
-import { streak, activePlans, planStatus } from '../lib/progress';
+import { streak } from '../lib/progress';
 import { verseLines, verseOf } from '../lib/verse';
 import { askPermission } from '../lib/reminders';
 import { dailyQuestion } from '../lib/question';
@@ -237,57 +236,6 @@ const DateBox = ({ k }) => (
   </span>
 );
 
-function Week() {
-  const { state, logActivity, notify } = useApp();
-  const p = practices[(getISOWeek(new Date()) - 1) % practices.length];
-  const today = dayKey();
-  const plans = activePlans(state);
-  const { go } = useApp();
-  return (
-    <div className="space-y-4 pt-5">
-      <section className="card">
-        <div className="eyebrow">本週微練習</div>
-        <h2 className="mt-1 text-t20">{p.title}</h2>
-        <p className="mt-1.5 text-t16 text-mute">{p.description}</p>
-        <div className="mt-4 grid grid-cols-7">
-          {weekDays().map((d) => {
-            const k = dayKey(d);
-            const on = !!state.activity[k]?.practice;
-            return (
-              <button key={k} disabled={k > today} aria-pressed={on} aria-label={weekdayZh(d)} onClick={() => { logActivity({ practice: !on }, k); if (!on) notify('已記下，隨喜'); }} className="grid h-11 place-items-center text-t15 font-medium disabled:opacity-35">
-                <span className={`grid h-9 w-9 place-items-center rounded-full ${on ? 'bg-ink text-bg' : 'fill'} ${k === today && !on ? 'ring-2 ring-ink' : ''}`}>{on ? <Check size={17} /> : weekdayZh(d).slice(2)}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-      <section className="card">
-        <h2 className="text-t20">進行中的計劃</h2>
-        {plans.length ? (
-          <ul className="mt-2 divide-y divide-line/10">
-            {plans.map((x) => {
-              const s = planStatus(x, state.plans[x.id]);
-              return (
-                <li key={x.id}>
-                  <button className="row" onClick={() => go('plans', { id: x.id })}>
-                    <span className="flex-1"><span className="block text-t17 font-semibold">{x.t}</span><span className="text-t14 text-mute">{s.due ? (s.doneToday ? '今日已完成' : s.step) : s.next ? `下一次：${zhDate(s.next)}` : ''}</span></span>
-                    <span className="num text-t14 text-mute">{s.count} / {s.total}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <>
-            <p className="mt-1.5 text-t16 text-mute">尚未開始計劃。選一個與自己相應的，由一小步開始。</p>
-            <button className="btn-ghost mt-3" onClick={() => go('plans')}>尋找計劃</button>
-          </>
-        )}
-      </section>
-    </div>
-  );
-}
-
 export default function Home() {
   const { state, go } = useApp();
   const [tab, setTab] = useState(0);
@@ -299,7 +247,7 @@ export default function Home() {
   const read = last?.kind === 'canon'
     ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id, j: last.j } } }
     : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.sections.length} 段` : `共 ${guide.sections.length} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
-  const now = dayInfo(today).items.find((x) => x.kind !== 'temple');
+  const now = dayInfo(today).items[0];
   const next = now ? { ...now, k: today } : upcoming(today, 1, ['feast', 'half'])[0];
   const q = dailyQuestion(today);
 
@@ -307,13 +255,13 @@ export default function Home() {
     <div className="pt-[calc(env(safe-area-inset-top)+10px)]">
       <div className="flex items-center justify-between">
         <div className="flex gap-7" role="tablist">
-          {['今日', '本週'].map((t, i) => (
+          {['今日', '同修'].map((t, i) => (
             <button key={t} role="tab" aria-selected={tab === i} onClick={() => setTab(i)} className={`h-12 border-b-[3px] text-t19 font-bold ${tab === i ? 'border-ink' : 'border-transparent text-mute'}`}>{t}</button>
           ))}
         </div>
         <Seal className="h-10 w-10" />
       </div>
-      {tab === 1 ? <Week /> : (
+      {tab === 1 ? <Community /> : (
         <>
           <div className="flex h-[68px] items-center">
             <h1 className="mr-auto truncate text-t24">{greeting()}{state.settings.name && `，${state.settings.name}`}</h1>

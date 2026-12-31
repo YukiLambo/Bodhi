@@ -2,7 +2,7 @@
  * 佛教日曆。農曆月份以天文朔日表推算，不用瀏覽器的 Intl（2027 年正月會差一日）。
  * 涵蓋 2026-12-09 至 2028-01-25；範圍以外不顯示農曆。
  */
-import { riteOn } from '../data/rites';
+import { RITE_OF } from '../data/rites';
 
 const MONTHS = [["2026-12-09", 11, 30], ["2027-01-08", 12, 29], ["2027-02-06", 1, 30], ["2027-03-08", 2, 30], ["2027-04-07", 3, 29], ["2027-05-06", 4, 30], ["2027-06-05", 5, 29], ["2027-07-04", 6, 29], ["2027-08-02", 7, 30], ["2027-09-01", 8, 29], ["2027-09-30", 9, 29], ["2027-10-29", 10, 30], ["2027-11-28", 11, 30], ["2027-12-28", 12, 29]];
 const LAST = '2028-01-25';
@@ -18,7 +18,7 @@ const dayName = (d) => (d <= 10 ? `初${DIG[d - 1]}` : d < 20 ? `十${DIG[d - 11
 export const inRange = (k) => k >= MONTHS[0][0] && k <= LAST;
 export const addDay = (k, n) => iso(at(k) + n * DAY);
 
-/** 某日的農曆與佛日。items：feast 佛菩薩聖誕、half 初一十五、six 六齋日、temple 傳統法會 */
+/** 某日的農曆與佛日。items：feast 佛菩薩聖誕、half 初一十五、six 六齋日 */
 export function dayInfo(k) {
   if (!inRange(k)) return { lunar: '', short: '', items: [], special: false, mark: false };
   const t = at(k);
@@ -27,15 +27,17 @@ export function dayInfo(k) {
   const [first, m, n] = row;
   const d = Math.round((t - at(first)) / DAY) + 1;
   const items = [];
-  const feast = FEAST[`${m}-${d}`];
-  if (feast) items.push({ kind: 'feast', t: feast, s: '宜禮佛、誦經、迴向' });
-  if (n === 29 && d === 29 && FEAST[`${m}-30`]) items.push({ kind: 'feast', t: FEAST[`${m}-30`], s: '本月只有廿九日，故提前一日' });
+  const add = (key, note) => {
+    if (!FEAST[key]) return;
+    const r = RITE_OF[key];
+    items.push({ kind: 'feast', t: FEAST[key], s: note || r?.s || '宜禮佛、誦經、迴向', id: r?.id });
+  };
+  add(`${m}-${d}`);
+  if (n === 29 && d === 29) add(`${m}-30`, '本月只有廿九日，故提前一日');
   const six = (n === 30 ? [8, 14, 15, 23, 29, 30] : [8, 14, 15, 23, 28, 29]).includes(d);
   const half = d === 1 || d === 15;
   if (half) items.push({ kind: 'half', t: d === 1 ? '初一禮佛日' : '十五禮佛日', s: '宜素食、上香、禮佛' });
   if (six) items.push({ kind: 'six', t: '六齋日', s: '宜素食，可受持八關齋戒' });
-  const rite = riteOn(k, m, d, n);
-  if (rite) items.push({ kind: 'temple', id: rite.id, t: rite.t, s: rite.s });
   return {
     lunar: NAMES[m] + dayName(d),
     short: d === 1 ? NAMES[m] : dayName(d),
@@ -43,18 +45,17 @@ export function dayInfo(k) {
     half,
     six,
     special: half || six,
-    mark: items.some((x) => x.kind === 'feast' || x.kind === 'temple'),
+    mark: items.some((x) => x.kind === 'feast'),
   };
 }
 
 /** 由 from 的翌日起，列出接下來的佛日 */
-export function upcoming(from, count, kinds = ['feast', 'half', 'temple']) {
+export function upcoming(from, count, kinds = ['feast', 'half']) {
   const out = [];
   for (let k = addDay(from, 1); inRange(k) && out.length < count; k = addDay(k, 1)) {
     const f = dayInfo(k);
-    // 同日已有佛菩薩聖誕或法會，便不再重複列出法會、初一十五
-    const has = (kind) => kinds.includes(kind) && f.items.some((x) => x.kind === kind);
-    const same = (x) => (x.kind === 'temple' && has('feast')) || (x.kind === 'half' && (has('feast') || has('temple')));
+    // 同日已有佛菩薩聖誕，便不再重複列出初一十五
+    const same = (x) => x.kind === 'half' && kinds.includes('feast') && f.items.some((y) => y.kind === 'feast');
     for (const x of f.items) if (kinds.includes(x.kind) && !same(x) && out.length < count) out.push({ ...x, k, lunar: f.lunar });
   }
   return out;
