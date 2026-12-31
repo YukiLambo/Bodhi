@@ -323,10 +323,10 @@ export default function Home() {
           <DailyVerse />
           <div className="mt-4 space-y-3.5">
             <Care />
+            <Tile eyebrow="今日一問" title={q.prompt} sub={`取意自${q.from}`} action="寫下來" onClick={() => go('journal', { prompt: q.prompt, from: q.from })} />
             <Tile eyebrow={last ? '繼續閱讀' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
-            <Tile title="當下覺察／情緒急救" sub="三個步驟，十秒呼吸，找回安穩" onClick={() => setSos(true)} />
+            <Tile title="當下覺察" sub="六十秒呼吸，隨蓮花慢慢開合" onClick={() => setSos(true)} />
             {next && <Tile eyebrow={next.k === today ? '今日佛日' : '臨近佛日'} title={next.t} sub={`農曆${dayInfo(next.k).lunar}${next.k === today ? '' : `，尚有 ${daysBetween(today, next.k)} 日`}`} aside={<DateBox k={next.k} />} onClick={() => go('journal', { date: next.k })} />}
-            <Tile eyebrow="今日一問" title={q.prompt} action="寫下來" onClick={() => go('journal', { prompt: q.prompt, from: q.from })} />
           </div>
         </>
       )}

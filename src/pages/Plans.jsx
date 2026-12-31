@@ -57,6 +57,14 @@ function PlanSheet({ plan, onClose }) {
           {plan.open && <button className="btn mt-3 bg-card" onClick={() => go('scriptures', plan.id === 'heart' ? { ...plan.open, sectionIndex: (s.day - 1) % 9 } : plan.open)}>打開經文</button>}
         </div>
       )}
+      {plan.every && (
+        <>
+          <h3 className="mt-6 text-t17">每日同時持守</h3>
+          <ul className="mt-1 divide-y divide-line/10">
+            {plan.every.map((x) => <li key={x} className="flex items-center gap-3 py-3 text-t16"><i className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />{x}</li>)}
+          </ul>
+        </>
+      )}
       {steps && (
         <>
           <h3 className="mt-6 text-t17">內容</h3>

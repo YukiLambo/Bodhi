@@ -1,11 +1,22 @@
-/** 十秒呼吸：吸氣 4 秒、屏息 2 秒、吐氣 4 秒 */
-export const TOTAL = 10;
-export const phaseOf = (t) => (t < 4 ? 'in' : t < 6 ? 'hold' : t < TOTAL ? 'out' : 'end');
+/** 當下覺察：60 秒，共 4 次呼吸。每次吸氣 6 秒、屏息 2 秒、吐氣 7 秒（蓮花影片按此剪成 15 秒） */
+const IN = 6;
+const HOLD = 2;
+const OUT = 7;
+export const CYCLE = IN + HOLD + OUT;
+export const TOTAL = CYCLE * 4;
+
+export const phaseOf = (t) => {
+  if (t >= TOTAL) return 'end';
+  const c = t % CYCLE;
+  return c < IN ? 'in' : c < IN + HOLD ? 'hold' : 'out';
+};
 
 /** 圓形大小（0 至 1），以餘弦緩入緩出 */
 export const fullness = (t) => {
-  const ease = (x) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, x)))) / 2;
-  return t < 4 ? ease(t / 4) : t < 6 ? 1 : ease(1 - (t - 6) / 4);
+  if (t >= TOTAL) return 0;
+  const c = t % CYCLE;
+  const ease = (x) => (1 - Math.cos(Math.PI * x)) / 2;
+  return c < IN ? ease(c / IN) : c < IN + HOLD ? 1 : ease(1 - (c - IN - HOLD) / OUT);
 };
 
 /**
@@ -14,7 +25,12 @@ export const fullness = (t) => {
  */
 export const BEATS = (() => {
   const up = [];
-  for (let t = 0; t < 3950; t += 520 - 380 * (t / 4000)) up.push([Math.round(t), 0.2 + 0.8 * (t / 4000)]);
-  const down = up.map(([t, s]) => [6000 + 4000 - t, s * 0.75]).reverse().filter(([t]) => t < 9900);
-  return [...up, ...down, [10000, 0.4]];
+  for (let p = 0; p < 0.99; p += (0.62 - 0.44 * p) / IN) up.push([p, 0.2 + 0.8 * p]);
+  const one = [
+    ...up.map(([p, s]) => [p * IN, s]),
+    ...up.map(([p, s]) => [CYCLE - p * OUT, s * 0.75]).reverse().filter(([t]) => t < CYCLE - 0.1),
+  ];
+  const all = [];
+  for (let c = 0; c < TOTAL; c += CYCLE) one.forEach(([t, s]) => all.push([Math.round((c + t) * 1000), s]));
+  return [...all, [TOTAL * 1000, 0.4]];
 })();

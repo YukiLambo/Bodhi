@@ -84,7 +84,8 @@ function JournalForm({ date, incoming, children }) {
           {!asked && (
             <div>
               <p className="text-t17">{dayPrompt.prompt}</p>
-              <button className="field mt-2.5 text-left text-mute" onClick={() => set({ answers: [...draft.answers, { ...dayPrompt, answer: '' }] })}>寫下我的回答</button>
+              <p className="mt-1 text-t14 text-mute">{dayPrompt.verse}{dayPrompt.from}</p>
+              <button className="field mt-2.5 text-left text-mute" onClick={() => set({ answers: [...draft.answers, { prompt: dayPrompt.prompt, from: dayPrompt.from, answer: '' }] })}>寫下我的回答</button>
             </div>
           )}
         </div>
@@ -324,7 +325,7 @@ function Moods({ date }) {
       <button className="mt-1 flex h-11 w-full items-center justify-center gap-1 text-t15 font-medium" onClick={() => setAll(!all)}>{all ? '收起' : '更多心情'}{all ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>
       {date === dayKey() && cur.mood in CALM && (
         <button className="fill mt-2 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => setCalm(true)}>
-          <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸十秒</span><span className="text-t14 text-mute">給「{cur.mood}」的自己一點空間</span></span>
+          <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸六十秒</span><span className="text-t14 text-mute">給「{cur.mood}」的自己一點空間</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
       )}
@@ -359,7 +360,7 @@ export default function Journal() {
   const f = dayInfo(date);
   const soon = upcoming(date > today ? date : today, 5);
   const act = state.activity[date];
-  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '情緒急救'].filter(Boolean);
+  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '當下覺察'].filter(Boolean);
 
   return (
     <div className="space-y-4">

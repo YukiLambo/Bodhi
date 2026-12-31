@@ -4,7 +4,7 @@
  * 設計上預留串接 Firebase Firestore：
  *   users/{uid}                 → settings, favorites
  *   users/{uid}/entries/{date}  → entries[date]（日記）
- *   users/{uid}/activity/{date} → activity[date]（讀經、微練習、情緒急救紀錄）
+ *   users/{uid}/activity/{date} → activity[date]（讀經、微練習、當下覺察紀錄）
  * 每筆 entry / activity 皆以 yyyy-MM-dd 為鍵、帶 updatedAt，便於日後增量同步。
  */
 export const STORAGE_KEY = 'jz.v1';
