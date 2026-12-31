@@ -13,6 +13,7 @@ from yaoshi import YAOSHI
 from dizang import DIZANG
 from guanjing import GUANJING
 from yuanjue import YUANJUE
+from wuliangshou import WULIANG
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 INDEX = os.path.join(ROOT, 'src/data/scriptures.json')
@@ -80,7 +81,7 @@ def make(g):
         out.append(s)
     return {**{k: v for k, v in g.items() if k not in ('comm', 'sections', 'blocks')}, 'sections': out}
 
-data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG, GUANJING, YUANJUE)]
+data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG, GUANJING, YUANJUE, WULIANG)]
 if missing: raise SystemExit('\n'.join(missing))
 def save(p, x): json.dump(x, open(p, 'w'), ensure_ascii=False, indent=1)
 for g in data: save(os.path.join(OUT, g['id'] + '.json'), g)
