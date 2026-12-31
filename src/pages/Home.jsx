@@ -115,7 +115,7 @@ function DailyVerse() {
         ))}
       </div>
       {tip && (
-        <div className="mt-3 flex h-12 overflow-hidden rounded-full leaf-pill">
+        <div className="mt-3 flex h-12 overflow-hidden rounded-full leaf-pill bead">
           <button onClick={remind} className="flex flex-1 items-center justify-center gap-2 text-[15px] font-medium"><BellPlus size={20} /> 每日提醒我</button>
           <button onClick={() => updateSettings({ verseTip: false })} aria-label="不再顯示提醒建議" className="grid w-14 place-items-center border-l border-[#33200b]/20"><X size={20} /></button>
         </div>

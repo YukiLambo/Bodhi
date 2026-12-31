@@ -39,9 +39,9 @@ export default {
         shimmer: { '0%,100%': { opacity: 0.55 }, '50%': { opacity: 1 } },
       },
       animation: {
-        fadeUp: 'fadeUp 500ms cubic-bezier(0.45,0,0.55,1) both',
-        sheetUp: 'sheetUp 480ms cubic-bezier(0.45,0,0.55,1) both',
-        fadeIn: 'fadeIn 400ms ease-in-out both',
+        fadeUp: 'fadeUp 500ms cubic-bezier(0.45,0,0.55,1) backwards',
+        sheetUp: 'sheetUp 480ms cubic-bezier(0.45,0,0.55,1) backwards',
+        fadeIn: 'fadeIn 400ms ease-in-out backwards',
         shimmer: 'shimmer 4s ease-in-out infinite',
       },
     },
