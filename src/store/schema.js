@@ -11,7 +11,7 @@ export const STORAGE_KEY = 'jz.v1';
 export const SCHEMA_VERSION = 1;
 
 export const defaultSettings = {
-  theme: 'system', // system | light | dark
+  theme: 'light', // system | light | dark
   name: '',
   haptics: true, // 呼吸震動
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂

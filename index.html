@@ -20,7 +20,7 @@
       // 在首次繪製前套用主題，避免閃爍
       try {
         var s = JSON.parse(localStorage.getItem('jz.v1') || '{}');
-        var t = (s.settings && s.settings.theme) || 'system';
+        var t = (s.settings && s.settings.theme) || 'light';
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>

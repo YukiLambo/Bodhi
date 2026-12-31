@@ -1,10 +1,10 @@
 /* 菩提 Bodhi Service Worker：App 殼層快取優先，支援離線使用 */
-const CACHE = 'bodhi-v3';
+const CACHE = 'bodhi-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './bg.jpg', './splash/start.jpg', './splash/end.jpg'];
 const VIDEO = './splash/light.mp4';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
   // 開場影片另行快取，失敗亦不妨礙安裝
   caches.open(CACHE).then((c) => c.add(VIDEO)).catch(() => {});
 });
@@ -46,8 +46,9 @@ self.addEventListener('fetch', (e) => {
   }
   // 頁面導覽：網路優先，離線時回退快取
   if (req.mode === 'navigate') {
+    // no-cache：每次向伺服器核對，避免 GitHub Pages 的 10 分鐘快取令人看到舊版
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./index.html', copy));
