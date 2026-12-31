@@ -1,61 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, ChevronRight, BookOpen, Upload, Search, FileText, Trash2, ChevronLeft, Lightbulb, ShieldAlert, PenLine, X, BookA, Network, Library, ScrollText } from 'lucide-react';
-import GlossarySheet from '../components/GlossarySheet';
-import glossary from '../data/glossary.json';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Clock, ChevronRight, BookOpen, Upload, Search, FileText, Trash2, ChevronLeft, Lightbulb, PenLine, X, Network, Library, ScrollText } from 'lucide-react';
+import ConceptSheet, { EmpowermentBadge, PracticeNote } from '../components/ConceptSheet';
+import Concepts from './Concepts';
+import { loadConcepts, nodeOf, searchConcepts } from '../lib/concepts';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
-import conceptMap from '../data/conceptMap.json';
 import articles from '../data/articles.json';
 import library from '../data/library.json';
 import { guides as scriptures, useGuides } from '../lib/guides';
 import { loadCatalog, onlineUrl, searchCatalog } from '../lib/cbeta';
 import { addDoc, deleteDoc, getDoc, listDocs, readTextFile, searchDocs } from '../store/libraryDb';
 
-const allNodes = conceptMap.flatMap((l) => l.nodes.map((n) => ({ ...n, levelName: l.levelName })));
 const libById = Object.fromEntries(library.map((l) => [l.id, l]));
 const POPULAR = ['T0262', 'T0475', 'T2008', 'T0945', 'T0210'];
 // 書目與大藏經原典的對應
 const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'], 'lankavatara-intro': ['T0670'], 'shurangama-overview': ['T0945'], 'shurangama-lecture': ['T0945'], 'shurangama-samadhi-paper': ['T0642', 'T0945'], 'nianfo-deep-entry': ['T0366', 'T0365'], 'amitabha-practice': ['T0366'], 'manjushri-nama': ['T1190'] };
 const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];
-
-export function EmpowermentBadge() {
-  return <span className="chip shrink-0 !border-[#B07A3B]/40 !px-2 !py-0 text-t12 text-[#B07A3B]">需傳承</span>;
-}
-
-function PracticeNote({ text }) {
-  return (
-    <div className="flex gap-2.5 rounded-2xl border border-[#B07A3B]/30 bg-[#B07A3B]/[0.07] p-4 text-t15 leading-body">
-      <ShieldAlert size={18} className="icon mt-0.5 shrink-0 text-[#B07A3B]" />
-      <p>{text}</p>
-    </div>
-  );
-}
-
-/* ───────── 概念 ───────── */
-function ConceptMap({ onOpen }) {
-  return (
-    <div className="space-y-4">
-      {conceptMap.map((lvl) => (
-        <section key={lvl.level} className="card">
-          <h2 className="text-t19">{lvl.levelName}</h2>
-          <p className="text-t15 text-mute">{lvl.levelDesc}</p>
-          <ul className="mt-1 divide-y divide-line/10">
-            {lvl.nodes.map((n) => (
-              <li key={n.id}>
-                <button onClick={() => onOpen({ ...n, levelName: lvl.levelName })} className="row">
-                  <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{n.title}</span><span className="line-clamp-2 text-t15 text-mute">{n.summary}</span></span>
-                  <ChevronRight size={18} className="shrink-0 text-mute" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
 
 /* ───────── 經典：導讀與大藏經 ───────── */
 function Classics() {
@@ -107,73 +69,6 @@ function Classics() {
         )}
       </section>
     </div>
-  );
-}
-
-function ConceptSheet({ node, onClose, onArticle, onSource }) {
-  const { go } = useApp();
-  const related = node ? articles.filter((a) => a.tags.some((t) => node.articleTags.includes(t))).slice(0, 3) : [];
-  return (
-    <Sheet open={!!node} onClose={onClose} eyebrow={node ? node.levelName : ''} title={node?.title}>
-      {node && (
-        <div className="space-y-5">
-          <p className="text-t15 leading-body">{node.summary}</p>
-          {node.note && <PracticeNote text={node.note} />}
-          <div className="rounded-2xl fill p-4">
-            <div className="eyebrow mb-1.5 flex items-center gap-1.5 ">
-              <Lightbulb size={13} className="icon" /> 生活中的應用
-            </div>
-            <p className="text-t15 leading-body">{node.dailyUse}</p>
-          </div>
-          {node.relatedVerse && (
-            <button
-              className="block w-full rounded-2xl fill p-4 text-left"
-              onClick={() => {
-                onClose();
-                go('scriptures', { scriptureId: node.relatedVerse.scriptureId, sectionIndex: node.relatedVerse.sectionIndex });
-              }}
-            >
-              <div className="eyebrow mb-1.5">對應經文，《心經》第 {node.relatedVerse.sectionIndex + 1} 段</div>
-              <p className="sutra text-t16">{node.relatedVerse.quote}</p>
-              <div className="mt-2 flex items-center gap-1 text-t13 text-dai">
-                前往閱讀 <ChevronRight size={14} className="icon" />
-              </div>
-            </button>
-          )}
-          {related.length > 0 && (
-            <div>
-              <div className="eyebrow mb-2">相關短文</div>
-              <div className="space-y-2">
-                {related.map((a) => (
-                  <button key={a.id} onClick={() => onArticle(a)} className="flex w-full items-center justify-between rounded-xl fill px-4 py-3 text-left text-t15 hover:bg-ink/5">
-                    {a.title}
-                    <ChevronRight size={16} className="icon text-mute" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {node.sources?.length > 0 && (
-            <div>
-              <div className="eyebrow mb-2">延伸資料</div>
-              <ul className="space-y-1 text-t15 text-mute">
-                {node.sources.map(
-                  (s) =>
-                    libById[s] && (
-                      <li key={s}>
-                        <button className="flex w-full items-center justify-between py-1 text-left hover:text-ink" onClick={() => onSource?.(s)}>
-                          <span>{libById[s].title}</span>
-                          {libById[s].requiresEmpowerment && <EmpowermentBadge />}
-                        </button>
-                      </li>
-                    ),
-                )}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-    </Sheet>
   );
 }
 
@@ -438,10 +333,10 @@ function LibraryTab({ focusId, docs, refreshDocs, onConcept }) {
                 <div className="eyebrow mb-2">對應概念</div>
                 <div className="flex flex-wrap gap-2">
                   {item.concepts.map((c) => {
-                    const n = allNodes.find((x) => x.id === c);
+                    const n = nodeOf(c);
                     return (
                       n && (
-                        <button key={c} className="chip hover:text-accent" onClick={() => { setItem(null); onConcept(n); }}>
+                        <button key={c} className="chip hover:text-accent" onClick={() => { setItem(null); onConcept(n.title); }}>
                           <Network size={12} className="icon" /> {n.title}
                         </button>
                       )
@@ -506,34 +401,12 @@ function DocHits({ results, q, onOpen }) {
   );
 }
 
-/* ───────── 名詞辭典 ───────── */
-function GlossaryTab({ onOpen }) {
-  const sorted = useMemo(() => [...glossary].sort((a, b) => a.pinyin.localeCompare(b.pinyin)), []);
-  return (
-    <div className="space-y-2.5">
-      <p className="text-t13 text-mute">共 {glossary.length} 個名詞，依拼音排序。</p>
-      {sorted.map((g) => (
-        <button key={g.term} onClick={() => onOpen(g.term)} className="card group flex w-full items-center gap-3 !p-4 text-left">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline gap-2">
-              <span className="text-t16">{g.term}</span>
-              <span className="num text-t13 text-dai">{g.pinyin}</span>
-            </div>
-            <p className="mt-1 line-clamp-2 text-t13 leading-relaxed text-mute">{g.explanation}</p>
-          </div>
-          <ChevronRight size={18} className="icon shrink-0 text-mute" />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /* ───────── 知識庫整合搜尋 ───────── */
 const has = (q, ...fields) => fields.some((f) => (Array.isArray(f) ? f.join(' ') : f || '').toLowerCase().includes(q));
 
 const ALL_GUIDES = scriptures.map((x) => x.id);
 
-function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc }) {
+function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
   const { go } = useApp();
   const lower = q.trim().toLowerCase();
   const [cat, setCat] = useState(undefined);
@@ -554,11 +427,16 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
     };
   }, [q, docs.length]);
 
-  const concepts = allNodes.filter((n) => has(lower, n.title, n.summary, n.dailyUse));
+  const [dict, setDict] = useState(null);
+  const [allConcepts, setAllConcepts] = useState(false);
+  useEffect(() => {
+    loadConcepts().then(setDict, () => {});
+  }, []);
+  useEffect(() => setAllConcepts(false), [q]);
+  const concepts = useMemo(() => searchConcepts(q, dict), [q, dict]);
   const arts = articles.filter((a) => has(lower, a.title, a.summary, a.content, a.tags));
-  const terms = glossary.filter((g) => has(lower, g.term, g.explanation, g.pinyin));
   const libs = library.filter((l) => has(lower, l.title, l.author, l.summary, l.themes, l.tradition));
-  const total = passages.length + works.length + concepts.length + arts.length + terms.length + libs.length + (docHits?.length || 0);
+  const total = passages.length + works.length + concepts.length + arts.length + libs.length + (docHits?.length || 0);
 
   const Group = ({ icon: Icon, title, count, children }) =>
     count > 0 && (
@@ -585,17 +463,15 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
   return (
     <div className="space-y-6 animate-fadeIn">
       {docHits !== null && cat !== undefined && (list || error) && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
+      <Group icon={Network} title="概念" count={concepts.length}>
+        {concepts.slice(0, allConcepts ? 200 : 6).map((c) => <Row key={c.title} title={c.title} sub={c.sub} onClick={() => onConcept(c.open)} />)}
+        {!allConcepts && concepts.length > 6 && <button className="btn-ghost w-full" onClick={() => setAllConcepts(true)}>顯示更多概念</button>}
+      </Group>
       <Group icon={BookOpen} title="經文段落" count={passages.length}>
         {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》${c.title || `第 ${i + 1} 段`}`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>
       <Group icon={ScrollText} title="大藏經典籍" count={works.length}>
         {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || 'CBETA'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
-      </Group>
-      <Group icon={Network} title="概念" count={concepts.length}>
-        {concepts.map((n) => <Row key={n.id} title={n.title} sub={`${n.levelName}，${n.summary}`} onClick={() => onConcept(n)} />)}
-      </Group>
-      <Group icon={BookA} title="名詞辭典" count={terms.length}>
-        {terms.map((g) => <Row key={g.term} title={g.term} sub={g.explanation} onClick={() => onTerm(g.term)} />)}
       </Group>
       <Group icon={Lightbulb} title="佛學心理學" count={arts.length}>
         {arts.map((a) => <Row key={a.id} title={a.title} sub={a.summary} onClick={() => onArticle(a)} />)}
@@ -615,16 +491,21 @@ function SearchResults({ q, docs, onConcept, onArticle, onTerm, onLibrary, onDoc
   );
 }
 
+let lastTab = 'classics'; // 讀完經文返回時，停在原來的分頁
 export default function Knowledge() {
   const { nav } = useApp();
-  const [tab, setTab] = useState(nav.payload?.tab || 'classics');
-  const [node, setNode] = useState(null);
+  const [tab, setTab] = useState(nav.payload?.tab || lastTab);
+  const [concept, setConcept] = useState(null);
   const [article, setArticle] = useState(null);
-  const [term, setTerm] = useState(null);
   const [libFocus, setLibFocus] = useState(nav.payload?.itemId || null);
   const [query, setQuery] = useState(nav.payload?.query || '');
   const [docs, setDocs] = useState([]);
   const [reading, setReading] = useState(null);
+
+  const closeConcept = useCallback(() => setConcept(null), []);
+  useEffect(() => {
+    lastTab = tab;
+  }, [tab]);
 
   const refreshDocs = () => listDocs().then(setDocs).catch(() => setDocs([]));
   useEffect(() => {
@@ -652,7 +533,7 @@ export default function Knowledge() {
 
       <div className="relative">
         <Search size={16} className="icon absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
-        <input className="field !rounded-full !pl-11 !pr-12" placeholder="搜尋經文、典籍、概念、名詞" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="搜尋經藏" />
+        <input className="field !rounded-full !pl-11 !pr-12" placeholder="搜尋經文、典籍、概念" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="搜尋經藏" />
         {query && (
           <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-mute" onClick={() => setQuery('')} aria-label="清除搜尋">
             <X size={16} className="icon" />
@@ -664,9 +545,8 @@ export default function Knowledge() {
         <SearchResults
           q={query}
           docs={docs}
-          onConcept={setNode}
+          onConcept={setConcept}
           onArticle={setArticle}
-          onTerm={setTerm}
           onLibrary={openLibrary}
           onDoc={setReading}
         />
@@ -679,32 +559,29 @@ export default function Knowledge() {
               { value: 'classics', label: '經典' },
               { value: 'concepts', label: '概念' },
               { value: 'articles', label: '心理學' },
-              { value: 'glossary', label: '辭典' },
               { value: 'library', label: '書目與典藏' },
             ]}
           />
           {tab === 'classics' && <Classics />}
-          {tab === 'concepts' && <ConceptMap onOpen={setNode} />}
+          {tab === 'concepts' && <Concepts onOpen={setConcept} />}
           {tab === 'articles' && <Articles initialTag={initialTag} onOpen={setArticle} />}
-          {tab === 'glossary' && <GlossaryTab onOpen={setTerm} />}
-          {tab === 'library' && <LibraryTab focusId={libFocus} docs={docs} refreshDocs={refreshDocs} onConcept={setNode} />}
+          {tab === 'library' && <LibraryTab focusId={libFocus} docs={docs} refreshDocs={refreshDocs} onConcept={setConcept} />}
         </>
       )}
 
       <ConceptSheet
-        node={node}
-        onClose={() => setNode(null)}
+        title={concept}
+        onClose={closeConcept}
         onArticle={(a) => {
-          setNode(null);
+          setConcept(null);
           setArticle(a);
         }}
         onSource={(id) => {
-          setNode(null);
+          setConcept(null);
           openLibrary(id);
         }}
       />
       <ArticleSheet article={article} onClose={() => setArticle(null)} />
-      <GlossarySheet term={term} onClose={() => setTerm(null)} />
       <DocReader docId={reading?.id} startPos={reading?.pos} onClose={() => setReading(null)} />
     </div>
   );
