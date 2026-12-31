@@ -202,14 +202,12 @@
   }
 }
 .splash-text {
-  position: absolute; left: 0; right: 0; top: 43%; text-align: center;
-  text-shadow: 0 0 22px rgb(5 9 11 / 0.55);
+  position: absolute; left: 0; right: 0; bottom: max(3%, calc(env(safe-area-inset-bottom) + 10px)); text-align: center;
+  text-shadow: 0 0 14px rgb(5 9 11 / 0.8), 0 0 3px rgb(5 9 11 / 0.5);
   opacity: 0; filter: blur(6px); transform: translateY(8px);
   transition: opacity 1.4s cubic-bezier(0.45, 0, 0.55, 1), filter 1.4s cubic-bezier(0.45, 0, 0.55, 1), transform 1.4s cubic-bezier(0.45, 0, 0.55, 1);
 }
 .splash-text-on { opacity: 1; filter: blur(0); transform: none; }
-.splash-skip {
-  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 20px);
-  text-align: center; font-size: 11px; letter-spacing: 0.3em; opacity: 0.45;
-}
+.splash-motto { margin-top: 12px; opacity: 0; transition: opacity 2.6s 1s ease-in-out; }
+.splash-text-on .splash-motto { opacity: 0.92; }
 @keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
