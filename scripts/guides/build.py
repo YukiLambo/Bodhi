@@ -11,6 +11,8 @@ from fortytwo import FORTYTWO
 from yijiao import YIJIAO
 from yaoshi import YAOSHI
 from dizang import DIZANG
+from guanjing import GUANJING
+from yuanjue import YUANJUE
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 INDEX = os.path.join(ROOT, 'src/data/scriptures.json')
@@ -19,7 +21,9 @@ CB = sys.argv[1]
 load = lambda p: json.loads(gzip.open(os.path.join(CB, p)).read())
 works = load('catalog.bin')['works']
 
+RARE = {'CB00595': '麨'}  # 有通用字可代的缺字
 def clean(s):
+    s = re.sub(r'⟦(\w+):[^⟧]*⟧', lambda m: RARE.get(m[1], m[0]), s)
     s = re.sub(r'⁅\d+⁆', '', s)
     assert not re.search('[⟦⸨]', s), s
     return s
@@ -76,7 +80,7 @@ def make(g):
         out.append(s)
     return {**{k: v for k, v in g.items() if k not in ('comm', 'sections', 'blocks')}, 'sections': out}
 
-data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG)]
+data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG, GUANJING, YUANJUE)]
 if missing: raise SystemExit('\n'.join(missing))
 def save(p, x): json.dump(x, open(p, 'w'), ensure_ascii=False, indent=1)
 for g in data: save(os.path.join(OUT, g['id'] + '.json'), g)
