@@ -1,4 +1,5 @@
 node_modules
 dist
+public/cbeta
 .DS_Store
 *.local
