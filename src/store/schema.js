@@ -56,6 +56,8 @@ export const defaultState = () => ({
   reminded: {}, // [提醒 key]: date，避免同日重複提示
   gives: [], // 布施記錄
   lastRead: null, // { kind: 'guide' | 'canon', id, i, j, t }
+  bookmarks: [], // 想讀的章節：{ id, title, place, text, open, savedAt }
+  places: {}, // 各典籍讀到的位置：{ 導讀 id 或 cbeta-編號: { i（段）, r（該段已讀的比例）, j（卷） } }
 });
 
 export const emptyEntry = (date) => ({

@@ -220,6 +220,7 @@ function Personal() {
         <Link title="禮佛提醒" sub={on ? `已開啟 ${on} 項` : '未開啟'} onClick={() => go('remind')} />
         <Link title="布施護持" sub="籌備中" onClick={() => go('give')} />
         <Link title="設定與備份" onClick={() => go('settings')} />
+        <Link title="關於菩提" sub="經文來源與授權" onClick={() => go('about')} />
       </section>
     </>
   );

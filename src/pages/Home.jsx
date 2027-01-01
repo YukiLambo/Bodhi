@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Share, Star, Bell, BellPlus, X, ChevronRight, ChevronLeft, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
@@ -93,7 +93,7 @@ function DailyVerse({ day, setDay }) {
     { Icon: Heart, on: mine.liked, act: like, label: '讚', text: n ? short(n.likes) : mine.liked ? '已讚' : '讚' },
     { Icon: MessageCircle, act: () => setTalk(true), label: '留言', text: n ? short(n.comments) : '留言' },
     { Icon: Share, act: () => setSharing(true), label: '分享', text: n ? short(n.shares) : '分享' },
-    { Icon: Bookmark, on: fav, act: () => notify(toggleFavorite({ id: v.id, text: v.text, source: v.source }) ? '已收藏' : '已取消收藏'), label: '收藏', text: fav ? '已收藏' : '收藏' },
+    { Icon: Star, on: fav, act: () => notify(toggleFavorite({ id: v.id, text: v.text, source: v.source }) ? '已收藏' : '已取消收藏'), label: '收藏', text: fav ? '已收藏' : '收藏' },
   ];
 
   return (
@@ -314,8 +314,8 @@ export default function Home() {
   const last = state.lastRead;
   const guide = scriptures.find((s) => s.id === last?.id) || scriptures[0];
   const read = last?.kind === 'canon'
-    ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id, j: last.j } } }
-    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
+    ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id } } }
+    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id } };
   const next = upcoming(addDay(today, 1), 1, ['feast', 'half'])[0];
   const formKey = `${day}-${incoming ? nav.nonce : ''}`;
 

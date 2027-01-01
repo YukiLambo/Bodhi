@@ -8,6 +8,8 @@ import Canon from './Canon';
 import Knowledge from './Knowledge';
 import { guides, useGuides } from '../lib/guides';
 import { glossaryByTerm } from '../lib/glossary';
+import { BookmarkButton } from '../components/Bookmarks';
+import { usePlace } from '../lib/place';
 
 /* ───────── 附導讀的經典 ───────── */
 function Section({ s, index, picked, selected, mode, mark, onPick, onNotes, scale }) {
@@ -28,7 +30,7 @@ function Section({ s, index, picked, selected, mode, mark, onPick, onNotes, scal
 
 const MODES = [['original', '原文'], ['both', '對照'], ['plain', '白話']];
 
-function Reader({ scripture, focusIndex }) {
+function Reader({ scripture, focusIndex, r = 0 }) {
   const { state, updateSettings, logActivity, patch, back, go } = useApp();
   const { fontScale, showPlain } = state.settings;
   const mode = state.settings.guideMode || (showPlain ? 'both' : 'original');
@@ -38,20 +40,33 @@ function Reader({ scripture, focusIndex }) {
   const logged = useRef(false);
   const idOf = (i) => `${scripture.id}-${i}`;
   const remember = (i) => patch('lastRead', { kind: 'guide', id: scripture.id, i });
+  const { restore, last, watch } = usePlace('sec-', scripture.sections.length, (p) => {
+    remember(p.i);
+    patch('places', (all) => ({ ...all, [scripture.id]: p }));
+  });
+  // 指定段落便到該段，否則返回上次讀到的地方
+  const [from] = useState(() => (focusIndex != null ? { i: focusIndex, r } : state.places[scripture.id] || { i: state.lastRead?.id === scripture.id ? state.lastRead.i || 0 : 0, r: 0 }));
 
   useEffect(() => {
     if (logged.current) return;
     logged.current = true;
     logActivity({ read: scripture.id });
-    remember(focusIndex ?? 0);
+    remember(from.i);
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const laid = useRef(false);
   useEffect(() => {
-    if (!focusIndex) return;
-    const t = setTimeout(() => document.getElementById(`sec-${focusIndex}`)?.scrollIntoView({ block: 'start' }), 80);
-    return () => clearTimeout(t);
-  }, [focusIndex]);
+    // 切換版本或字體大小後，仍停在同一段
+    if (!laid.current) restore(from);
+    else if (last.current.i || last.current.r) restore(last.current);
+    laid.current = true;
+  }, [mode, fontScale]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const bookmarkAt = (here) => {
+    const i = picked ?? here;
+    const x = scripture.sections[i];
+    return { id: `${scripture.id}-${i}`, title: scripture.title, place: x.title || `第 ${i + 1} 段`, text: x.original.slice(0, 60), open: { scriptureId: scripture.id, sectionIndex: i, r: picked == null ? last.current?.r : 0 } };
+  };
   const setScale = (d) => updateSettings({ fontScale: Math.min(1.4, Math.max(0.85, +(fontScale + d).toFixed(2))) });
   const s = picked != null ? scripture.sections[picked] : null;
   const body = s && (mode === 'plain' ? s.plain : s.original);
@@ -62,7 +77,6 @@ function Reader({ scripture, focusIndex }) {
   const words = n ? [...(n.glossaryKeys || []).map((k) => [k, glossaryByTerm[k].explanation]), ...(n.notes || [])] : [];
   // 點一句選一句，再點其他句可一起選；全部取消便收起工具
   const onPick = (i, edit, at) => {
-    remember(i);
     const k = at == null ? null : Number(at);
     if (!edit && picked === i && !zen && k != null) {
       const next = selected.includes(k) ? selected.filter((x) => x !== k) : [...selected, k].sort((a, b) => a - b);
@@ -79,14 +93,15 @@ function Reader({ scripture, focusIndex }) {
 
   return (
     <div className={picked != null && !zen ? 'pb-56' : ''}>
-      <div className={`sticky top-0 z-30 -mx-1 flex items-center justify-between pb-2 pt-[calc(env(safe-area-inset-top)+12px)] transition-opacity duration-300 ${zen ? 'pointer-events-none opacity-0' : ''}`}>
+      <div data-bar className={`sticky top-0 z-30 -mx-1 flex items-center justify-between pb-2 pt-[calc(env(safe-area-inset-top)+12px)] transition-opacity duration-300 ${zen ? 'pointer-events-none opacity-0' : ''}`}>
         <button onClick={() => back('scriptures')} className="btn-icon glass" aria-label="返回"><ChevronLeft size={22} className="icon" /></button>
         <div className="glass flex rounded-full p-1" role="group" aria-label="版本">
-          {MODES.map(([k, label]) => <button key={k} aria-pressed={mode === k} onClick={() => { setSelected([]); updateSettings({ guideMode: k }); }} className={`h-9 rounded-full px-3.5 text-t15 ${mode === k ? 'fill font-semibold' : 'text-mute'}`}>{label}</button>)}
+          {MODES.map(([k, label]) => <button key={k} aria-pressed={mode === k} onClick={() => { setSelected([]); updateSettings({ guideMode: k }); }} className={`h-9 rounded-full px-2.5 text-t15 ${mode === k ? 'fill font-semibold' : 'text-mute'}`}>{label}</button>)}
         </div>
         <div className="glass flex rounded-full">
-          <button className="btn-icon" onClick={() => setScale(-0.1)} aria-label="縮小字體"><AArrowDown size={20} className="icon" /></button>
-          <button className="btn-icon" onClick={() => setScale(0.1)} aria-label="放大字體"><AArrowUp size={20} className="icon" /></button>
+          <button className="btn-icon !w-10" onClick={() => setScale(-0.1)} aria-label="縮小字體"><AArrowDown size={20} className="icon" /></button>
+          <button className="btn-icon !w-10" onClick={() => setScale(0.1)} aria-label="放大字體"><AArrowUp size={20} className="icon" /></button>
+          <BookmarkButton watch={watch} at={bookmarkAt} className="!w-10" />
         </div>
       </div>
       <header className="py-6">
@@ -100,7 +115,7 @@ function Reader({ scripture, focusIndex }) {
         ))}
       </div>
       <div className="space-y-2 py-10 text-t14 text-mute">
-        <p>經文出處：{scripture.source}（CBETA）。{scripture.foot}</p>
+        <p>經文出處：{scripture.source}。{scripture.foot}</p>
         <p>白話、註釋與見解供初讀參考；古德註疏逐字引自大藏經。</p>
         <button className="btn-ghost" onClick={() => go('scriptures', { canon: { w: scripture.cbeta, ...scripture.open } })}><BookOpenText size={18} /> 大藏經原文與歷代註疏</button>
       </div>
@@ -160,10 +175,10 @@ function Reader({ scripture, focusIndex }) {
 }
 
 /** 打開時才載入該經的導讀 */
-function GuideLoader({ id, focusIndex }) {
+function GuideLoader({ id, focusIndex, r }) {
   const { back } = useApp();
   const { list, error, retry } = useGuides([id]);
-  if (list) return <Reader scripture={list[0]} focusIndex={focusIndex} />;
+  if (list) return <Reader scripture={list[0]} focusIndex={focusIndex} r={r} />;
   return (
     <div className="pt-[calc(env(safe-area-inset-top)+12px)]">
       <button onClick={() => back('scriptures')} className="btn-icon glass" aria-label="返回"><ChevronLeft size={22} className="icon" /></button>
@@ -178,7 +193,7 @@ function GuideLoader({ id, focusIndex }) {
 export default function Scriptures() {
   const { nav, back } = useApp();
   const p = nav.payload || {};
-  if (guides.some((s) => s.id === p.scriptureId)) return <GuideLoader key={nav.nonce} id={p.scriptureId} focusIndex={p.sectionIndex} />;
+  if (guides.some((s) => s.id === p.scriptureId)) return <GuideLoader key={nav.nonce} id={p.scriptureId} focusIndex={p.sectionIndex} r={p.r} />;
   if (p.canon) return <Canon key={nav.nonce} start={p.canon.w ? p.canon : null} onExit={() => back('scriptures')} />;
   return <Knowledge />;
 }
