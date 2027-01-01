@@ -5,6 +5,9 @@
 /* 經文中的罕見字，裝置字型未必有（scripts/guides/rare.py） */
 @font-face { font-family: 'Bodhi Rare'; src: url('/fonts/rare.woff2') format('woff2'); font-display: swap; unicode-range: U+348B, U+3779, U+3A1D, U+3C89, U+3E83, U+445B, U+45CD, U+4A0D, U+4D43, U+2039D, U+2210B, U+22931, U+239D1, U+23A60, U+249B2, U+25BE4, U+26FA8, U+28932, U+28A8F, U+2DD91, U+2E712; }
 
+/* 每日一偈的書法字（scripts/fonts/brush.py，取自 Yuji Boku，SIL OFL 1.1） */
+@font-face { font-family: 'Bodhi Brush'; src: url('/fonts/brush.woff2') format('woff2'); font-display: swap; }
+
 /* ───────── 色彩：暖金（米白宣紙底、深棕文字）與夜金 ───────── */
 @layer base {
   :root {

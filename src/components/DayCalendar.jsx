@@ -48,7 +48,7 @@ export default function DayCalendar({ date, setDate, onFeasts }) {
           const on = k === date;
           return (
             <button key={k} onClick={() => setDate(k)} aria-pressed={on} aria-label={`${zhDate(k)}${f.lunar && `，農曆${f.lunar}`}${f.items.length ? `，${f.items.map((x) => x.t).join('、')}` : ''}${m?.mood ? `，心情${m.mood}` : ''}${wrote ? '，已寫日記' : ''}`} className="relative flex h-[56px] flex-col items-center">
-              <span className={`num grid h-9 w-9 place-items-center rounded-full text-t16 ${on ? 'bg-ink font-semibold text-bg' : k === today ? 'font-bold ring-2 ring-ink' : wrote ? 'font-bold' : ''}`} style={!on && colour ? { background: colour, color: '#111214' } : undefined}>{+k.slice(8)}</span>
+              <span className={`num grid h-9 w-9 place-items-center rounded-full text-t16 ${on && colour ? 'font-bold ring-[3px] ring-ink' : on ? 'bg-ink font-semibold text-bg' : k === today ? 'font-bold ring-2 ring-ink' : wrote ? 'font-bold' : ''}`} style={colour ? { background: colour, color: '#111214' } : undefined}>{+k.slice(8)}</span>
               <span className={`mt-0.5 text-t11 leading-tight ${f.special ? 'font-medium text-ink' : 'text-mute'}`}>{f.short}</span>
               {f.special && <BodhiLeaf className="absolute left-[calc(50%-28px)] top-[-4px] h-[15px] w-[15px] text-gold" />}
               {f.mark && <i className="absolute right-[calc(50%-20px)] top-0 h-2 w-2 rounded-full bg-gold ring-2 ring-card" />}

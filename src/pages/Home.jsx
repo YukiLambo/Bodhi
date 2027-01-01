@@ -107,7 +107,7 @@ function DailyVerse({ day, setDay }) {
           <button className="btn-icon" aria-label="後一日的偈語" onClick={() => setDay(addDay(day, 1))} disabled={day === today} style={{ opacity: day === today ? 0.35 : 1 }}><ChevronRight size={20} /></button>
         </div>
       </div>
-      <p className="my-5 flex min-h-[64px] flex-col justify-center font-serif text-t21 leading-[1.65]">
+      <p className="my-5 flex min-h-[64px] flex-col justify-center font-brush text-t24 leading-[1.6]">
         {verseLines(v.text).map((l, i) => <span key={i}>{l}</span>)}
       </p>
       <div className="grid grid-cols-4">
@@ -125,7 +125,7 @@ function DailyVerse({ day, setDay }) {
         </div>
       )}
       <div className="mt-1 text-center text-t11 opacity-75">攝影：{by}／Unsplash</div>
-      <ShareSheet open={sharing} item={v} day={day} onClose={() => setSharing(false)} onShared={shared} />
+      <ShareSheet brush open={sharing} item={v} day={day} onClose={() => setSharing(false)} onShared={shared} />
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
     </section>
   );
@@ -238,14 +238,12 @@ const DateBox = ({ k }) => (
   </span>
 );
 
-/** 當日佛日、已修持的功課與可護持項目 */
+/** 當日佛日與可護持項目 */
 function DayInfo({ day, onRite }) {
-  const { state, go } = useApp();
+  const { go } = useApp();
   const f = dayInfo(day);
-  const act = state.activity[day];
-  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '當下覺察'].filter(Boolean);
   const give = giveOn(day);
-  if (!f.items.length && !log.length && !give) return null;
+  if (!f.items.length && !give) return null;
   return (
     <section className="card !py-4" aria-label="當日佛日">
       {f.items.length > 0 && (
@@ -262,7 +260,6 @@ function DayInfo({ day, onRite }) {
           ))}
         </ul>
       )}
-      {log.length > 0 && <p className={`text-t15 ${f.items.length ? 'mt-3' : ''}`}>已修持：{log.join('、')}</p>}
       {give && <button className="btn-ghost mt-3" onClick={() => go('give', { ev: give })}>查看可護持項目</button>}
     </section>
   );
