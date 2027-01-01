@@ -56,18 +56,17 @@
         .splash-stage { width: auto; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; }
         .splash-media { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
       }
-      .splash-text {
-        position: absolute; left: 0; right: 0; bottom: max(3%, calc(env(safe-area-inset-bottom) + 10px)); text-align: center;
-        font-family: 'Bodhi Title', 'Songti TC', serif; line-height: 1; text-shadow: 0 0 14px rgb(5 9 11 / 0.8), 0 0 3px rgb(5 9 11 / 0.5);
-        opacity: 0; transform: translateY(8px); transition: opacity 1.6s cubic-bezier(0.45, 0, 0.55, 1), transform 1.6s cubic-bezier(0.45, 0, 0.55, 1);
+      .splash-text { /* 置於畫面正中，逐字顯現：--d 為每個字開始的時間 */
+        position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        font-family: 'Bodhi Title', 'Songti TC', serif; line-height: 1; white-space: nowrap; text-shadow: 0 0 16px rgb(5 9 11 / 0.85), 0 0 4px rgb(5 9 11 / 0.6);
       }
-      .splash-name { display: flex; align-items: center; justify-content: center; gap: 12px; }
-      .splash-name b { font-weight: 400; font-size: 19px; letter-spacing: 0.22em; }
-      .splash-name i { font-style: normal; font-size: 23px; letter-spacing: 0.14em; margin-right: -0.14em; } /* 大寫字母較字框矮，字號略大，高度才與中文一致 */
-      .splash-motto { margin-top: 12px; font-size: 13px; letter-spacing: 0.6em; padding-left: 0.6em; opacity: 0; transition: opacity 2.2s 0.8s ease-in-out; }
-      .splash-text.on { opacity: 1; transform: none; }
-      .splash-text.on .splash-motto { opacity: 0.92; }
-      @media (prefers-reduced-motion: reduce) { #splash, #splash * { transition-duration: 600ms !important; } .splash-text { transform: none; } }
+      .splash-text span { display: inline-block; opacity: 0; filter: blur(5px); transition: opacity 1.3s var(--d) ease-in-out, filter 1.3s var(--d) ease-out; }
+      .splash-text.on span { opacity: 1; filter: none; }
+      .splash-name { display: flex; align-items: center; gap: 14px; }
+      .splash-name b { display: flex; gap: 0.22em; font-weight: 400; font-size: 25px; }
+      .splash-name i { display: flex; gap: 0.14em; font-style: normal; font-size: 30px; } /* 大寫字母較字框矮，字號略大，高度才與中文一致 */
+      .splash-motto { display: flex; gap: 0.6em; font-size: 16px; }
+      @media (prefers-reduced-motion: reduce) { #splash, #splash * { transition-duration: 600ms !important; } }
     </style>
     <script>
       // 在首次繪製前套用主題，避免閃爍
@@ -88,13 +87,13 @@
       <div class="splash-stage">
         <video class="splash-media" muted playsinline preload="none"></video>
         <div class="splash-text">
-          <div class="splash-name"><b>菩提</b><i>BODHI</i></div>
-          <div class="splash-motto">照見當下</div>
+          <div class="splash-name"><b><span style="--d: 0.00s">菩</span><span style="--d: 0.35s">提</span></b><i><span style="--d: 0.70s">B</span><span style="--d: 0.86s">O</span><span style="--d: 1.02s">D</span><span style="--d: 1.18s">H</span><span style="--d: 1.34s">I</span></i></div>
+          <div class="splash-motto"><span style="--d: 1.55s">照</span><span style="--d: 1.87s">見</span><span style="--d: 2.19s">當</span><span style="--d: 2.51s">下</span></div>
         </div>
       </div>
     </div>
     <script>
-      /* 影片 5 秒（首 0.5 秒由暗淡入），0.8 秒時題字浮現，結束後 0.7 秒淡出入頁；點一下可略過。
+      /* 影片 5 秒（首 0.5 秒由暗淡入），0.6 秒起題字逐字顯現，結束後停留片刻，再以 0.7 秒淡出入頁；點一下可略過。
          題字只會跟着畫面出現：影片 4 秒內未能播放（網絡慢、省電模式）或使用者選擇減少動態時，改用靜態完成畫面，載入好才連同題字淡入。 */
       (function () {
         var root = document.documentElement, box = document.getElementById('splash');
@@ -123,7 +122,7 @@
             img.classList.add('on');
             video.pause();
             setTimeout(function () { text.classList.add('on'); }, 500);
-            setTimeout(leave, 4500);
+            setTimeout(leave, 5200);
           };
           img.src = './splash/end.jpg';
         }
@@ -131,8 +130,8 @@
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return useStill();
         video.muted = true;
         video.addEventListener('playing', function () { if (!still) video.classList.add('on'); });
-        video.addEventListener('timeupdate', function () { if (!still && video.currentTime >= 0.8) text.classList.add('on'); });
-        video.addEventListener('ended', leave);
+        video.addEventListener('timeupdate', function () { if (!still && video.currentTime >= 0.6) text.classList.add('on'); });
+        video.addEventListener('ended', function () { clearInterval(watch); setTimeout(leave, 700); });
         video.addEventListener('error', useStill);
         video.preload = 'auto';
         video.src = './splash/dawn.mp4';
