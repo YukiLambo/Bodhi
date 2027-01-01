@@ -65,7 +65,7 @@ function Names({ title, names, onOpen }) {
 }
 
 /** 概念詳情。title 為名目；可在卡片內跳到相關名目，並返回上一個 */
-export default function ConceptSheet({ title, onClose, onArticle, onSource }) {
+export default function ConceptSheet({ title, onClose, onArticle, onSource, links = true }) {
   const { go } = useApp();
   const [trail, setTrail] = useState([]);
   const [dict, setDict] = useState(null);
@@ -145,7 +145,7 @@ export default function ConceptSheet({ title, onClose, onArticle, onSource }) {
         <Names title="當中包括" names={related.inner} onOpen={open} />
         <Names title="延伸概念" names={related.more} onOpen={open} />
         <Names title="亦見於" names={related.parents} onOpen={open} />
-        {reads.length > 0 && (
+        {links && reads.length > 0 && (
           <section>
             <h3 className="mb-1 text-t17">相關短文</h3>
             <ul className="divide-y divide-line/10">
@@ -155,7 +155,7 @@ export default function ConceptSheet({ title, onClose, onArticle, onSource }) {
             </ul>
           </section>
         )}
-        {node?.sources?.some((s) => libById[s]) && (
+        {links && node?.sources?.some((s) => libById[s]) && (
           <section>
             <h3 className="mb-1 text-t17">延伸資料</h3>
             <ul className="divide-y divide-line/10">

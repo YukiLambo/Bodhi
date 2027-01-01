@@ -54,6 +54,7 @@ export const defaultState = () => ({
   reminders: { ...defaultReminders },
   reminded: {}, // [提醒 key]: date，避免同日重複提示
   gives: [], // 布施記錄
+  quiz: { right: {}, miss: {}, days: {}, rounds: 0, full: 0 }, // 佛學問答進度，見 lib/quiz.js
   lastRead: null, // { kind: 'guide' | 'canon', id, i, j, t }
 });
 
