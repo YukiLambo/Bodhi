@@ -4,6 +4,7 @@ import { useApp } from '../store/AppStore';
 import ArticleSheet from '../components/ArticleSheet';
 import CalmSheet from '../components/CalmSheet';
 import Cover, { coverUrl } from '../components/Cover';
+import HeroCarousel from '../components/HeroCarousel';
 import PageHeader from '../components/PageHeader';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
@@ -21,6 +22,11 @@ const planLength = (p) => (p.kind === 'lunar' ? '全年' : `${p.n} 日`);
 const asArticle = (a, show) => ({ id: a.id, cover: a.cover, meta: `${a.readTime} 分鐘`, title: a.title, open: () => show({ article: a }) });
 const asPodcast = (p, show) => ({ id: p.id, cover: p.cover, meta: `${p.lang}，${p.by}`, title: p.t, open: () => show({ podcast: p }) });
 const asPlan = (p, go) => ({ id: p.id, cover: PLAN_COVERS[p.id], meta: `${planLength(p)}，${p.e}`, title: p.t, open: () => go('plans', { id: p.id, tab: 'find' }) });
+
+/* 頂部精選六項：文章、計劃、Podcast 各兩項，每日輪換 */
+const DAY = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+const pick = (list, k) => list[(DAY * 2 + k) % list.length];
+const featured = (show, go) => [0, 1].flatMap((k) => [asArticle(pick(k ? BLOG : PSYCH, k), show), asPlan(pick(PLANS, k), go), asPodcast(pick(PODCASTS, k), show)]);
 
 function CoverCard({ item, className = '' }) {
   return (
@@ -224,6 +230,7 @@ export default function Discover() {
           </div>
           {q.trim() ? <Results q={q} show={show} /> : (
             <>
+              <HeroCarousel items={featured(show, go)} paused={Boolean(open.topic || open.podcast || open.article)} />
               <div className="grid grid-cols-2 gap-2.5">
                 {quick.map(([Icon, t, act]) => <button key={t} onClick={act} className="card flex h-[58px] items-center gap-3 !rounded-[16px] !px-4 !py-0 text-t16 font-semibold"><Icon size={22} strokeWidth={1.8} />{t}</button>)}
               </div>
