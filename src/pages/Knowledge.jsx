@@ -55,7 +55,7 @@ function Classics() {
           <h2 className="text-t19">大藏經</h2>
           <button className="btn-ghost" onClick={() => go('scriptures', { canon: {} })}>全部部類</button>
         </div>
-        <p className="mt-1 text-t15 text-mute">CBETA 全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
+        <p className="mt-1 text-t15 text-mute">全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
         {cat && (
           <ul className="mt-1 divide-y divide-line/10">
             {POPULAR.filter((w) => cat.works[w]).map((w) => (
@@ -412,7 +412,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
         {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》${c.title || `第 ${i + 1} 段`}`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>
       <Group icon={ScrollText} title="大藏經典籍" count={works.length}>
-        {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || 'CBETA'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
+        {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || '大藏經'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
       </Group>
       <Group icon={Lightbulb} title="文章" count={arts.length}>
         {arts.map((a) => <Row key={a.id} title={a.title} sub={a.summary} onClick={() => onArticle(a)} />)}

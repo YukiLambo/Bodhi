@@ -15,6 +15,7 @@ function load() {
       ...s,
       settings: { ...defaultSettings, ...(s.settings || {}) },
       reminders: { ...defaultReminders, ...(s.reminders || {}) },
+      favorites: (s.favorites || []).map((f) => ({ ...f, source: f.source?.replace(/　CBETA .*$/, '') })), // 舊收藏的出處格式
       version: SCHEMA_VERSION,
     };
   } catch {

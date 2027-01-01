@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { AArrowDown, AArrowUp, BookA, BookOpenText, Star, ChevronLeft, ChevronRight, ExternalLink, Info, Library, List, Search, X } from 'lucide-react';
+import { AArrowDown, AArrowUp, BookA, BookOpenText, Star, ChevronLeft, ChevronRight, ExternalLink, Library, List, Search, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
 import Sheet from '../components/Sheet';
@@ -8,7 +8,7 @@ import ReadPanel, { useReading } from '../components/ReadPanel';
 import { BookmarkButton } from '../components/Bookmarks';
 import { usePlace } from '../lib/place';
 import { markClass } from '../components/Marks';
-import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
+import { countWorks, loadCatalog, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
 import { introOf, relatedOf } from '../lib/intro';
 import { guideOf } from '../lib/guides';
 import { termsIn } from '../lib/glossary';
@@ -89,7 +89,7 @@ function CanonReader({ id, cat, start, onBack }) {
   const [error, setError] = useState(null);
   const [tries, setTries] = useState(0);
   const [note, setNote] = useState(null);
-  const [panel, setPanel] = useState(null); // toc | search | info | terms | related
+  const [panel, setPanel] = useState(null); // toc | search | terms | related
   const [term, setTerm] = useState(null);
   const related = useMemo(() => relatedOf(cat, id), [cat, id]);
   const [hl, setHl] = useState(null);
@@ -178,7 +178,7 @@ function CanonReader({ id, cat, start, onBack }) {
         {doc && at.j === meta.j[0] && <p className="mt-4 text-t15 leading-body text-mute">{introOf(cat, id, doc.toc)}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
           {guide && <button className="btn-primary" onClick={() => go('scriptures', { scriptureId: guide.id })}><BookOpenText size={18} /> {guide.open ? `〈${guide.shortTitle}〉` : ''}白話與註解</button>}
-          <button className="btn-ghost" aria-pressed={fav} onClick={() => notify(toggleFavorite({ id: favId, text: meta.t, source: `${meta.a}　CBETA ${id}`, open: { canon: { w: id } } }) ? '已收藏典籍' : '已取消收藏')}><Star size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> {fav ? '已收藏' : '收藏典籍'}</button>
+          <button className="btn-ghost" aria-pressed={fav} onClick={() => notify(toggleFavorite({ id: favId, text: meta.t, source: meta.a, open: { canon: { w: id } } }) ? '已收藏典籍' : '已取消收藏')}><Star size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> {fav ? '已收藏' : '收藏典籍'}</button>
           {related.notes.length + related.versions.length > 0 && <button className="btn-ghost" onClick={() => setPanel('related')}><Library size={18} /> 歷代註疏與譯本</button>}
         </div>
       </header>
@@ -189,10 +189,6 @@ function CanonReader({ id, cat, start, onBack }) {
         </div>
       )}
       {turn}
-      <button className="mx-auto flex items-center gap-1.5 pb-8 text-t13 text-mute" onClick={() => setPanel('info')}>
-        <Info size={13} className="icon" /> 經文來源：CBETA　版權與出處
-      </button>
-
       {handle}
       {doc && picked != null && !zen && (
         <ReadPanel
@@ -210,12 +206,11 @@ function CanonReader({ id, cat, start, onBack }) {
       <RelatedSheet open={panel === 'related'} cat={cat} title={meta.t} related={related} onClose={() => setPanel(null)} onOpen={(w) => go('scriptures', { canon: { w } })} />
       <TocSheet open={panel === 'toc'} id={id} meta={meta} current={at.j} onClose={() => setPanel(null)} onGo={goTo} />
       <SearchSheet open={panel === 'search'} id={id} meta={meta} onClose={() => setPanel(null)} onGo={goTo} />
-      <InfoSheet open={panel === 'info'} id={id} meta={meta} j={at.j} onClose={() => setPanel(null)} />
     </div>
   );
 }
 
-/** 校注：註標與內容同 CBETA，另附版本略符說明 */
+/** 校注：註標與內容同電子佛典，另附版本略符說明 */
 function NoteSheet({ note, title, onClose }) {
   const text = note ? plain(note[1]) : '';
   const used = [...new Set([...text.matchAll(/【([^】]+)】/g)].map((m) => m[1]))].filter((k) => SIGLA[k]);
@@ -334,30 +329,6 @@ function SearchSheet({ open, id, meta, onClose, onGo }) {
   );
 }
 
-function InfoSheet({ open, id, meta, j, onClose }) {
-  const [credit, setCredit] = useState('');
-  useEffect(() => {
-    if (!open) return;
-    loadHeader(id).then((h) => {
-      const x = new DOMParser().parseFromString(h[0].replace(/ (xml|cb):/g, ' '), 'text/xml');
-      setCredit([...x.querySelectorAll('projectDesc p')].find((p) => p.getAttribute('lang') === 'zh-Hant')?.textContent || '');
-    }, () => {});
-  }, [open, id]);
-  return (
-    <Sheet open={open} onClose={onClose} eyebrow="版權與出處" title={meta.t}>
-      <div className="space-y-3 text-t15 leading-body">
-        <p>經文取自財團法人佛教電子佛典基金會（CBETA），編號 {id}。經文文字未作更動；正文採 CBETA 校訂用字，原書用字見校注。</p>
-        {credit && <p className="text-mute">資料提供：{credit}</p>}
-        <p className="text-mute">依創用 CC「姓名標示－非商業性－相同方式分享 4.0」授權，僅限非營利使用。</p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <a className="btn-ghost" href={onlineUrl(id, j)} target="_blank" rel="noreferrer">在 CBETA 線上閱讀 <ExternalLink size={14} className="icon" /></a>
-          <a className="btn-ghost" href="https://www.cbeta.org/copyright" target="_blank" rel="noreferrer">版權宣告 <ExternalLink size={14} className="icon" /></a>
-        </div>
-      </div>
-    </Sheet>
-  );
-}
-
 /* ───────── 目錄 ───────── */
 function WorkRow({ id, meta, label, onOpen }) {
   const body = (
@@ -365,7 +336,7 @@ function WorkRow({ id, meta, label, onOpen }) {
       <div className="min-w-0 flex-1">
         <div className="text-t16 leading-snug">{label || meta.t}</div>
         <div className="mt-1 text-t13 text-mute"><span className="num">{id}</span> · {meta.j.length} 卷{meta.a && ` · ${meta.a}`}</div>
-        {meta.x && <div className="mt-1 text-t13 text-dai">著作權保留，前往 CBETA 閱讀</div>}
+        {meta.x && <div className="mt-1 text-t13 text-dai">著作權保留，前往網站閱讀</div>}
       </div>
       {meta.x ? <ExternalLink size={16} className="icon shrink-0 text-mute" /> : <ChevronRight size={18} className="icon shrink-0 text-mute" />}
     </>
@@ -492,7 +463,6 @@ export default function Canon({ onExit, start }) {
               </section>
             </>
           )}
-          <p className="text-center text-t13 leading-body text-mute">經文來源：<a className="underline" href="https://www.cbeta.org/copyright" target="_blank" rel="noreferrer">CBETA</a>（{cat.version} 版），CC BY-NC-SA 4.0，僅限非營利使用</p>
         </>
       )}
     </div>
