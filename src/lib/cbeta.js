@@ -29,14 +29,13 @@ export function loadCatalog() {
 const pad = (n) => String(n).padStart(3, '0');
 export const loadJuan = (w, j) => load(`t/${w}/${pad(j)}.bin`);
 export const loadToc = (w) => load(`t/${w}/toc.bin`);
-export const loadHeader = (w) => load(`t/${w}/header.bin`);
 export const onlineUrl = (w, j) => `https://cbetaonline.dila.edu.tw/zh/${w}${j ? `_${pad(j)}` : ''}`;
 
 /** 部類名稱：把「T01-02,25 etc.」之類的冊號與名稱分開 */
 const isCode = (t) => /^\(?=?[A-Z]{1,2}\d[\w(),\-–.&]*$/.test(t) || /^\d[\d,\-]*$/.test(t) || t === 'etc.';
 export function splitLabel(name) {
   const codes = [];
-  const rest = name.replace(/^\S+ \(=[^)]*\) /, (m) => (codes.push(m.trim()), '')); // 如「B0121 (=JB277 第25卷) 」
+  const rest = name.replace(/CBETA ?/, '').replace(/^\S+ \(=[^)]*\) /, (m) => (codes.push(m.trim()), '')); // 如「B0121 (=JB277 第25卷) 」
   const parts = rest.split('／').map((seg) => {
     const t = seg.split(/\s+/);
     const keep = t.filter((x) => !isCode(x.replace(/,$/, '')) || (codes.push(x), false));
