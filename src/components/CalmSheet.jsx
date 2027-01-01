@@ -171,7 +171,7 @@ export default function CalmSheet({ open, onClose, start }) {
             <button className="btn-ghost" onClick={() => notify(toggleFavorite({ id: favId, text: feeling.verse, source: feeling.verseSource }) ? '已收藏' : '已取消收藏')}>
               <Bookmark size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> 收藏
             </button>
-            <button className="btn-ghost" onClick={() => { onClose(); go('journal', { emotion: feeling.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
+            <button className="btn-ghost" onClick={() => { onClose(); go('home', { emotion: feeling.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
           </div>
           <div className="border-t hairline pt-5">
             <h3 className="text-t17 font-semibold">現在好一點嗎？</h3>

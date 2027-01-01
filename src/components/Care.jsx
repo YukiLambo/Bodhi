@@ -1,50 +1,48 @@
 import { useState } from 'react';
-import { Check, HandHeart, Lightbulb, Smile, Sprout } from 'lucide-react';
+import { Check, ChevronRight, HandHeart, Lightbulb, Moon, Smile, Sprout } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from './Sheet';
-import { MOODS } from '../data/moods';
+import CalmSheet from './CalmSheet';
+import { CALM, MOODS } from '../data/moods';
 import { MERIT_TAGS } from '../store/schema';
 import { dayKey } from '../lib/date';
 
 const KINDS = [
-  { id: 'mood', label: '心情', title: '今日心情', Icon: Smile },
+  { id: 'mood', label: '心情', title: '心情', Icon: Smile },
   { id: 'thanks', label: '感恩', title: '今天，我感謝……', Icon: HandHeart },
-  { id: 'aware', label: '覺察', title: '今日覺察', Icon: Lightbulb },
-  { id: 'good', label: '善行', title: '今日善行', Icon: Sprout },
+  { id: 'aware', label: '覺察', title: '覺察', Icon: Lightbulb },
+  { id: 'good', label: '善行', title: '善行', Icon: Sprout },
 ];
 
-/** 今日頁的快速記錄，與日記共用同一份資料，輸入即儲存 */
-export default function Care() {
-  const { state, patch, getEntry, saveEntry, go } = useApp();
+/** 觀照：心情、感恩、覺察與善行，輸入即儲存 */
+export default function Care({ date: today }) {
+  const { state, patch, getEntry, saveEntry } = useApp();
   const [kind, setKind] = useState(null);
-  const today = dayKey();
+  const [calm, setCalm] = useState(false);
   const entry = getEntry(today);
   const mood = state.moods[today]?.mood || '';
+  const dream = !!state.moods[today]?.dream;
   const thanks = entry.gratitude.filter((g) => g.trim());
   const merits = entry.merits || { tags: [], note: '' };
   const save = (p) => saveEntry(today, { ...entry, ...p });
-  const setMood = (m) => patch('moods', (all) => {
-    const next = { ...all[today], mood: m };
+  const setMood = (p) => patch('moods', (all) => {
+    const next = { ...all[today], ...p };
     const { [today]: _, ...rest } = all;
     return next.mood || next.dream ? { ...rest, [today]: next } : rest;
   });
 
   const done = {
-    mood,
+    mood: mood || (dream ? '有夢' : ''),
     thanks: thanks.length ? `${thanks.length} 則` : '',
     aware: entry.insight?.trim() ? '已記' : '',
     good: merits.tags.length ? `${merits.tags.length} 項` : merits.note?.trim() ? '已記' : '',
   };
-  const any = Object.values(done).some(Boolean);
   const cur = KINDS.find((k) => k.id === kind);
   const close = () => setKind(null);
 
   return (
     <section className="card !pb-3" aria-label="觀照">
-      <div className="flex items-center justify-between">
-        <h2 className="text-t18">觀照</h2>
-        <button className="-my-2 h-11 text-t14 text-mute" onClick={() => go('journal')}>{any ? '查看今日日記' : '打開日記'}</button>
-      </div>
+      <h2 className="text-t18">觀照</h2>
       <div className="mt-2 grid grid-cols-4 gap-2">
         {KINDS.map(({ id, label, Icon }) => (
           <button key={id} onClick={() => setKind(id)} className="flex flex-col items-center gap-1 py-1.5">
@@ -58,13 +56,22 @@ export default function Care() {
 
       <Sheet open={!!cur} onClose={close} title={cur?.title}>
         {kind === 'mood' && (
+          <>
           <div className="grid grid-cols-4 gap-1">
             {MOODS.map(([t, c]) => (
-              <button key={t} aria-pressed={mood === t} onClick={() => setMood(mood === t ? '' : t)} className={`flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${mood === t ? 'fill font-semibold' : ''}`}>
+              <button key={t} aria-pressed={mood === t} onClick={() => setMood({ mood: mood === t ? '' : t })} className={`flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${mood === t ? 'fill font-semibold' : ''}`}>
                 <i className="h-7 w-7 rounded-full" style={{ background: c }} />{t}
               </button>
             ))}
+            <button aria-pressed={dream} onClick={() => setMood({ dream: !dream })} className={`flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${dream ? 'fill font-semibold' : ''}`}><Moon size={26} strokeWidth={1.6} fill={dream ? 'currentColor' : 'none'} />有夢</button>
           </div>
+          {today === dayKey() && mood in CALM && (
+            <button className="fill mt-3 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => { close(); setCalm(true); }}>
+              <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸六十秒</span><span className="text-t14 text-mute">給「{mood}」的自己一點空間</span></span>
+              <ChevronRight size={20} className="shrink-0 text-mute" />
+            </button>
+          )}
+          </>
         )}
         {kind === 'thanks' && (
           <div className="space-y-2.5">
@@ -86,8 +93,9 @@ export default function Care() {
           </>
         )}
         <button className="btn-primary mt-5 w-full" onClick={close}><Check size={18} /> 完成</button>
-        <p className="mt-2 text-center text-t13 text-mute">自動儲存至今日日記，只存於這部裝置</p>
+        <p className="mt-2 text-center text-t13 text-mute">自動儲存，只存於這部裝置</p>
       </Sheet>
+      <CalmSheet open={calm} onClose={() => setCalm(false)} start={CALM[mood]} />
     </section>
   );
 }
