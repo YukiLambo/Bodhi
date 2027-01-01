@@ -14,7 +14,7 @@ export const defaultSettings = {
   theme: 'light', // light 暖金 | dark 夜金 | system
   textSize: 0.88, // 全 App 字體比例
   name: '',
-  temple: '', // 我的道場
+  temple: '', // 我的寺院或道場
   hidden: [], // 交流區內不想看見的同修（uid）
   avatar: '', // 頭像（縮小後的 data URL），只存於本機
   haptics: true, // 呼吸震動
