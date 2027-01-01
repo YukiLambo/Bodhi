@@ -15,7 +15,10 @@ export const defaultSettings = {
   textSize: 0.88, // 全 App 字體比例
   name: '',
   temple: '', // 我的寺院或道場
-  hidden: [], // 交流區內不想看見的同修（uid）
+  hidden: [], // 已封鎖的人（uid）
+  hiddenNames: {}, // 封鎖時的署名，供名單顯示
+  reported: [], // 已檢舉的內容，不再顯示
+  pact: '', // 同意交流公約的日期
   avatar: '', // 頭像（縮小後的 data URL），只存於本機
   haptics: true, // 呼吸震動
   template: 'mindful', // mindful 日常正念版 | devoted 居士精進版 | custom 完全自訂

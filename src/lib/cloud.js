@@ -89,11 +89,6 @@ export async function removeComment(day, id) {
   await fs.deleteDoc(fs.doc(db, 'days', day, 'comments', id));
 }
 
-export async function report(day, id) {
-  const { fs, db } = await sdk();
-  await fs.setDoc(fs.doc(db, 'reports', `${day}_${id}_${await uid()}`), { day, comment: id, at: fs.serverTimestamp() });
-}
-
 /* ───────── 同修交流區 ───────── */
 export const TOPICS = ['讀經心得', '修行日常', '提問', '感恩'];
 const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data(), at: d.data().at?.toMillis() }));
@@ -144,7 +139,67 @@ export async function removePost(id, reply) {
   await fs.deleteDoc(reply ? fs.doc(db, 'posts', id, 'replies', reply) : fs.doc(db, 'posts', id));
 }
 
-export async function reportPost(id, reply = '') {
+/* ───────── 檢舉、封鎖與管理 ─────────
+   key 為內容的路徑，以 ~ 分隔，例如 posts~編號、posts~編號~replies~編號、days~日期~comments~編號 */
+export const REASONS = ['廣告或募款', '攻擊或仇恨言論', '色情或暴力', '洩露私隱', '傷害自己或他人', '其他'];
+const refOf = (fs, db, key) => fs.doc(db, ...key.split('~'));
+/** 三個登入帳戶檢舉後先行隱藏，待管理員處理 */
+export const held = (x) => (x.flags || 0) >= 3 && !x.ok;
+
+export async function report(key, reason) {
+  const { fs, db, au } = await sdk();
+  const by = await uid();
+  const ref = fs.doc(db, 'reports', `${by}~${key}`);
+  const data = { key, reason, by, at: fs.serverTimestamp(), open: true };
+  if (au.currentUser.isAnonymous) return fs.setDoc(ref, data);
+  const batch = fs.writeBatch(db);
+  batch.set(ref, data);
+  batch.update(refOf(fs, db, key), { flags: fs.increment(1) });
+  return batch.commit();
+}
+
+/** 封鎖名單同時存於伺服器，使被封鎖的人不能回覆自己的分享 */
+export async function block(other, on) {
   const { fs, db } = await sdk();
-  await fs.setDoc(fs.doc(db, 'reports', `post_${id}_${reply}_${await uid()}`), { day: `post:${id}`, comment: reply, at: fs.serverTimestamp() });
+  const ref = fs.doc(db, 'blocks', await uid(), 'to', other);
+  return on ? fs.setDoc(ref, { at: fs.serverTimestamp() }) : fs.deleteDoc(ref);
+}
+
+const has = async (...path) => {
+  const { fs, db, au } = await sdk();
+  return !!au.currentUser && !au.currentUser.isAnonymous && (await fs.getDoc(fs.doc(db, ...path, au.currentUser.uid))).exists();
+};
+export const isAdmin = () => has('admins');
+export const isBanned = () => has('bans');
+
+/** 待處理的檢舉，按內容歸類，最早的在前；post 為 null 表示作者已刪除 */
+export async function openReports() {
+  const { fs, db } = await sdk();
+  const all = rows(await fs.getDocs(fs.query(fs.collection(db, 'reports'), fs.where('open', '==', true), fs.limit(200))));
+  const by = {};
+  all.forEach((r) => (by[r.key] ||= []).push(r));
+  const list = await Promise.all(Object.entries(by).map(async ([key, rs]) => {
+    const d = await fs.getDoc(refOf(fs, db, key));
+    return { key, ids: rs.map((r) => r.id), reasons: [...new Set(rs.map((r) => r.reason))], at: Math.min(...rs.map((r) => r.at)), post: d.exists() ? d.data() : null };
+  }));
+  return list.sort((a, b) => a.at - b.at);
+}
+
+/** how：keep 內容沒有問題｜remove 移除內容｜ban 移除內容並停止該帳戶發表 */
+export async function settle(r, how) {
+  const { fs, db } = await sdk();
+  const batch = fs.writeBatch(db);
+  r.ids.forEach((id) => batch.update(fs.doc(db, 'reports', id), { open: false, result: how, doneAt: fs.serverTimestamp() }));
+  if (r.post && how === 'keep') batch.update(refOf(fs, db, r.key), { flags: 0, ok: true });
+  if (r.post && how !== 'keep') batch.delete(refOf(fs, db, r.key));
+  if (r.post && how === 'ban') batch.set(fs.doc(db, 'bans', r.post.uid), { name: r.post.name, at: fs.serverTimestamp() });
+  return batch.commit();
+}
+export async function bans() {
+  const { fs, db } = await sdk();
+  return rows(await fs.getDocs(fs.collection(db, 'bans')));
+}
+export async function unban(id) {
+  const { fs, db } = await sdk();
+  return fs.deleteDoc(fs.doc(db, 'bans', id));
 }

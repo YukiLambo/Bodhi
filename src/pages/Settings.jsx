@@ -2,9 +2,11 @@ import { useRef, useState } from 'react';
 import { Download, Upload, Trash2, Plus, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
+import { CommunitySettings } from '../components/Moderate';
 import Toggle from '../components/Toggle';
 import { downloadJSON } from '../lib/share';
 import { dayKey } from '../lib/date';
+import { cloudOn } from '../lib/cloud';
 import { canVibrate } from '../lib/haptics';
 
 const TEMPLATES = [
@@ -114,6 +116,8 @@ export default function Settings() {
           </div>
         )}
       </section>
+
+      {cloudOn && <CommunitySettings />}
 
       <section className="card">
         <h2 className="mb-1 text-t19">資料與備份</h2>

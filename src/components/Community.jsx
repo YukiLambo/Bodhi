@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { EyeOff, Flag, Heart, MessageCircle, PenLine, Send, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, PenLine, Send, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Segmented from './Segmented';
 import Sheet from './Sheet';
 import { dayKey } from '../lib/date';
 import { zhDate } from '../lib/calendar';
 import { dailyQuestion } from '../lib/question';
+import { AdminCard, Held, MoreButton, RULES, useGuard, useVisible, whyFailed } from './Moderate';
 import * as cloud from '../lib/cloud';
 
 const when = (at) => {
@@ -17,7 +18,6 @@ const when = (at) => {
   return zhDate(dayKey(new Date(at)));
 };
 const Face = ({ name }) => <span className="fill grid h-10 w-10 shrink-0 place-items-center rounded-full text-t15 font-semibold">{[...(name || '同')][0]}</span>;
-const RULES = '以善意交流，尊重不同宗派與見解。請勿發布廣告、募款、個人私隱或攻擊言論。';
 
 /** 發表心得。seed：{ quote } 附上今日一問，{ text } 為預先填入的內容；按「發表」後才會公開 */
 export function Composer({ seed, onClose, onDone }) {
@@ -27,6 +27,7 @@ export function Composer({ seed, onClose, onDone }) {
   const [name, setName] = useState(state.settings.name || '');
   const [topic, setTopic] = useState(seed.quote ? '修行日常' : cloud.TOPICS[0]);
   const [busy, setBusy] = useState(false);
+  const [guard, pact] = useGuard();
   useEffect(() => { cloud.me().then(setUser, () => setUser(null)); }, []);
   const send = async () => {
     if (!text.trim() || busy) return;
@@ -37,7 +38,7 @@ export function Composer({ seed, onClose, onDone }) {
       notify('已分享，隨喜功德');
       onDone();
     } catch {
-      notify('未能發表，請稍後再試');
+      notify(await whyFailed('未能發表，請稍後再試'));
       setBusy(false);
     }
   };
@@ -49,7 +50,7 @@ export function Composer({ seed, onClose, onDone }) {
       onClose={onClose}
       title="分享心得"
       footer={user === undefined ? null : user ? (
-        <button className="btn-primary w-full" disabled={busy || !text.trim()} onClick={send}>{busy ? '發表中' : '發表'}</button>
+        <button className="btn-primary w-full" disabled={busy || !text.trim()} onClick={() => guard([text, name], send)}>{busy ? '發表中' : '發表'}</button>
       ) : (
         <button className="btn-primary w-full" onClick={login}>以 Google 登入後發表</button>
       )}
@@ -61,14 +62,13 @@ export function Composer({ seed, onClose, onDone }) {
       <label className="mt-2 block text-t15 font-semibold" htmlFor="post-name">署名</label>
       <input id="post-name" className="field mt-2" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="同修" />
       <p className="mt-4 text-t14 text-mute">內容與署名會公開，所有同修均可看見；你的 Google 姓名和電郵不會顯示。{RULES}</p>
+      {pact}
     </Sheet>
   );
 }
 
-function Post({ post, me, children, onLike, onOpen, onRemove, onHide, full }) {
-  const { notify } = useApp();
+function Post({ post, me, children, onLike, onOpen, onRemove, onGone, full }) {
   const own = me && post.uid === me.uid;
-  const flag = () => cloud.reportPost(post.id).then(() => notify('已收到舉報，會儘快處理'), () => notify('未能送出，請稍後再試'));
   const s = post.stats;
   return (
     <article className={full ? '' : 'card'}>
@@ -80,17 +80,13 @@ function Post({ post, me, children, onLike, onOpen, onRemove, onHide, full }) {
         </div>
         {own ? (
           <button className="btn-icon text-mute" aria-label="刪除這則分享" onClick={onRemove}><Trash2 size={18} /></button>
-        ) : full && (
-          <>
-            <button className="btn-icon text-mute" aria-label="不再顯示此人的內容" onClick={onHide}><EyeOff size={18} /></button>
-            <button className="btn-icon text-mute" aria-label="舉報這則分享" onClick={flag}><Flag size={17} /></button>
-          </>
-        )}
+        ) : <MoreButton item={post} k={`posts~${post.id}`} onGone={onGone} />}
       </div>
       <button className="no-press mt-3 block w-full cursor-pointer text-left" onClick={onOpen} disabled={full}>
         {post.quote && <p className="mb-2 border-l-2 border-gold pl-3 text-t15 text-mute">{post.quote}</p>}
         <p className={`whitespace-pre-wrap break-words text-t17 ${full ? '' : 'line-clamp-6'}`}>{post.text}</p>
       </button>
+      <Held x={post} />
       <div className="-mb-2 -ml-2 mt-2 flex gap-2 text-t15">
         <button className="flex h-11 items-center gap-1.5 rounded-full px-3" aria-pressed={!!s?.liked} onClick={onLike}><Heart size={19} className="icon" fill={s?.liked ? 'currentColor' : 'none'} /> 隨喜{s?.likes ? <span className="num">{s.likes}</span> : null}</button>
         {!full && <button className="flex h-11 items-center gap-1.5 rounded-full px-3" onClick={onOpen}><MessageCircle size={19} className="icon" /> 回覆{s?.replies ? <span className="num">{s.replies}</span> : null}</button>}
@@ -100,18 +96,19 @@ function Post({ post, me, children, onLike, onOpen, onRemove, onHide, full }) {
   );
 }
 
-function Thread({ post, me, setMe, hidden, onClose, onCount, ...rest }) {
+function Thread({ post, me, setMe, onClose, onCount, ...rest }) {
   const { state, notify } = useApp();
   const [list, setList] = useState(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [guard, pact] = useGuard();
+  const visible = useVisible(me);
   useEffect(() => {
     let live = true;
     cloud.replies(post.id).then((r) => live && setList(r), () => live && setList([]));
     return () => { live = false; };
   }, [post.id]);
-  const send = async (e) => {
-    e.preventDefault();
+  const send = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
     try {
@@ -120,13 +117,12 @@ function Thread({ post, me, setMe, hidden, onClose, onCount, ...rest }) {
       onCount(1);
       setList(await cloud.replies(post.id));
     } catch {
-      notify('回覆未能送出，請稍後再試');
+      notify(await whyFailed('回覆未能送出，請稍後再試'));
     }
     setBusy(false);
   };
   const remove = (r) => cloud.removePost(post.id, r.id).then(() => { setList((l) => l.filter((x) => x.id !== r.id)); onCount(-1); }, () => notify('未能刪除，請稍後再試'));
-  const flag = (r) => cloud.reportPost(post.id, r.id).then(() => notify('已收到舉報，會儘快處理'), () => notify('未能送出，請稍後再試'));
-  const shown = list?.filter((r) => !hidden.includes(r.uid));
+  const shown = list?.filter((r) => visible(r, `posts~${post.id}~replies~${r.id}`));
   return (
     <Sheet
       open
@@ -134,7 +130,7 @@ function Thread({ post, me, setMe, hidden, onClose, onCount, ...rest }) {
       onClose={onClose}
       title="同修分享"
       footer={me ? (
-        <form onSubmit={send} className="flex gap-2">
+        <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) guard([text, state.settings.name || ''], send); }} className="flex gap-2">
           <input className="field !rounded-full" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="以善意回應" aria-label="寫回覆" />
           <button className="btn-primary shrink-0 !px-4" disabled={busy} aria-label="送出回覆"><Send size={19} /></button>
         </form>
@@ -152,21 +148,23 @@ function Thread({ post, me, setMe, hidden, onClose, onCount, ...rest }) {
               <div className="min-w-0 flex-1">
                 <div className="text-t14 text-mute">{r.name}　{when(r.at)}</div>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-t16">{r.text}</p>
+                <Held x={r} />
               </div>
               {me?.uid === r.uid
                 ? <button className="btn-icon text-mute" aria-label="刪除回覆" onClick={() => remove(r)}><Trash2 size={17} /></button>
-                : <button className="btn-icon text-mute" aria-label="舉報回覆" onClick={() => flag(r)}><Flag size={16} /></button>}
+                : <MoreButton item={r} k={`posts~${post.id}~replies~${r.id}`} />}
             </li>
           ))}
         </ul>
       )}
+      {pact}
     </Sheet>
   );
 }
 
 /** 同修：佛學心得交流區 */
 export default function Community() {
-  const { state, updateSettings, notify, go } = useApp();
+  const { state, notify, go } = useApp();
   const q = dailyQuestion(dayKey());
   const [list, setList] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | off
@@ -176,7 +174,7 @@ export default function Community() {
   const [write, setWrite] = useState(null);
   const [open, setOpen] = useState(null);
   const live = useRef(true);
-  const hidden = state.settings.hidden || [];
+  const visible = useVisible(me);
 
   const change = (id, p) => setList((l) => l?.map((x) => (x.id === id ? { ...x, stats: { likes: 0, replies: 0, liked: false, ...x.stats, ...p(x.stats || { likes: 0, replies: 0 }) } } : x)));
   const load = async (before) => {
@@ -208,9 +206,8 @@ export default function Community() {
     cloud.likePost(x.id, on).catch(() => { flip(!on); notify('目前無法連線，請稍後再試'); });
   };
   const remove = (x) => cloud.removePost(x.id).then(() => { setList((l) => l.filter((y) => y.id !== x.id)); setOpen(null); notify('已刪除'); }, () => notify('未能刪除，請稍後再試'));
-  const hide = (x) => { updateSettings({ hidden: [...new Set([...hidden, x.uid])] }); setOpen(null); notify('不會再顯示此人的內容'); };
-  const acts = (x) => ({ onLike: () => like(x), onRemove: () => remove(x), onHide: () => hide(x) });
-  const shown = (list || []).filter((x) => !hidden.includes(x.uid) && (topic === '全部' || x.topic === topic));
+  const acts = (x) => ({ onLike: () => like(x), onRemove: () => remove(x), onGone: () => setOpen(null) });
+  const shown = (list || []).filter((x) => visible(x, `posts~${x.id}`) && (topic === '全部' || x.topic === topic));
   const current = list?.find((x) => x.id === open);
 
   return (
@@ -232,6 +229,7 @@ export default function Community() {
       )}
       {status === 'ready' && (
         <>
+          <AdminCard me={me} onChange={() => load()} />
           <Segmented value={topic} onChange={setTopic} options={['全部', ...cloud.TOPICS].map((t) => ({ value: t, label: t }))} />
           <button className="card flex w-full items-center gap-3 text-left" onClick={() => setWrite({})}>
             <Face name={state.settings.name} /><span className="flex-1 text-t17 text-mute">分享你的佛學心得</span><PenLine size={20} className="icon text-mute" />
@@ -239,11 +237,11 @@ export default function Community() {
           {shown.map((x) => <Post key={x.id} post={x} me={me} onOpen={() => setOpen(x.id)} {...acts(x)} />)}
           {!shown.length && <p className="py-8 text-center text-t16 text-mute">{topic === '全部' ? '尚未有分享，歡迎你成為第一位。' : `近期未有「${topic}」的分享。`}</p>}
           {more && <button className="btn-ghost w-full" onClick={() => load(list[list.length - 1].at)}>載入更多</button>}
-          <p className="px-2 pb-2 text-t14 text-mute">{RULES}{hidden.length > 0 && <button className="ml-1 underline" onClick={() => updateSettings({ hidden: [] })}>重新顯示已隱藏的同修</button>}</p>
+          <p className="px-2 pb-2 text-t14 text-mute">{RULES}<button className="ml-1 underline" onClick={() => go('settings')}>公約與封鎖名單</button></p>
         </>
       )}
       {write && <Composer seed={write} onClose={() => setWrite(null)} onDone={() => { setWrite(null); setTopic('全部'); load(); cloud.me().then(setMe, () => {}); }} />}
-      {current && <Thread post={current} me={me} setMe={setMe} hidden={hidden} onClose={() => setOpen(null)} onCount={(d) => change(current.id, (s) => ({ replies: Math.max(0, s.replies + d) }))} {...acts(current)} />}
+      {current && <Thread post={current} me={me} setMe={setMe} onClose={() => setOpen(null)} onCount={(d) => change(current.id, (s) => ({ replies: Math.max(0, s.replies + d) }))} {...acts(current)} />}
     </div>
   );
 }

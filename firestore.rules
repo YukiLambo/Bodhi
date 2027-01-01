@@ -2,8 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function named() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    // 只接受 Google（日後加 Apple）登入的帳戶發表
+    function named() { return signedIn() && request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com']; }
     function onlyTime() { return request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time; }
+    function admin() { return named() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function banned() { return exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+    // 過濾字詞和連結，由 scripts/rules.mjs 從 src/data/blocked.json 寫入，請勿手改
+    function clean(s) {
+      return !s.lower().matches('(?s).*(屌你|屌那|屌佢|仆街|冚家鏟|冚家剷|冚家拎|戇鳩|撚樣|柒頭|閪|𨳒|𨳊|𨶙|𨳍|你老母|操你|肏|傻逼|傻屄|煞筆|他媽的|你媽的|婊子|去死吧|殺死你|殺了你|約炮|援交|裸聊|成人影片|網上賭場|線上賭場|博彩平台|代開發票|加我微信|加我whatsapp|加我telegram|fuck|bitch|nigger|faggot|cunt|porn|http://|https://|www\\.|t\\.me/|wa\\.me/).*'); // 字詞
+    }
+    function content(max, keys) {
+      let d = request.resource.data;
+      return named() && !banned() && d.keys().hasOnly(keys) && d.keys().hasAll(keys)
+        && d.uid == request.auth.uid
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 30 && clean(d.name)
+        && d.text is string && d.text.size() > 0 && d.text.size() <= max && clean(d.text)
+        && d.at == request.time;
+    }
+    // 檢舉時 flags 加一：每人每則一次，並須同時新增檢舉記錄。管理員可更改 flags 和 ok
+    function marked(key) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let report = /databases/$(database)/documents/reports/$(request.auth.uid + '~' + key);
+      return (named() && !banned() && changed.hasOnly(['flags'])
+          && request.resource.data.flags == resource.data.get('flags', 0) + 1
+          && !exists(report) && existsAfter(report))
+        || (admin() && changed.hasOnly(['flags', 'ok']));
+    }
+    function removable() { return signedIn() && (resource.data.uid == request.auth.uid || admin()); }
 
     match /days/{day} {
       // 每人每日只能有一個讚、一次分享
@@ -19,30 +44,19 @@ service cloud.firestore {
       // 留言須以 Google 帳戶登入；只可刪除自己的留言
       match /comments/{id} {
         allow read: if true;
-        allow create: if named()
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'at'])
-          && request.resource.data.uid == request.auth.uid
-          && request.resource.data.name is string && request.resource.data.name.size() <= 30
-          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-          && request.resource.data.at == request.time;
-        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        allow create: if content(500, ['uid', 'name', 'text', 'at']);
+        allow update: if marked('days~' + day + '~comments~' + id);
+        allow delete: if removable();
       }
     }
     // 同修交流區：任何人可閱讀，發表與回覆須以 Google 帳戶登入，只可刪除自己的內容
     match /posts/{post} {
-      function mine(max, keys) {
-        let d = request.resource.data;
-        return named() && d.keys().hasOnly(keys) && d.keys().hasAll(keys)
-          && d.uid == request.auth.uid
-          && d.name is string && d.name.size() > 0 && d.name.size() <= 30
-          && d.text is string && d.text.size() > 0 && d.text.size() <= max
-          && d.at == request.time;
-      }
       allow read: if true;
-      allow create: if mine(1000, ['uid', 'name', 'text', 'topic', 'quote', 'at'])
+      allow create: if content(1000, ['uid', 'name', 'text', 'topic', 'quote', 'at'])
         && request.resource.data.topic in ['讀經心得', '修行日常', '提問', '感恩']
-        && request.resource.data.quote is string && request.resource.data.quote.size() <= 80;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        && request.resource.data.quote is string && request.resource.data.quote.size() <= 80 && clean(request.resource.data.quote);
+      allow update: if marked('posts~' + post);
+      allow delete: if removable();
 
       match /likes/{uid} {
         allow read: if true;
@@ -51,13 +65,39 @@ service cloud.firestore {
       }
       match /replies/{id} {
         allow read: if true;
-        allow create: if mine(500, ['uid', 'name', 'text', 'at']) && exists(/databases/$(database)/documents/posts/$(post));
-        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        // 被作者封鎖的人不能回覆其分享
+        allow create: if content(500, ['uid', 'name', 'text', 'at'])
+          && exists(/databases/$(database)/documents/posts/$(post))
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(post)).data.uid)/to/$(request.auth.uid));
+        allow update: if marked('posts~' + post + '~replies~' + id);
+        allow delete: if removable();
       }
     }
-    // 舉報只能新增，內容由管理者在 Firebase 主控台查看
+    // 檢舉：任何人可新增，只有管理員可查看和處理
     match /reports/{id} {
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['day', 'comment', 'at']) && request.resource.data.at == request.time;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['key', 'reason', 'by', 'at', 'open']) && request.resource.data.keys().hasAll(['key', 'reason', 'by', 'at', 'open'])
+        && request.resource.data.key is string
+        && request.resource.data.key.matches('(posts~[A-Za-z0-9]+(~replies~[A-Za-z0-9]+)?|days~[0-9-]+~comments~[A-Za-z0-9]+)')
+        && id == request.auth.uid + '~' + request.resource.data.key
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.reason in ['廣告或募款', '攻擊或仇恨言論', '色情或暴力', '洩露私隱', '傷害自己或他人', '其他']
+        && request.resource.data.at == request.time && request.resource.data.open == true;
+      allow read, update: if admin();
+    }
+    // 封鎖名單：只有本人可讀寫
+    match /blocks/{uid}/to/{other} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && onlyTime();
+    }
+    // 停止發表的帳戶：本人可查看自己是否在內，由管理員增減
+    match /bans/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow read, write: if admin();
+    }
+    // 管理員名單只能在 Firebase 主控台增減
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
     }
   }
 }
