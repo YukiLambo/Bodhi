@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { Check, ChevronRight, HandHeart, Lightbulb, Moon, Smile, Sprout } from 'lucide-react';
+import { Check, HandHeart, Lightbulb, Smile, Sprout } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from './Sheet';
-import CalmSheet from './CalmSheet';
-import { CALM, MOODS } from '../data/moods';
+import { MOODS } from '../data/moods';
 import { MERIT_TAGS } from '../store/schema';
-import { dayKey } from '../lib/date';
 
 const KINDS = [
   { id: 'mood', label: '心情', title: '心情', Icon: Smile },
@@ -18,21 +16,19 @@ const KINDS = [
 export default function Care({ date: today }) {
   const { state, patch, getEntry, saveEntry } = useApp();
   const [kind, setKind] = useState(null);
-  const [calm, setCalm] = useState(false);
   const entry = getEntry(today);
   const mood = state.moods[today]?.mood || '';
-  const dream = !!state.moods[today]?.dream;
   const thanks = entry.gratitude.filter((g) => g.trim());
   const merits = entry.merits || { tags: [], note: '' };
   const save = (p) => saveEntry(today, { ...entry, ...p });
   const setMood = (p) => patch('moods', (all) => {
     const next = { ...all[today], ...p };
     const { [today]: _, ...rest } = all;
-    return next.mood || next.dream ? { ...rest, [today]: next } : rest;
+    return next.mood || next.dream ? /* dream 為舊記錄，保留 */ { ...rest, [today]: next } : rest;
   });
 
   const done = {
-    mood: mood || (dream ? '有夢' : ''),
+    mood,
     thanks: thanks.length ? `${thanks.length} 則` : '',
     aware: entry.insight?.trim() ? '已記' : '',
     good: merits.tags.length ? `${merits.tags.length} 項` : merits.note?.trim() ? '已記' : '',
@@ -56,22 +52,13 @@ export default function Care({ date: today }) {
 
       <Sheet open={!!cur} onClose={close} title={cur?.title}>
         {kind === 'mood' && (
-          <>
-          <div className="grid grid-cols-4 gap-1">
-            {MOODS.map(([t, c]) => (
-              <button key={t} aria-pressed={mood === t} onClick={() => setMood({ mood: mood === t ? '' : t })} className={`flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${mood === t ? 'fill font-semibold' : ''}`}>
-                <i className="h-7 w-7 rounded-full" style={{ background: c }} />{t}
+          <div className="grid grid-cols-3 gap-1.5">
+            {MOODS.map(([t, c, face]) => (
+              <button key={t} aria-pressed={mood === t} aria-label={t} onClick={() => setMood({ mood: mood === t ? '' : t })} className={`flex flex-col items-center gap-1 rounded-2xl px-1.5 pb-1.5 pt-2 text-t14 ${mood === t ? 'fill font-semibold ring-2 ring-ink' : ''}`}>
+                <span className="grid h-10 w-full place-items-center whitespace-nowrap rounded-full text-[15px] font-medium leading-none" style={{ background: c, color: '#2b1a08' }}>{face}</span>{t}
               </button>
             ))}
-            <button aria-pressed={dream} onClick={() => setMood({ dream: !dream })} className={`flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-t14 ${dream ? 'fill font-semibold' : ''}`}><Moon size={26} strokeWidth={1.6} fill={dream ? 'currentColor' : 'none'} />有夢</button>
           </div>
-          {today === dayKey() && mood in CALM && (
-            <button className="fill mt-3 flex w-full items-center gap-3 rounded-2xl p-4 text-left" onClick={() => { close(); setCalm(true); }}>
-              <span className="flex-1"><span className="block text-t17 font-semibold">先呼吸六十秒</span><span className="text-t14 text-mute">給「{mood}」的自己一點空間</span></span>
-              <ChevronRight size={20} className="shrink-0 text-mute" />
-            </button>
-          )}
-          </>
         )}
         {kind === 'thanks' && (
           <div className="space-y-2.5">
@@ -95,7 +82,6 @@ export default function Care({ date: today }) {
         <button className="btn-primary mt-5 w-full" onClick={close}><Check size={18} /> 完成</button>
         <p className="mt-2 text-center text-t13 text-mute">自動儲存，只存於這部裝置</p>
       </Sheet>
-      <CalmSheet open={calm} onClose={() => setCalm(false)} start={CALM[mood]} />
     </section>
   );
 }

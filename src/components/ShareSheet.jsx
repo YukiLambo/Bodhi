@@ -7,8 +7,8 @@ import Sheet from './Sheet';
 
 const Pick = ({ on, children, ...p }) => <button aria-pressed={on} className={`btn flex-1 !px-2 ${on ? 'bg-ink text-bg' : 'bead'}`} {...p}>{children}</button>;
 
-/** 把經句製成圖片分享。item：{ text, source }；day：風景取自哪一日，預設今日；onShared 於分享、儲存或複製後呼叫 */
-export default function ShareSheet({ open, item, day, onClose, onShared }) {
+/** 把經句製成圖片分享。item：{ text, source }；day：風景取自哪一日，預設今日；brush：經句用書法字（只收錄每日一偈的字）；onShared 於分享、儲存或複製後呼叫 */
+export default function ShareSheet({ open, item, day, brush = false, onClose, onShared }) {
   const { notify } = useApp();
   const parts = useMemo(() => sentences(item?.text || ''), [item?.text]);
   const [on, setOn] = useState([]);
@@ -31,7 +31,7 @@ export default function ShareSheet({ open, item, day, onClose, onShared }) {
     let url;
     setError(false);
     const t = setTimeout(() => {
-      shareImage({ text, source: item.source, size, look, day }).then(({ blob, fits }) => {
+      shareImage({ text, source: item.source, size, look, day, brush }).then(({ blob, fits }) => {
         if (!live) return;
         url = URL.createObjectURL(blob);
         setOut({ url, blob, fits, file: new File([blob], '菩提-經句.png', { type: 'image/png' }) });
@@ -43,7 +43,7 @@ export default function ShareSheet({ open, item, day, onClose, onShared }) {
       setOut(null);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [open, text, item?.source, size, look, day]);
+  }, [open, text, item?.source, size, look, day, brush]);
 
   const canFile = !!out && !!navigator.canShare?.({ files: [out.file] });
   const save = () => {
@@ -98,7 +98,7 @@ export default function ShareSheet({ open, item, day, onClose, onShared }) {
           <h3 className="mt-5 text-t15">選擇句子</h3>
           <div className="mt-2 space-y-1">
             {parts.map((p, i) => (
-              <button key={i} aria-pressed={!!on[i]} onClick={() => setOn((a) => a.map((v, k) => (k === i ? !v : v)))} className={`block w-full rounded-xl px-3 py-2.5 text-left font-serif text-t16 leading-body ${on[i] ? 'bg-gold/20' : 'text-mute'}`}>{p}</button>
+              <button key={i} aria-pressed={!!on[i]} onClick={() => setOn((a) => a.map((v, k) => (k === i ? !v : v)))} className={`block w-full rounded-xl px-3 py-2.5 text-left ${brush ? 'font-brush text-t20' : 'font-serif text-t16'} leading-body ${on[i] ? 'bg-gold/20' : 'text-mute'}`}>{p}</button>
             ))}
           </div>
         </>

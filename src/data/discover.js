@@ -1,7 +1,7 @@
 /** 探索頁的資料。封面圖在 public/covers，以 id 命名；未列出的封面用白字 */
 const BROWN = '#3b2413';
 export const DARK_INK = {
-  a08: '#2f4232', a09: '#4a2c14', a12: '#1d3b4f', b03: '#7a2018', p2: '#34483a', p7: '#3a3222', p8: '#2c4315', diamond: '#1c3f55', heart: '#5c1f1f', breath: '#1f4a3b', bow: BROWN,
+  a08: '#2f4232', a09: '#4a2c14', b03: '#7a2018', p2: '#34483a', p7: '#3a3222', p8: '#2c4315', diamond: '#1c3f55', heart: '#5c1f1f', breath: '#1f4a3b', bow: BROWN,
 };
 
 /** 計劃封面的題字，id 與 plans.js 相同 */
