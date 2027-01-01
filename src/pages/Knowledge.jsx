@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, BookOpen, Upload, Search, FileText, Trash2, ChevronLeft, Lightbulb, X, Network, Library, ScrollText } from 'lucide-react';
 import ConceptSheet, { EmpowermentBadge, PracticeNote } from '../components/ConceptSheet';
 import Concepts from './Concepts';
+import { QuizCard } from './Quiz';
 import { loadConcepts, nodeOf, searchConcepts } from '../lib/concepts';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
@@ -501,6 +502,7 @@ export default function Knowledge() {
               { value: 'library', label: '書目與典藏' },
             ]}
           />
+          {tab !== 'library' && <QuizCard />}
           {tab === 'classics' && <Classics />}
           {tab === 'concepts' && <Concepts onOpen={setConcept} />}
           {tab === 'library' && <LibraryTab focusId={libFocus} docs={docs} refreshDocs={refreshDocs} onConcept={setConcept} />}

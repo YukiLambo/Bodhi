@@ -2,10 +2,14 @@ import { isMarked } from '../components/Marks';
 import PLANS from '../data/plans';
 import TASKS, { tasksOf } from '../data/tasks';
 import { activeDays, longest, planStatus } from './progress';
+import { learned, learnedAll, levels, TOTAL } from './quiz';
 import { dayInfo } from './calendar';
 import { isEntryMeaningful } from '../store/schema';
 
-export const GROUPS = [['days', '日日精進'], ['task', '今日任務'], ['plan', '修行計劃'], ['read', '深入經藏'], ['heart', '觀照自心'], ['work', '修持功課'], ['feast', '佛日殊勝'], ['give', '廣結善緣']];
+export const GROUPS = [['days', '日日精進'], ['task', '今日任務'], ['plan', '修行計劃'], ['read', '深入經藏'], ['quiz', '聞思修慧'], ['heart', '觀照自心'], ['work', '修持功課'], ['feast', '佛日殊勝'], ['give', '廣結善緣']];
+
+/** 佛學問答五個程度的徽章名稱 */
+const QUIZ_NAMES = { 1: '初聞法音', 2: '信解生根', 3: '如理思惟', 4: '依教修習', 5: '通達無礙' };
 
 /** 修行計劃的專屬圖案；未有專屬圖案的新計劃用通用的「幡」 */
 const PLAN_ART = { vow5: 'pvow5', veg: 'pveg', six: 'psix', diamond: 'pdiamond', heart: 'pheart', buddha: 'pbuddha', breath: 'pbreath', bow: 'pbow', metta: 'pmetta' };
@@ -67,6 +71,13 @@ export function badges(state) {
     ['read', 'brush', '筆下生慧', '寫下 10 則筆記', marks.filter((m) => m.note?.trim()).length, 10],
     ['read', 'torch', '智慧火炬', '寫下 50 則筆記', marks.filter((m) => m.note?.trim()).length, 50],
     ['read', 'jewel', '珍藏法寶', '收藏 10 則法語', state.favorites.length, 10],
+
+    ['quiz', 'qfirst', '初叩法門', '完成第一輪佛學問答', state.quiz.rounds, 1],
+    ...levels.map((l) => ['quiz', `q${l.id}`, QUIZ_NAMES[l.id], `答對「${l.name}」全部 ${l.items.length} 題`, learned(state.quiz, l), l.items.length]),
+    ['quiz', 'qfull', '字字分明', '一輪問答全部答對', state.quiz.full, 1],
+    ['quiz', 'qfull10', '了了分明', '10 輪問答全部答對', state.quiz.full, 10],
+    ['quiz', 'qdays', '日日聞思', '在 21 日完成佛學問答', Object.keys(state.quiz.days).length, 21],
+    ['quiz', 'qall', '聞思圓滿', `答對全部 ${TOTAL} 題`, learnedAll(state.quiz), TOTAL],
 
     ['heart', 'mirror', '初次照見', '寫下第一篇日記', entries.length, 1],
     ['heart', 'moon', '心如明月', '寫下 30 篇日記', entries.length, 30],
