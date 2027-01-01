@@ -228,39 +228,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
-  .splash, .splash * { animation-duration: 600ms !important; transition-duration: 600ms !important; }
 }
-
-/* ───────── 開場動畫「晨光漸照」（配色固定，不隨深淺主題改變）───────── */
-.splash {
-  position: fixed; inset: 0; z-index: 100; overflow: hidden;
-  display: grid; place-items: center;
-  background: #05090b; color: #eae4d7;
-  transition: opacity 700ms cubic-bezier(0.45, 0, 0.55, 1);
-  cursor: pointer;
-}
-.splash-leaving { opacity: 0; pointer-events: none; }
-.splash-stage { position: relative; width: 100%; height: 100%; }
-.splash-media { width: 100%; height: 100%; object-fit: cover; }
-.splash-still { animation: splash-in 1.4s cubic-bezier(0.45, 0, 0.55, 1) both; }
-/* 橫向或寬螢幕：保留直向構圖，兩側柔化融入暗色 */
-@media (min-aspect-ratio: 3/4) {
-  .splash-stage { width: auto; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; }
-  .splash-media {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  }
-}
-.splash-text {
-  position: absolute; left: 0; right: 0; bottom: max(3%, calc(env(safe-area-inset-bottom) + 10px)); text-align: center;
-  text-shadow: 0 0 14px rgb(5 9 11 / 0.8), 0 0 3px rgb(5 9 11 / 0.5);
-  opacity: 0; filter: blur(6px); transform: translateY(8px);
-  transition: opacity 1.4s cubic-bezier(0.45, 0, 0.55, 1), filter 1.4s cubic-bezier(0.45, 0, 0.55, 1), transform 1.4s cubic-bezier(0.45, 0, 0.55, 1);
-}
-.splash-text-on { opacity: 1; filter: blur(0); transform: none; }
-.splash-motto { margin-top: 12px; opacity: 0; transition: opacity 2.2s 0.8s ease-in-out; }
-.splash-text-on .splash-motto { opacity: 0.92; }
-@keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────── 螢光色與底線：柔和，不蓋過文字 ───────── */
 :root { --hl-gold: #f5e0a0; --hl-peach: #f8d2b8; --hl-rose: #f4cbd1; --hl-lilac: #dcd1ec; --hl-sky: #c8deeb; --hl-sage: #cfe2c4; }
