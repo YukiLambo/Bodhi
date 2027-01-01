@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Sheet from '../components/Sheet';
 import GlossarySheet from '../components/GlossarySheet';
 import ReadPanel, { useReading } from '../components/ReadPanel';
+import { markClass } from '../components/Marks';
 import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
 import { introOf, relatedOf } from '../lib/intro';
 import { guideOf } from '../lib/guides';
@@ -57,11 +58,11 @@ const Block = memo(function Block({ block, labels, index, onNote, hl, w, onPick,
     <p
       id={`cb-${index}`}
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 4em' }}
+      data-pick
       onClick={() => onPick(index)}
       className={`sutra -mx-2 scroll-mt-28 cursor-pointer whitespace-pre-wrap break-words rounded-xl px-2 ${STYLE[kind] || ''} ${picked ? 'fill' : hl ? 'bg-gold/20' : ''}`}
     >
-      <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}><Inline nodes={nodes} onNote={onNote} w={w} labels={labels} /></span>
-      {mark?.note && <span className="mt-1 block border-l-2 border-ink/30 pl-3 font-sans text-t15 leading-body tracking-normal">{mark.note}</span>}
+      <span className={`${markClass(mark)} ${mark?.note ? 'mark-note' : ''}`}><Inline nodes={nodes} onNote={onNote} w={w} labels={labels} /></span>
     </p>
   );
 });
@@ -71,10 +72,10 @@ function CanonReader({ id, cat, start, onBack }) {
   const meta = cat.works[id];
   const guide = guideOf(id);
   const { go, state, updateSettings, logActivity, toggleFavorite, notify, patch } = useApp();
-  const { picked, zen, pick, hide, close } = useReading();
+  const { picked, zen, editing, handle, pick, hide, close } = useReading();
   const onPick = useRef(pick);
   onPick.current = pick;
-  const [stablePick] = useState(() => (i) => onPick.current(i)); // 讓經文段落不必隨狀態重繪
+  const [stablePick] = useState(() => (...a) => onPick.current(...a)); // 讓經文段落不必隨狀態重繪
   const [at, setAt] = useState({ j: meta.j.includes(start?.j) ? start.j : meta.j[0], i: start?.i ?? null, line: start?.line });
   const [doc, setDoc] = useState(null);
   const [error, setError] = useState(null);
@@ -158,7 +159,7 @@ function CanonReader({ id, cat, start, onBack }) {
       </header>
 
       {error ? <Failed error={error} onRetry={() => setTries((n) => n + 1)} /> : !doc ? <Loading /> : (
-        <div className={`space-y-3 ${picked != null ? 'pb-40' : ''}`} style={{ fontSize: `calc(${18 * fontScale}px * var(--fs))` }}>
+        <div className={`space-y-3 ${picked != null ? 'pb-56' : ''}`} style={{ fontSize: `calc(${18 * fontScale}px * var(--fs))` }}>
           {doc.b.map((b, i) => <Block key={`${doc.j}-${i}`} block={b} labels={doc.n} index={i} onNote={setNote} hl={hl === i} w={id} onPick={stablePick} picked={picked === i && !zen} mark={state.marks[`${favId}-${doc.j}-${i}`]} />)}
         </div>
       )}
@@ -167,8 +168,10 @@ function CanonReader({ id, cat, start, onBack }) {
         <Info size={13} className="icon" /> 經文來源：CBETA　版權與出處
       </button>
 
+      {handle}
       {doc && picked != null && !zen && (
         <ReadPanel
+          editing={editing}
           title="已選一段"
           item={{ id: `${favId}-${at.j}-${picked}`, text: plain(doc.b[picked][1]).trim(), source: `《${meta.t}》卷 ${at.j}`, open: { canon: { w: id, j: at.j, i: picked } } }}
           onHide={hide}

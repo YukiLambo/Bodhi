@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 經文中的罕見字，裝置字型未必有（scripts/guides/rare.py） */
+@font-face { font-family: 'Bodhi Rare'; src: url('/fonts/rare.woff2') format('woff2'); font-display: swap; unicode-range: U+348B, U+3779, U+3A1D, U+3C89, U+3E83, U+445B, U+45CD, U+4A0D, U+4D43, U+2039D, U+2210B, U+22931, U+239D1, U+23A60, U+249B2, U+25BE4, U+26FA8, U+28932, U+28A8F, U+2DD91, U+2E712; }
+
 /* ───────── 色彩：暖金（米白宣紙底、深棕文字）與夜金 ───────── */
 @layer base {
   :root {
@@ -242,3 +245,18 @@
 .splash-motto { margin-top: 12px; opacity: 0; transition: opacity 2.2s 0.8s ease-in-out; }
 .splash-text-on .splash-motto { opacity: 0.92; }
 @keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ───────── 螢光色與底線：柔和，不蓋過文字 ───────── */
+:root { --hl-gold: #f5e0a0; --hl-peach: #f8d2b8; --hl-rose: #f4cbd1; --hl-lilac: #dcd1ec; --hl-sky: #c8deeb; --hl-sage: #cfe2c4; }
+.dark { --hl-gold: #6b5217; --hl-peach: #744526; --hl-rose: #6d3a42; --hl-lilac: #524566; --hl-sky: #33526a; --hl-sage: #3f5a37; }
+.hl { border-radius: 4px; padding: 0.12em 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hl-gold, .swatch-gold { background: var(--hl-gold); }
+.hl-peach, .swatch-peach { background: var(--hl-peach); }
+.hl-rose, .swatch-rose { background: var(--hl-rose); }
+.hl-lilac, .swatch-lilac { background: var(--hl-lilac); }
+.hl-sky, .swatch-sky { background: var(--hl-sky); }
+.hl-sage, .swatch-sage { background: var(--hl-sage); }
+.swatch { display: flex; height: 30px; width: 30px; align-items: center; justify-content: center; border-radius: 999px; }
+.mark-ul { text-decoration: underline; text-decoration-color: rgb(var(--gold) / 0.75); text-decoration-thickness: 1.5px; text-underline-offset: 0.38em; }
+.mark-note { text-decoration: underline dashed rgb(var(--gold)); text-decoration-thickness: 1.5px; text-underline-offset: 0.38em; } /* 有筆記，點按可看 */
+.mark-sel { text-decoration: underline dotted rgb(var(--ink) / 0.7); text-decoration-thickness: 2px; text-underline-offset: 0.38em; }

@@ -14,7 +14,7 @@ import { loadCatalog, onlineUrl, searchCatalog } from '../lib/cbeta';
 import { addDoc, deleteDoc, getDoc, listDocs, readTextFile, searchDocs } from '../store/libraryDb';
 
 const libById = Object.fromEntries(library.map((l) => [l.id, l]));
-const POPULAR = ['T0262', 'T0945', 'T0353', 'T0670', 'T0210'];
+const POPULAR = ['T0262', 'T0945', 'T1666', 'T0279', 'T0099'];
 // 書目與大藏經原典的對應
 const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'], 'lankavatara-intro': ['T0670'], 'shurangama-overview': ['T0945'], 'shurangama-lecture': ['T0945'], 'shurangama-samadhi-paper': ['T0642', 'T0945'], 'nianfo-deep-entry': ['T0366', 'T0365'], 'amitabha-practice': ['T0366'], 'manjushri-nama': ['T1190'] };
 const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];

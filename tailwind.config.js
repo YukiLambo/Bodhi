@@ -19,8 +19,8 @@ export default {
         dot: { gold: '#A87F14', dai: '#62421A', tan: '#B08A4A' },
       },
       fontFamily: {
-        serif: ['"Noto Serif TC"', '"Songti TC"', 'serif'],
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif'],
+        serif: ['"Noto Serif TC"', '"Songti TC"', '"Bodhi Rare"', 'serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', '"Bodhi Rare"', 'sans-serif'],
         num: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', 'sans-serif'],
       },
       // 字級：t15 = 15px × 使用者選擇的比例
