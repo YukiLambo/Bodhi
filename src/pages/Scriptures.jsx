@@ -93,7 +93,6 @@ function Reader({ scripture, focusIndex }) {
         <h1 className="text-t26 leading-tight">{scripture.title}</h1>
         <p className="mt-1.5 text-t15 text-mute">{scripture.translator}</p>
         <p className="mt-4 text-t15 text-mute">{scripture.intro}</p>
-        {mode !== 'original' && <p className="mt-3 text-t14 text-gold">白話由 AI 協助撰寫，請以原文為準。</p>}
       </header>
       <div className="space-y-4">
         {scripture.sections.map((x, i) => (
@@ -102,7 +101,7 @@ function Reader({ scripture, focusIndex }) {
       </div>
       <div className="space-y-2 py-10 text-t14 text-mute">
         <p>經文出處：{scripture.source}（CBETA）。{scripture.foot}</p>
-        <p>白話、註釋與見解由 AI 協助撰寫，供初讀參考，不能取代法師講解；古德註疏逐字引自大藏經。</p>
+        <p>白話、註釋與見解供初讀參考；古德註疏逐字引自大藏經。</p>
         <button className="btn-ghost" onClick={() => go('scriptures', { canon: { w: scripture.cbeta, ...scripture.open } })}><BookOpenText size={18} /> 大藏經原文與歷代註疏</button>
       </div>
 
