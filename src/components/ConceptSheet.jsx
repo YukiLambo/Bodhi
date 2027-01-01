@@ -165,9 +165,7 @@ export default function ConceptSheet({ title, onClose, onArticle, onSource }) {
             </ul>
           </section>
         )}
-        <p className="text-t13 leading-body text-mute">
-          {(node || it?.gloss) && '白話解釋與生活應用由 AI 協助撰寫，供初讀參考。'}{(entry || node?.verse) && '經文與古德解釋引自 CBETA 大藏經。'}
-        </p>
+        {(entry || node?.verse) && <p className="text-t13 leading-body text-mute">經文與古德解釋引自 CBETA 大藏經。</p>}
       </div>
     </Sheet>
   );

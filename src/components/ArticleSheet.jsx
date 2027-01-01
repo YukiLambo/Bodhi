@@ -18,7 +18,7 @@ export default function ArticleSheet({ article, onClose }) {
         <p className="text-t17 font-medium leading-sutra">{article.summary}</p>
         {article.content.map((p, i) => <p key={i} className="text-t16 leading-[1.9]">{p}</p>)}
         <p className="pt-3 text-t13 text-mute">{article.source}</p>
-        <p className="text-t13 text-mute">文章由 AI 協助撰寫，供日常參考，不能代替法師講解或專業心理輔導。</p>
+        <p className="text-t13 text-mute">文章供日常參考，不能代替專業心理輔導。</p>
         <div className="flex flex-wrap gap-2 pt-1">
           <button className="btn-primary" onClick={() => leave('home', { prompt: `讀完〈${article.title}〉，我想到生活中的哪件事？`, from: article.group === 'psych' ? '正向佛學心理學' : '佛教文章' })}><PenLine size={17} /> 寫下讀後心得</button>
           {article.open && <button className="btn-ghost" onClick={() => leave('scriptures', article.open)}><BookOpenText size={17} /> 閱讀原典</button>}

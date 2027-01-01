@@ -153,7 +153,7 @@ export default function Settings() {
         <div className="mb-3 flex items-center gap-3 text-t17 text-ink">
           <Seal className="h-14 w-14" /> 關於菩提 Bodhi
         </div>
-        <p>經典原文與古德註疏取自 CBETA。白話、註釋、見解、典籍簡介與佛學心理學短文由 AI 協助撰寫，為導讀性質的現代詮釋，僅供學習與自我覺察參考，不能取代專業心理諮商或醫療。若情緒長期困擾，請尋求專業協助。</p>
+        <p>經典原文與古德註疏取自 CBETA。白話、註釋、見解、典籍簡介與佛學心理學短文為導讀性質的現代詮釋，僅供學習與自我覺察參考，不能取代專業心理諮商或醫療。若情緒長期困擾，請尋求專業協助。</p>
         <p className="mt-2">可透過瀏覽器「加入主畫面」安裝為 App，離線亦可使用。</p>
       </section>
     </div>
