@@ -165,7 +165,7 @@ export default function ConceptSheet({ title, onClose, onArticle, onSource, link
             </ul>
           </section>
         )}
-        {(entry || node?.verse) && <p className="text-t13 leading-body text-mute">經文與古德解釋引自 CBETA 大藏經。</p>}
+        {(entry || node?.verse) && <p className="text-t13 leading-body text-mute">經文與古德解釋引自大藏經。</p>}
       </div>
     </Sheet>
   );

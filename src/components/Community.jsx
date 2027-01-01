@@ -19,11 +19,11 @@ const when = (at) => {
 const Face = ({ name }) => <span className="fill grid h-10 w-10 shrink-0 place-items-center rounded-full text-t15 font-semibold">{[...(name || '同')][0]}</span>;
 const RULES = '以善意交流，尊重不同宗派與見解。請勿發布廣告、募款、個人私隱或攻擊言論。';
 
-/** 發表心得。seed 為 { quote } 時，附上今日一問 */
-function Composer({ seed, onClose, onDone }) {
+/** 發表心得。seed：{ quote } 附上今日一問，{ text } 為預先填入的內容；按「發表」後才會公開 */
+export function Composer({ seed, onClose, onDone }) {
   const { state, updateSettings, notify } = useApp();
   const [user, setUser] = useState(undefined);
-  const [text, setText] = useState('');
+  const [text, setText] = useState((seed.text || '').slice(0, 1000));
   const [name, setName] = useState(state.settings.name || '');
   const [topic, setTopic] = useState(seed.quote ? '修行日常' : cloud.TOPICS[0]);
   const [busy, setBusy] = useState(false);

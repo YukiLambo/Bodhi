@@ -9,6 +9,7 @@ import PageHeader from '../components/PageHeader';
 import ArticleSheet from '../components/ArticleSheet';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
+import Bookmarks from '../components/Bookmarks';
 import articles from '../data/articles.json';
 import library from '../data/library.json';
 import { guides as scriptures, useGuides } from '../lib/guides';
@@ -32,7 +33,7 @@ function Classics() {
   return (
     <div className="space-y-4">
       {last && (last.kind === 'canon' || guide) && (
-        <button className="card flex w-full items-center gap-3 text-left" onClick={() => go('scriptures', last.kind === 'canon' ? { canon: { w: last.id, j: last.j } } : { scriptureId: guide.id, sectionIndex: last.i })}>
+        <button className="card flex w-full items-center gap-3 text-left" onClick={() => go('scriptures', last.kind === 'canon' ? { canon: { w: last.id } } : { scriptureId: guide.id })}>
           <span className="min-w-0 flex-1"><span className="eyebrow block">繼續閱讀</span><span className="block truncate text-t18 font-bold">{last.kind === 'canon' ? `${last.t}　卷 ${last.j}` : `${guide.title}　第 ${last.i + 1} 段`}</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
@@ -55,7 +56,7 @@ function Classics() {
           <h2 className="text-t19">大藏經</h2>
           <button className="btn-ghost" onClick={() => go('scriptures', { canon: {} })}>全部部類</button>
         </div>
-        <p className="mt-1 text-t15 text-mute">CBETA 全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
+        <p className="mt-1 text-t15 text-mute">全文{cat && `，共 ${Object.keys(cat.works).length.toLocaleString()} 部`}</p>
         {cat && (
           <ul className="mt-1 divide-y divide-line/10">
             {POPULAR.filter((w) => cat.works[w]).map((w) => (
@@ -412,7 +413,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
         {passages.map(({ x, c, i }) => <Row key={`${x.id}${i}`} title={c.original} sub={`《${x.shortTitle}》${c.title || `第 ${i + 1} 段`}`} onClick={() => go('scriptures', { scriptureId: x.id, sectionIndex: i })} />)}
       </Group>
       <Group icon={ScrollText} title="大藏經典籍" count={works.length}>
-        {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || 'CBETA'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
+        {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || '大藏經'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
       </Group>
       <Group icon={Lightbulb} title="文章" count={arts.length}>
         {arts.map((a) => <Row key={a.id} title={a.title} sub={a.summary} onClick={() => onArticle(a)} />)}
@@ -469,7 +470,7 @@ export default function Knowledge() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="經藏" />
+      <PageHeader title="經藏" right={<Bookmarks />} />
 
       <div className="relative">
         <Search size={16} className="icon absolute left-4 top-1/2 -translate-y-1/2 text-mute" />

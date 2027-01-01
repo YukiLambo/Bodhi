@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, ChevronUp, Plus, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ChevronUp, Lock, Plus, Users, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
+import { Composer } from './Community';
 import Sheet from './Sheet';
 import { dayKey } from '../lib/date';
 import { zhDate } from '../lib/calendar';
 import { dailyQuestion } from '../lib/question';
+import { cloudOn } from '../lib/cloud';
 import { HABIT_TAGS, PRECEPTS, RITUALS } from '../store/schema';
 
 /*
@@ -29,9 +31,10 @@ function AutoTextarea(props) {
   return <textarea rows={3} {...props} className={`field resize-none leading-body ${props.className || ''}`} onInput={(e) => { e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }} />;
 }
 
-/** 今日一問 */
+/** 今日一問：答案隨寫隨存，只留在本機；選「分享到同修」並按「發表」後才會公開 */
 export function Question({ date, incoming, onReview }) {
-  const { getEntry, saveEntry } = useApp();
+  const { getEntry, saveEntry, notify } = useApp();
+  const [share, setShare] = useState(null);
   const entry = getEntry(date);
   const [asked, setAsked] = useState(incoming?.prompt ? [{ prompt: incoming.prompt, from: incoming.from, answer: '' }] : []);
   const [shift, setShift] = useState(0);
@@ -57,6 +60,12 @@ export function Question({ date, incoming, onReview }) {
             </div>
             {a.from && <div className="mt-0.5 text-t14 text-mute">{a.from}</div>}
             <AutoTextarea className="mt-2.5" aria-label="我的回答" value={a.answer} placeholder="我的回答" onChange={(e) => set({ answers: answers.map((x, j) => (j === i ? { ...x, answer: e.target.value } : x)) })} />
+            {a.answer.trim() && (
+              <div className="mt-2.5 flex gap-2">
+                <button className="btn-primary flex-1 !px-3" onClick={() => notify('已記下，只有你看得見')}><Lock size={17} className="icon" /> 只記下</button>
+                {cloudOn && <button className="btn-ghost flex-1 !px-3" onClick={() => setShare(a)}><Users size={18} className="icon" /> {a.shared ? '再次分享' : '分享到同修'}</button>}
+              </div>
+            )}
           </div>
         ))}
         {!answers.length && (
@@ -68,6 +77,7 @@ export function Question({ date, incoming, onReview }) {
         )}
       </div>
       <button className="-mb-2 mt-3 flex h-11 items-center gap-1 text-t15 font-medium" onClick={onReview}>回顧以前的回答<ChevronRight size={17} /></button>
+      {share && <Composer seed={{ quote: share.prompt, text: share.answer }} onClose={() => setShare(null)} onDone={() => { set({ answers: answers.map((x) => (x.prompt === share.prompt ? { ...x, shared: true } : x)) }); setShare(null); }} />}
     </section>
   );
 }

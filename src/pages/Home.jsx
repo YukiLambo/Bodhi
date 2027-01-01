@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Flag, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Share, Star, Bell, BellPlus, X, ChevronRight, ChevronLeft, Flag, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
@@ -93,7 +93,7 @@ function DailyVerse({ day, setDay }) {
     { Icon: Heart, on: mine.liked, act: like, label: '讚', text: n ? short(n.likes) : mine.liked ? '已讚' : '讚' },
     { Icon: MessageCircle, act: () => setTalk(true), label: '留言', text: n ? short(n.comments) : '留言' },
     { Icon: Share, act: () => setSharing(true), label: '分享', text: n ? short(n.shares) : '分享' },
-    { Icon: Bookmark, on: fav, act: () => notify(toggleFavorite({ id: v.id, text: v.text, source: v.source }) ? '已收藏' : '已取消收藏'), label: '收藏', text: fav ? '已收藏' : '收藏' },
+    { Icon: Star, on: fav, act: () => notify(toggleFavorite({ id: v.id, text: v.text, source: v.source }) ? '已收藏' : '已取消收藏'), label: '收藏', text: fav ? '已收藏' : '收藏' },
   ];
 
   return (
@@ -108,7 +108,7 @@ function DailyVerse({ day, setDay }) {
           <button className="btn-icon" aria-label="後一日的偈語" onClick={() => setDay(addDay(day, 1))} disabled={day === today} style={{ opacity: day === today ? 0.35 : 1 }}><ChevronRight size={20} /></button>
         </div>
       </div>
-      <p className="my-5 flex min-h-[64px] flex-col justify-center font-serif text-t21 leading-[1.65]">
+      <p className="my-5 flex min-h-[64px] flex-col justify-center font-brush text-t24 leading-[1.6]">
         {verseLines(v.text).map((l, i) => <span key={i}>{l}</span>)}
       </p>
       <div className="grid grid-cols-4">
@@ -126,7 +126,7 @@ function DailyVerse({ day, setDay }) {
         </div>
       )}
       <div className="mt-1 text-center text-t11 opacity-75">攝影：{by}／Unsplash</div>
-      <ShareSheet open={sharing} item={v} day={day} onClose={() => setSharing(false)} onShared={shared} />
+      <ShareSheet brush open={sharing} item={v} day={day} onClose={() => setSharing(false)} onShared={shared} />
       <Talk online={!!n} open={talk} onClose={() => setTalk(false)} day={day} verse={v} onCount={(d) => bump('comments', d)} />
     </section>
   );
@@ -239,14 +239,12 @@ const DateBox = ({ k }) => (
   </span>
 );
 
-/** 當日佛日、已修持的功課與可護持項目 */
+/** 當日佛日與可護持項目 */
 function DayInfo({ day, onRite }) {
-  const { state, go } = useApp();
+  const { go } = useApp();
   const f = dayInfo(day);
-  const act = state.activity[day];
-  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '當下覺察', state.tasks[day]?.length && '今日任務'].filter(Boolean);
   const give = giveOn(day);
-  if (!f.items.length && !log.length && !give) return null;
+  if (!f.items.length && !give) return null;
   return (
     <section className="card !py-4" aria-label="當日佛日">
       {f.items.length > 0 && (
@@ -263,7 +261,6 @@ function DayInfo({ day, onRite }) {
           ))}
         </ul>
       )}
-      {log.length > 0 && <p className={`text-t15 ${f.items.length ? 'mt-3' : ''}`}>已修持：{log.join('、')}</p>}
       {give && <button className="btn-ghost mt-3" onClick={() => go('give', { ev: give })}>查看可護持項目</button>}
     </section>
   );
@@ -309,8 +306,8 @@ export default function Home() {
   const last = state.lastRead;
   const guide = scriptures.find((s) => s.id === last?.id) || scriptures[0];
   const read = last?.kind === 'canon'
-    ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id, j: last.j } } }
-    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
+    ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id } } }
+    : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id } };
   const next = upcoming(addDay(today, 1), 1, ['feast', 'half'])[0];
   const formKey = `${day}-${incoming ? nav.nonce : ''}`;
 

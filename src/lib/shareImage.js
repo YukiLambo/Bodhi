@@ -10,6 +10,7 @@ const INK = {
   scene: { ink: '#ffffff', mute: 'rgb(255 255 255 / .86)', gold: '#ffffff' },
 };
 const SERIF = '"Noto Serif TC", "Songti TC", serif';
+const BRUSH = `"Bodhi Brush", ${SERIF}`;
 const SANS = '-apple-system, "PingFang TC", "Noto Sans TC", sans-serif';
 const base = import.meta.env.BASE_URL;
 
@@ -49,7 +50,8 @@ function wrap(g, text, max) {
 }
 
 /** 回傳 { blob, fits }；文字過長、最小字級仍放不下時 fits 為 false */
-export async function shareImage({ text: raw, source, size = 'story', look = 'scene', day = dayKey() }) {
+export async function shareImage({ text: raw, source, size = 'story', look = 'scene', day = dayKey(), brush = false }) {
+  const face = brush ? BRUSH : SERIF;
   // 偈頌與短句按句讀分行
   const clauses = raw.match(/[^，。！？；、\n]+[，。！？；、」』]*/g) || [];
   const text = raw.length <= 64 && clauses.every((x) => x.length <= 11) ? clauses.join('\n') : raw;
@@ -60,7 +62,7 @@ export async function shareImage({ text: raw, source, size = 'story', look = 'sc
   c.height = h;
   const g = c.getContext('2d');
   const { ink, mute, gold } = INK[look];
-  await document.fonts?.load(`400 60px "Noto Serif TC"`, text + source).catch(() => {});
+  await Promise.all([brush && '"Bodhi Brush"', '"Noto Serif TC"'].filter(Boolean).map((f) => document.fonts?.load(`400 60px ${f}`, text + source).catch(() => {})));
 
   let credit = '';
   if (look === 'paper') {
@@ -99,7 +101,7 @@ export async function shareImage({ text: raw, source, size = 'story', look = 'sc
   let lines;
   let fits = false;
   for (; px >= 34; px -= 2) {
-    g.font = `400 ${px}px ${SERIF}`;
+    g.font = `400 ${px}px ${face}`;
     lines = wrap(g, text, max);
     if ((fits = lines.length * px * 1.8 <= room)) break;
   }

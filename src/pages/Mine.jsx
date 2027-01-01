@@ -212,8 +212,8 @@ function Personal() {
       <section className="card">
         <label htmlFor="name" className="text-t15 font-semibold">稱呼</label>
         <input id="name" className="field mt-2" maxLength={20} value={state.settings.name} onChange={(e) => updateSettings({ name: e.target.value })} placeholder="你希望如何被稱呼" />
-        <label htmlFor="temple" className="mt-4 block text-t15 font-semibold">我的道場</label>
-        <input id="temple" className="field mt-2" maxLength={30} value={state.settings.temple} onChange={(e) => updateSettings({ temple: e.target.value })} placeholder="常往的寺院或道場" />
+        <label htmlFor="temple" className="mt-4 block text-t15 font-semibold">我的寺院或道場</label>
+        <input id="temple" className="field mt-2" maxLength={30} value={state.settings.temple} onChange={(e) => updateSettings({ temple: e.target.value })} placeholder="例如：觀音寺" />
         {state.settings.avatar && <button className="btn-ghost mt-4" onClick={() => updateSettings({ avatar: '' })}>改用預設頭像</button>}
       </section>
       <Look />
@@ -221,6 +221,7 @@ function Personal() {
         <Link title="禮佛提醒" sub={on ? `已開啟 ${on} 項` : '未開啟'} onClick={() => go('remind')} />
         <Link title="布施護持" sub="籌備中" onClick={() => go('give')} />
         <Link title="設定與備份" onClick={() => go('settings')} />
+        <Link title="關於菩提" sub="經文來源與授權" onClick={() => go('about')} />
       </section>
     </>
   );
@@ -261,7 +262,7 @@ export default function Mine() {
         <div className="min-w-0">
           <h1 className="truncate text-t32 leading-tight">{name || '我的'}</h1>
           <button className="mt-1.5 flex min-h-[44px] max-w-full items-center gap-2.5 text-t15 font-medium" onClick={() => setTab('me')}>
-            <Landmark size={22} className="icon shrink-0" /><span className="truncate">{temple || '填寫我的道場'}</span>
+            <Landmark size={22} className="icon shrink-0" /><span className="truncate">{temple || '填寫我的寺院或道場'}</span>
           </button>
         </div>
         <button className="relative shrink-0" aria-label="更換頭像照片" onClick={() => file.current.click()}>
