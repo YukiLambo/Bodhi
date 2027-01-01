@@ -151,7 +151,7 @@ function Reader({ scripture, focusIndex }) {
             <section className="fill rounded-2xl p-4">
               <h3 className="mb-1 flex items-center gap-1.5 text-t15"><CircleQuestionMark size={17} /> 生活一問</h3>
               <p>{n.reflectionPrompt}</p>
-              <button className="btn-primary mt-3" onClick={() => go('journal', { prompt: n.reflectionPrompt, from: `《${scripture.shortTitle}》${n.title || `第 ${open + 1} 段`}` })}>寫進日記</button>
+              <button className="btn-primary mt-3" onClick={() => go('home', { prompt: n.reflectionPrompt, from: `《${scripture.shortTitle}》${n.title || `第 ${open + 1} 段`}` })}>寫進日記</button>
             </section>
           </div>
         )}

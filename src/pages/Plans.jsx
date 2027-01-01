@@ -112,7 +112,7 @@ export default function Plans() {
   const { state, nav } = useApp();
   const rec = (p) => state.plans[p.id];
   const mine = PLANS.filter((p) => rec(p) && !rec(p).ended && !planStatus(p, rec(p)).finished);
-  const [tab, setTab] = useState(mine.length ? 'mine' : 'find');
+  const [tab, setTab] = useState(nav.payload?.tab || (mine.length ? 'mine' : 'find'));
   const [open, setOpen] = useState(nav.payload?.id || null);
   useEffect(() => setOpen(nav.payload?.id || null), [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const groups = [...new Set(PLANS.map((p) => p.g))];

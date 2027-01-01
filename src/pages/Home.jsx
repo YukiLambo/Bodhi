@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, PenLine, Flag, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Flag, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
 import Care from '../components/Care';
 import CalmSheet from '../components/CalmSheet';
 import Community from '../components/Community';
+import DayCalendar from '../components/DayCalendar';
+import { MoreJournal, PastAnswers, Question } from '../components/DayJournal';
+import { FeastSheet, RiteSheet } from '../components/Feasts';
+import { giveOn } from '../data/funds';
 import scriptures from '../data/scriptures.json';
-import { dayKey } from '../lib/date';
+import { dayKey, weekdayZh } from '../lib/date';
 import { addDay, dayInfo, daysBetween, upcoming, zhDate } from '../lib/calendar';
 import { sceneOf } from '../lib/scene';
 import ShareSheet from '../components/ShareSheet';
 import { streak } from '../lib/progress';
 import { verseLines, verseOf } from '../lib/verse';
 import { askPermission } from '../lib/reminders';
-import { dailyQuestion } from '../lib/question';
 import * as cloud from '../lib/cloud';
 
 function greeting() {
@@ -24,10 +27,9 @@ function greeting() {
 const short = (n) => (n >= 10000 ? `${(n / 10000).toFixed(1)}萬` : n.toLocaleString());
 
 /* ───────── 每日一偈 ───────── */
-function DailyVerse() {
+function DailyVerse({ day, setDay }) {
   const { state, patch, toggleFavorite, notify } = useApp();
   const today = dayKey();
-  const [day, setDay] = useState(today);
   const [talk, setTalk] = useState(false);
   const [n, setN] = useState(null);
   const v = verseOf(day);
@@ -101,7 +103,7 @@ function DailyVerse() {
           <h2 className="text-t17">{v.source}</h2>
         </div>
         <div className="-mr-3 -mt-2 flex shrink-0">
-          <button className="btn-icon" aria-label="前一日的偈語" onClick={() => setDay(addDay(day, -1))} disabled={daysBetween(day, today) >= 6} style={{ opacity: daysBetween(day, today) >= 6 ? 0.35 : 1 }}><ChevronLeft size={20} /></button>
+          <button className="btn-icon" aria-label="前一日的偈語" onClick={() => setDay(addDay(day, -1))}><ChevronLeft size={20} /></button>
           <button className="btn-icon" aria-label="後一日的偈語" onClick={() => setDay(addDay(day, 1))} disabled={day === today} style={{ opacity: day === today ? 0.35 : 1 }}><ChevronRight size={20} /></button>
         </div>
       </div>
@@ -236,20 +238,80 @@ const DateBox = ({ k }) => (
   </span>
 );
 
-export default function Home() {
+/** 當日佛日、已修持的功課與可護持項目 */
+function DayInfo({ day, onRite }) {
   const { state, go } = useApp();
+  const f = dayInfo(day);
+  const act = state.activity[day];
+  const log = [act?.read?.length && '讀經', act?.practice && '微練習', act?.sos?.length && '當下覺察'].filter(Boolean);
+  const give = giveOn(day);
+  if (!f.items.length && !log.length && !give) return null;
+  return (
+    <section className="card !py-4" aria-label="當日佛日">
+      {f.items.length > 0 && (
+        <ul className="space-y-3">
+          {f.items.map((x) => (
+            <li key={x.t} className="flex gap-3">
+              <i className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${x.kind === 'feast' ? 'bg-gold' : 'bg-ink'}`} />
+              <div>
+                <div className="text-t17 font-semibold">{x.t}</div>
+                <div className="text-t15 text-mute">{x.s}</div>
+                {x.id && <button className="-ml-1 flex h-10 items-center gap-0.5 px-1 text-t15 font-medium" onClick={() => onRite(x.id)}>認識這個節日<ChevronRight size={16} /></button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {log.length > 0 && <p className={`text-t15 ${f.items.length ? 'mt-3' : ''}`}>已修持：{log.join('、')}</p>}
+      {give && <button className="btn-ghost mt-3" onClick={() => go('give', { ev: give })}>查看可護持項目</button>}
+    </section>
+  );
+}
+
+/** 今日：偈語、月曆、心情與日記同在一頁；選了月曆上的另一天，整頁便顯示那一天 */
+export default function Home() {
+  const { state, nav, go } = useApp();
+  const p = nav.payload || {};
+  const today = dayKey();
   const [tab, setTab] = useState(0);
   const [sos, setSos] = useState(false);
-  const today = dayKey();
+  const [day, setDay] = useState(p.date || today);
+  const [incoming, setIncoming] = useState(p.prompt || p.emotion ? p : null);
+  const [feasts, setFeasts] = useState(false);
+  const [rite, setRite] = useState(null);
+  const [past, setPast] = useState(false);
+  const write = useRef(null);
+
+  useEffect(() => {
+    const to = nav.payload || {};
+    const has = to.prompt || to.emotion;
+    setTab(0);
+    setDay(has ? today : to.date || today);
+    setIncoming(has ? to : null);
+    if (!has) return;
+    const t = setTimeout(() => write.current?.querySelector(to.emotion ? '[data-more]' : '[data-ask]')?.scrollIntoView({ block: 'start' }), 90);
+    return () => clearTimeout(t);
+  }, [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (k) => {
+    setIncoming(null);
+    setDay(k);
+  };
+  const jump = (k) => {
+    setFeasts(false);
+    setPast(false);
+    pick(k);
+    window.scrollTo({ top: 0 });
+  };
+  const isToday = day === today;
   const n = streak(state);
   const last = state.lastRead;
   const guide = scriptures.find((s) => s.id === last?.id) || scriptures[0];
   const read = last?.kind === 'canon'
     ? { t: last.t, s: `卷 ${last.j}`, open: { canon: { w: last.id, j: last.j } } }
     : { t: guide.title, s: last ? `第 ${(last.i ?? 0) + 1} 段，共 ${guide.count} 段` : `共 ${guide.count} 段，附白話導讀`, open: { scriptureId: guide.id, sectionIndex: last?.i } };
-  const now = dayInfo(today).items[0];
-  const next = now ? { ...now, k: today } : upcoming(today, 1, ['feast', 'half'])[0];
-  const q = dailyQuestion(today);
+  const next = upcoming(addDay(today, 1), 1, ['feast', 'half'])[0];
+  const formKey = `${day}-${incoming ? nav.nonce : ''}`;
 
   return (
     <div className="pt-[calc(env(safe-area-inset-top)+10px)]">
@@ -264,21 +326,41 @@ export default function Home() {
       {tab === 1 ? <Community /> : (
         <>
           <div className="flex h-[68px] items-center">
-            <h1 className="mr-auto truncate text-t24">{greeting()}{state.settings.name && `，${state.settings.name}`}</h1>
-            {n > 0 && <button onClick={() => go('mine')} className="px-2 text-t15 font-medium">連續 {n} 日</button>}
-            <button className="btn-icon -mr-2" onClick={() => go('remind')} aria-label="禮佛提醒"><Bell size={24} className="icon" /></button>
+            <h1 className="mr-auto truncate text-t24">{isToday ? <>{greeting()}{state.settings.name && `，${state.settings.name}`}</> : `${zhDate(day)}　${weekdayZh(day)}`}</h1>
+            {!isToday ? <button className="btn-ghost shrink-0" onClick={() => pick(today)}>回到今日</button> : (
+              <>
+                {n > 0 && <button onClick={() => go('mine')} className="shrink-0 px-2 text-t15 font-medium">連續 {n} 日</button>}
+                <button className="btn-icon -mr-2" onClick={() => go('remind')} aria-label="禮佛提醒"><Bell size={24} className="icon" /></button>
+              </>
+            )}
           </div>
-          <DailyVerse />
-          <div className="mt-4 space-y-3.5">
-            <Care />
-            <Tile eyebrow="今日一問" title={q.prompt} sub={`取意自${q.from}`} action="寫下來" onClick={() => go('journal', { prompt: q.prompt, from: q.from })} />
-            <Tile eyebrow={last ? '繼續閱讀' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
-            <Tile title="當下覺察" sub="六十秒呼吸，隨蓮花慢慢開合" onClick={() => setSos(true)} />
-            {next && <Tile eyebrow={next.k === today ? '今日佛日' : '臨近佛日'} title={next.t} sub={`農曆${dayInfo(next.k).lunar}${next.k === today ? '' : `，尚有 ${daysBetween(today, next.k)} 日`}`} aside={<DateBox k={next.k} />} onClick={() => go('journal', { date: next.k })} />}
+          <div className="space-y-3.5">
+            <DayCalendar date={day} setDate={pick} onFeasts={() => setFeasts(true)} />
+            <DayInfo day={day} onRite={setRite} />
+            {day > today ? <p className="px-2 py-2 text-t15 text-mute">日子未到，屆時再看當日偈語和寫日記。</p> : (
+              <>
+                <DailyVerse day={day} setDay={pick} />
+                <Care date={day} />
+                <div ref={write} className="space-y-3.5">
+                  <div data-ask className="scroll-mt-6"><Question key={`q${formKey}`} date={day} incoming={incoming} onReview={() => setPast(true)} /></div>
+                  <div data-more className="scroll-mt-6"><MoreJournal key={`m${formKey}`} date={day} emotion={incoming?.emotion} /></div>
+                </div>
+              </>
+            )}
+            {isToday && (
+              <>
+                <Tile eyebrow={last ? '繼續閱讀' : '開始讀經'} title={read.t} sub={read.s} onClick={() => go('scriptures', read.open)} />
+                <Tile title="當下覺察" sub="六十秒呼吸，隨蓮花慢慢開合" onClick={() => setSos(true)} />
+                {next && <Tile eyebrow="臨近佛日" title={next.t} sub={`農曆${dayInfo(next.k).lunar}，尚有 ${daysBetween(today, next.k)} 日`} aside={<DateBox k={next.k} />} onClick={() => setFeasts(true)} />}
+              </>
+            )}
           </div>
         </>
       )}
       <CalmSheet open={sos} onClose={() => setSos(false)} />
+      {feasts && <FeastSheet from={today} onClose={() => setFeasts(false)} onPick={jump} onRite={(id) => { setFeasts(false); setRite(id); }} />}
+      {rite && <RiteSheet id={rite} onClose={() => setRite(null)} />}
+      {past && <PastAnswers onClose={() => setPast(false)} onPick={jump} />}
     </div>
   );
 }

@@ -4,8 +4,7 @@ import Toast from './components/Toast';
 import Splash from './components/Splash';
 import Home from './pages/Home';
 import Scriptures from './pages/Scriptures';
-
-import Journal from './pages/Journal';
+import Discover from './pages/Discover';
 import Settings from './pages/Settings';
 import Plans from './pages/Plans';
 import Mine from './pages/Mine';
@@ -13,7 +12,7 @@ import Remind from './pages/Remind';
 import Give from './pages/Give';
 import { useReminders } from './lib/reminders';
 
-const PAGES = { home: Home, scriptures: Scriptures, knowledge: Scriptures, journal: Journal, settings: Settings, plans: Plans, mine: Mine, remind: Remind, give: Give };
+const PAGES = { home: Home, scriptures: Scriptures, knowledge: Scriptures, journal: Home, discover: Discover, settings: Settings, plans: Plans, mine: Mine, remind: Remind, give: Give };
 
 function Shell() {
   const app = useApp();

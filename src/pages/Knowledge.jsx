@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, ChevronRight, BookOpen, Upload, Search, FileText, Trash2, ChevronLeft, Lightbulb, PenLine, X, Network, Library, ScrollText } from 'lucide-react';
+import { ChevronRight, BookOpen, Upload, Search, FileText, Trash2, ChevronLeft, Lightbulb, X, Network, Library, ScrollText } from 'lucide-react';
 import ConceptSheet, { EmpowermentBadge, PracticeNote } from '../components/ConceptSheet';
 import Concepts from './Concepts';
 import { loadConcepts, nodeOf, searchConcepts } from '../lib/concepts';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
+import ArticleSheet from '../components/ArticleSheet';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
 import articles from '../data/articles.json';
@@ -17,7 +18,6 @@ const libById = Object.fromEntries(library.map((l) => [l.id, l]));
 const POPULAR = ['T0262', 'T0945', 'T1666', 'T0279', 'T0099'];
 // 書目與大藏經原典的對應
 const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'], 'lankavatara-intro': ['T0670'], 'shurangama-overview': ['T0945'], 'shurangama-lecture': ['T0945'], 'shurangama-samadhi-paper': ['T0642', 'T0945'], 'nianfo-deep-entry': ['T0366', 'T0365'], 'amitabha-practice': ['T0366'], 'manjushri-nama': ['T1190'] };
-const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];
 
 /* ───────── 經典：導讀與大藏經 ───────── */
 function Classics() {
@@ -69,66 +69,6 @@ function Classics() {
         )}
       </section>
     </div>
-  );
-}
-
-/* ───────── 佛學心理學 ───────── */
-function Articles({ initialTag, onOpen }) {
-  const [tag, setTag] = useState(initialTag || '全部');
-  useEffect(() => setTag(initialTag || '全部'), [initialTag]);
-  const list = tag === '全部' ? articles : articles.filter((a) => a.tags.includes(tag));
-  return (
-    <div className="space-y-4">
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none">
-        {['全部', ...ARTICLE_TAGS].map((t) => (
-          <button key={t} onClick={() => setTag(t)} className={`chip shrink-0 ${tag === t ? 'chip-on' : 'text-mute'}`}>
-            {t}
-          </button>
-        ))}
-      </div>
-      {list.map((a, i) => (
-        <button key={a.id} onClick={() => onOpen(a)} className="card group block w-full text-left" style={{ animationDelay: `${i * 60}ms` }}>
-          <div className="flex items-center gap-2 text-t13 text-mute">
-            {a.tags.map((t) => (
-              <span key={t} className="text-dai">#{t}</span>
-            ))}
-            <span className="ml-auto flex items-center gap-1 num">
-              <Clock size={12} className="icon" /> {a.readTime} 分鐘
-            </span>
-          </div>
-          <h3 className="mt-2 text-t17 leading-snug">{a.title}</h3>
-          <p className="mt-1.5 text-t15 leading-body text-mute">{a.summary}</p>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function ArticleSheet({ article, onClose }) {
-  const { go } = useApp();
-  return (
-    <Sheet open={!!article} onClose={onClose} tall eyebrow={article ? `佛學心理學，${article.tags.join('、')}，${article.readTime} 分鐘` : ''} title={article?.title}>
-      {article && (
-        <div className="space-y-4">
-          <p className="text-t15 leading-sutra text-accent">{article.summary}</p>
-          {article.content.map((p, i) => (
-            <p key={i} className="text-t15 leading-[1.85]">
-              {p}
-            </p>
-          ))}
-          <p className="pt-4 text-t13 text-mute">{article.source}</p>
-          <button
-            className="btn-primary "
-            onClick={() => {
-              onClose();
-              go('journal', { prompt: `讀完〈${article.title}〉，我想到生活中的哪件事？`, from: '佛學心理學短文' });
-            }}
-          >
-            <PenLine size={16} className="icon" /> 寫下讀後心得
-          </button>
-        </div>
-      )}
-    </Sheet>
   );
 }
 
@@ -473,7 +413,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
       <Group icon={ScrollText} title="大藏經典籍" count={works.length}>
         {works.map((w) => <Row key={w} title={cat.works[w].t} sub={`${cat.works[w].a || 'CBETA'}　${w}`} onClick={() => (cat.works[w].x ? window.open(onlineUrl(w), '_blank', 'noopener') : go('scriptures', { canon: { w } }))} />)}
       </Group>
-      <Group icon={Lightbulb} title="佛學心理學" count={arts.length}>
+      <Group icon={Lightbulb} title="文章" count={arts.length}>
         {arts.map((a) => <Row key={a.id} title={a.title} sub={a.summary} onClick={() => onArticle(a)} />)}
       </Group>
       <Group icon={Library} title="書目" count={libs.length}>
@@ -518,7 +458,6 @@ export default function Knowledge() {
     if (nav.payload?.articleId) setArticle(articles.find((a) => a.id === nav.payload.articleId) || null);
   }, [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const initialTag = useMemo(() => nav.payload?.articleTag, [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openLibrary = (id) => {
     setQuery('');
@@ -558,13 +497,11 @@ export default function Knowledge() {
             options={[
               { value: 'classics', label: '經典' },
               { value: 'concepts', label: '概念' },
-              { value: 'articles', label: '心理學' },
               { value: 'library', label: '書目與典藏' },
             ]}
           />
           {tab === 'classics' && <Classics />}
           {tab === 'concepts' && <Concepts onOpen={setConcept} />}
-          {tab === 'articles' && <Articles initialTag={initialTag} onOpen={setArticle} />}
           {tab === 'library' && <LibraryTab focusId={libFocus} docs={docs} refreshDocs={refreshDocs} onConcept={setConcept} />}
         </>
       )}

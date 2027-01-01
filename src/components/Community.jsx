@@ -220,7 +220,7 @@ export default function Community() {
         <h2 className="mt-1 text-t20">{q.prompt}</h2>
         <p className="mt-1 text-t15 text-mute">取意自{q.from}</p>
         {status === 'ready' && <button className="btn-primary mt-4" onClick={() => setWrite({ quote: q.prompt })}><PenLine size={18} className="icon" /> 分享我的體會</button>}
-        {status === 'off' && <button className="btn-ghost mt-4" onClick={() => go('journal', { prompt: q.prompt, from: q.from })}>先寫進日記</button>}
+        {status === 'off' && <button className="btn-ghost mt-4" onClick={() => go('home', { prompt: q.prompt, from: q.from })}>先寫進日記</button>}
       </section>
       {status === 'loading' && <p className="py-8 text-center text-mute">載入中</p>}
       {status === 'off' && (

@@ -4,7 +4,7 @@ import { useApp } from '../store/AppStore';
 import Avatar from '../components/Avatar';
 import Badge from '../components/Badge';
 import Sheet from '../components/Sheet';
-import { ArticleSheet } from './Knowledge';
+import ArticleSheet from '../components/ArticleSheet';
 import articles from '../data/articles.json';
 import kit from '../data/emergencyKit.json';
 import { TAG_TO_ARTICLE } from '../store/schema';
@@ -51,7 +51,7 @@ function timeline(state) {
   });
   Object.entries(state.entries).forEach(([k, e]) => {
     const text = [e.insight, ...(e.answers || []).map((a) => a.answer), ...(e.gratitude || []), e.merits?.note, ...(e.reflections || []).map((r) => r.event)].find((x) => x?.trim());
-    if (text) out.push({ id: k, type: '日記', k, at: Date.parse(e.updatedAt || k), src: '日記', text, open: ['journal', { date: k }] });
+    if (text) out.push({ id: k, type: '日記', k, at: Date.parse(e.updatedAt || k), src: '日記', text, open: ['home', { date: k }] });
   });
   PLANS.forEach((p) => {
     const rec = state.plans[p.id];
