@@ -13,6 +13,21 @@
     <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
     <link rel="alternate icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!-- iPhone 啟動畫面：與開場動畫同一底色，由點按圖示到動畫開始不見白底 -->
+    <link rel="apple-touch-startup-image" href="./splash/launch/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch/640x1136.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="菩提 Bodhi" />
     <meta property="og:description" content="結合經文導讀、佛學心理學、情緒轉念與修行日記的日常覺察應用" />
@@ -21,8 +36,39 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <title>菩提 Bodhi · 佛學學習與日常覺察</title>
+    <style>
+      /* 開場動畫「晨光漸照」：寫在頁面本身，不等程式與樣式下載，第一格就是影片的暗色底 */
+      @font-face { font-family: 'Bodhi Title'; src: url(data:font/woff2;base64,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) format('woff2'); font-display: block; }
+      html.splashing { background: #05090b !important; overflow: hidden; }
+      #splash { display: none; }
+      .splashing #splash {
+        position: fixed; inset: 0; z-index: 100; overflow: hidden; display: grid; place-items: center; cursor: pointer;
+        background: #05090b; color: #eae4d7; -webkit-tap-highlight-color: transparent; transition: opacity 700ms cubic-bezier(0.45, 0, 0.55, 1);
+      }
+      .splashing #splash.leaving { opacity: 0; pointer-events: none; }
+      .splash-stage { position: relative; width: 100%; height: 100%; }
+      .splash-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 500ms ease-out; }
+      .splash-media.on { opacity: 1; }
+      .splash-still { transition-duration: 1.6s; }
+      @media (min-aspect-ratio: 3/4) { /* 橫向或寬螢幕：保留直向構圖，兩側柔化融入暗色 */
+        .splash-stage { width: auto; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; }
+        .splash-media { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+      }
+      .splash-text {
+        position: absolute; left: 0; right: 0; bottom: max(3%, calc(env(safe-area-inset-bottom) + 10px)); text-align: center;
+        font-family: 'Bodhi Title', 'Songti TC', serif; line-height: 1; text-shadow: 0 0 14px rgb(5 9 11 / 0.8), 0 0 3px rgb(5 9 11 / 0.5);
+        opacity: 0; transform: translateY(8px); transition: opacity 1.6s cubic-bezier(0.45, 0, 0.55, 1), transform 1.6s cubic-bezier(0.45, 0, 0.55, 1);
+      }
+      .splash-name { display: flex; align-items: center; justify-content: center; gap: 12px; }
+      .splash-name b { font-weight: 400; font-size: 19px; letter-spacing: 0.22em; }
+      .splash-name i { font-style: normal; font-size: 23px; letter-spacing: 0.14em; margin-right: -0.14em; } /* 大寫字母較字框矮，字號略大，高度才與中文一致 */
+      .splash-motto { margin-top: 12px; font-size: 13px; letter-spacing: 0.6em; padding-left: 0.6em; opacity: 0; transition: opacity 2.2s 0.8s ease-in-out; }
+      .splash-text.on { opacity: 1; transform: none; }
+      .splash-text.on .splash-motto { opacity: 0.92; }
+      @media (prefers-reduced-motion: reduce) { #splash, #splash * { transition-duration: 600ms !important; } .splash-text { transform: none; } }
+    </style>
     <script>
       // 在首次繪製前套用主題，避免閃爍
       try {
@@ -30,9 +76,74 @@
         var t = (s.settings && s.settings.theme) || 'light';
         if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) {}
+      // 每次開啟 App（每個分頁工作階段）播放一次開場
+      try {
+        if (!sessionStorage.getItem('bodhi.splash')) document.documentElement.classList.add('splashing');
+        sessionStorage.setItem('bodhi.splash', '1');
+      } catch (e) {}
     </script>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="splash-stage">
+        <video class="splash-media" muted playsinline preload="none"></video>
+        <div class="splash-text">
+          <div class="splash-name"><b>菩提</b><i>BODHI</i></div>
+          <div class="splash-motto">照見當下</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /* 影片 5 秒（首 0.5 秒由暗淡入），0.8 秒時題字浮現，結束後 0.7 秒淡出入頁；點一下可略過。
+         題字只會跟着畫面出現：影片 4 秒內未能播放（網絡慢、省電模式）或使用者選擇減少動態時，改用靜態完成畫面，載入好才連同題字淡入。 */
+      (function () {
+        var root = document.documentElement, box = document.getElementById('splash');
+        if (!root.classList.contains('splashing')) return box.remove();
+        var stage = box.firstElementChild, video = stage.querySelector('video'), text = stage.querySelector('.splash-text');
+        var still = false, done = false, last = -1, watch;
+        function leave() {
+          if (done) return;
+          if (!document.getElementById('root').firstChild) return setTimeout(leave, 60); // 頁面未準備好，先留在開場畫面
+          done = true;
+          clearInterval(watch);
+          box.classList.add('leaving');
+          setTimeout(function () { root.classList.remove('splashing'); video.removeAttribute('src'); box.remove(); }, 700);
+        }
+        function useStill() {
+          if (still || done) return;
+          still = true;
+          clearInterval(watch);
+          var img = new Image(), limit = setTimeout(leave, 4000);
+          img.className = 'splash-media splash-still';
+          img.onerror = leave;
+          img.onload = function () {
+            clearTimeout(limit);
+            stage.insertBefore(img, text);
+            img.getBoundingClientRect();
+            img.classList.add('on');
+            video.pause();
+            setTimeout(function () { text.classList.add('on'); }, 500);
+            setTimeout(leave, 4500);
+          };
+          img.src = './splash/end.jpg';
+        }
+        box.addEventListener('click', leave);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return useStill();
+        video.muted = true;
+        video.addEventListener('playing', function () { if (!still) video.classList.add('on'); });
+        video.addEventListener('timeupdate', function () { if (!still && video.currentTime >= 0.8) text.classList.add('on'); });
+        video.addEventListener('ended', leave);
+        video.addEventListener('error', useStill);
+        video.preload = 'auto';
+        video.src = './splash/dawn.mp4';
+        var p = video.play();
+        if (p && p.catch) p.catch(useStill);
+        watch = setInterval(function () { // 遲遲未開始，或中途停滯
+          if (video.currentTime === last || !video.currentTime) useStill();
+          last = video.currentTime;
+        }, 4000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
