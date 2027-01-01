@@ -8,7 +8,7 @@ export const TABS = [
   { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge'] },
   { id: 'plans', label: '計劃', Icon: SquareCheckBig },
   { id: 'discover', label: '探索', Icon: Search },
-  { id: 'mine', label: '我的', Icon: UserRound, sub: ['remind', 'give', 'settings'] },
+  { id: 'mine', label: '我的', Icon: UserRound, sub: ['remind', 'give', 'settings', 'about'] },
 ];
 
 /** 玻璃邊緣折射。只有 Chromium 能以 SVG 濾鏡處理背景，其他瀏覽器自動沿用模糊玻璃 */

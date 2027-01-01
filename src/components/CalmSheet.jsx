@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bookmark, ChevronRight, PenLine, Phone, X } from 'lucide-react';
+import { Star, ChevronRight, PenLine, Phone, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from './Sheet';
 import kit from '../data/emergencyKit.json';
@@ -169,7 +169,7 @@ export default function CalmSheet({ open, onClose, start }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost" onClick={() => notify(toggleFavorite({ id: favId, text: feeling.verse, source: feeling.verseSource }) ? '已收藏' : '已取消收藏')}>
-              <Bookmark size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> 收藏
+              <Star size={18} className="icon" fill={fav ? 'currentColor' : 'none'} /> 收藏
             </button>
             <button className="btn-ghost" onClick={() => { onClose(); go('home', { emotion: feeling.emotion }); }}><PenLine size={18} className="icon" /> 寫下來</button>
           </div>

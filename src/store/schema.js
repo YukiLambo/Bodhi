@@ -14,7 +14,7 @@ export const defaultSettings = {
   theme: 'light', // light 暖金 | dark 夜金 | system
   textSize: 0.88, // 全 App 字體比例
   name: '',
-  temple: '', // 我的道場
+  temple: '', // 我的寺院或道場
   hidden: [], // 交流區內不想看見的同修（uid）
   avatar: '', // 頭像（縮小後的 data URL），只存於本機
   haptics: true, // 呼吸震動
@@ -55,6 +55,8 @@ export const defaultState = () => ({
   reminded: {}, // [提醒 key]: date，避免同日重複提示
   gives: [], // 布施記錄
   lastRead: null, // { kind: 'guide' | 'canon', id, i, j, t }
+  bookmarks: [], // 想讀的章節：{ id, title, place, text, open, savedAt }
+  places: {}, // 各典籍讀到的位置：{ 導讀 id 或 cbeta-編號: { i（段）, r（該段已讀的比例）, j（卷） } }
 });
 
 export const emptyEntry = (date) => ({

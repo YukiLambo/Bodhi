@@ -20,6 +20,7 @@ export default {
       },
       fontFamily: {
         serif: ['"Noto Serif TC"', '"Songti TC"', '"Bodhi Rare"', 'serif'],
+        brush: ['"Bodhi Brush"', '"Noto Serif TC"', '"Songti TC"', 'serif'],
         sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', '"Bodhi Rare"', 'sans-serif'],
         num: ['-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', '"Noto Sans TC"', 'sans-serif'],
       },
