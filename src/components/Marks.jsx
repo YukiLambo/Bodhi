@@ -11,6 +11,9 @@ export const markClass = (mark) => `${hueOf(mark) ? `hl hl-${hueOf(mark)}` : ''}
 /** 有沒有標示（整段，或其中幾句） */
 export const isMarked = (m) => !!(m?.hl || m?.ul || Object.keys(m?.spans || {}).length);
 
+/** 筆記：[{ on: 句子鍵 | null（整段）, text }]；舊資料只有一則 note，視為整段的筆記 */
+export const notesOf = (m) => m?.notes || (m?.note ? [{ on: null, text: m.note }] : []);
+
 /** 分句：句號、問號、歎號、分號或換行為界，標點與引號留在句末 */
 export const sentences = (text) => text.match(/[^。？！；\n]*(?:[。？！；]+[」』）]*|\n|$)\s*/g).reduce((out, x) => {
   if (!x) return out;
@@ -32,18 +35,20 @@ export function keysOf(text) {
 /** 逐句顯示，各句可有不同標示；標示按句子文字記錄，原文與白話互不影響 */
 export function Sentences({ text, mark, selected }) {
   const keys = keysOf(text);
+  const notes = notesOf(mark);
+  const noted = (k) => notes.some((n) => !n.on || n.on.includes(k));
   return sentences(text).map((x, i) => {
     const body = x.trimEnd();
     return (
       <span key={i}>
-        <span data-s={i} className={`${markClass({ hl: mark?.hl, ul: mark?.ul, ...mark?.spans?.[keys[i]] })} ${selected?.includes(i) ? 'mark-sel' : ''}`}>{body}</span>
+        <span data-s={i} className={`${markClass({ hl: mark?.hl, ul: mark?.ul, ...mark?.spans?.[keys[i]] })} ${noted(keys[i]) ? 'mark-note' : ''} ${selected?.includes(i) ? 'mark-sel' : ''}`}>{body}</span>
         {x.slice(body.length)}
       </span>
     );
   });
 }
 
-/** 經文下的筆記，點按即可修改 */
+/** 筆記卡：平時收起，點按有底線的經文才出現；再點按卡片即可修改 */
 export function NoteCard({ note, onEdit, className = '' }) {
   return (
     <button

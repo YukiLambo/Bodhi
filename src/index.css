@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 經文中的罕見字，裝置字型未必有（scripts/guides/rare.py） */
+@font-face { font-family: 'Bodhi Rare'; src: url('/fonts/rare.woff2') format('woff2'); font-display: swap; unicode-range: U+348B, U+3779, U+3C89, U+3E83, U+445B, U+45CD, U+4A0D, U+2039D, U+2210B, U+22931, U+239D1, U+23A60, U+249B2, U+25BE4, U+26FA8, U+28932, U+28A8F, U+2DD91, U+2E712; }
+
 /* ───────── 色彩：暖金（米白宣紙底、深棕文字）與夜金 ───────── */
 @layer base {
   :root {
@@ -255,4 +258,5 @@
 .hl-sage, .swatch-sage { background: var(--hl-sage); }
 .swatch { display: flex; height: 30px; width: 30px; align-items: center; justify-content: center; border-radius: 999px; }
 .mark-ul { text-decoration: underline; text-decoration-color: rgb(var(--gold) / 0.75); text-decoration-thickness: 1.5px; text-underline-offset: 0.38em; }
+.mark-note { text-decoration: underline dashed rgb(var(--gold)); text-decoration-thickness: 1.5px; text-underline-offset: 0.38em; } /* 有筆記，點按可看 */
 .mark-sel { text-decoration: underline dotted rgb(var(--ink) / 0.7); text-decoration-thickness: 2px; text-underline-offset: 0.38em; }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bookmark, Check, ChevronDown, ChevronUp, Copy, PenLine, Share, Underline, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import ShareSheet from './ShareSheet';
-import { HUES, hueOf, isMarked } from './Marks';
+import { HUES, hueOf, isMarked, NoteCard, notesOf } from './Marks';
 
 /**
  * 閱讀工具列（讀經與大藏經共用）。
@@ -16,21 +16,39 @@ export default function ReadPanel({ item, title, extra = [], picks, onAll, editi
   const fav = state.favorites.some((f) => f.id === favId);
   const [noting, setNoting] = useState(false);
   const [note, setNote] = useState('');
+  const notes = notesOf(mark);
+  // 所選句子的筆記；沒有選句子時，取整段的筆記
+  const shown = notes.filter((n) => !n.on || !picks || n.on.some((k) => picks.includes(k)));
+  const [target, setTarget] = useState(null); // 正在修改的筆記；null 為新增
+  const write = (n = null) => {
+    setTarget(n);
+    setNote(n?.text || '');
+    setNoting(true);
+  };
+  const saveNote = () => {
+    const text = note.trim();
+    const at = notes.indexOf(target);
+    const next = at < 0 ? [...notes, { on: picks || null, text }] : notes.map((n, i) => (i === at ? { ...n, text } : n));
+    const kept = next.filter((n) => n.text);
+    set({ notes: kept, note: kept.map((n) => n.text).join('\n\n') }); // note 供「我的」與徽章使用
+    setNoting(false);
+    notify(text ? '筆記已儲存，點按有底線的經文即可再看' : '筆記已移除');
+  };
   const each = picks ? picks.map((t) => ({ hl: mark.hl, ul: mark.ul, ...mark.spans?.[t] })) : [mark];
   const hue = each.every((m) => hueOf(m) === hueOf(each[0])) ? hueOf(each[0]) : null; // 所選各句同色才算已選
   const lined = each.every((m) => m.ul);
   const paint = (p) => set(picks ? { spans: { ...mark.spans, ...Object.fromEntries(picks.map((t) => [t, { ...mark.spans?.[t], ...p }])) } } : p);
   // 由筆記卡打開時，直接進入編輯
   useEffect(() => {
-    setNoting(!!editing);
-    if (editing) setNote(mark.note || '');
+    setNoting(false);
+    if (editing) write(shown.find((n) => !n.on === !picks) || shown[0]);
   }, [item.id, editing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (p) =>
     patch('marks', (all) => {
       const next = { ...all[item.id], ...p, text: item.text, source: item.source, open: item.open, at: Date.now() };
       const { [item.id]: _, ...rest } = all;
-            if (next.spans) next.spans = Object.fromEntries(Object.entries(next.spans).filter(([, m]) => m.hl || m.ul || next.hl || next.ul));
+      if (next.spans) next.spans = Object.fromEntries(Object.entries(next.spans).filter(([, m]) => m.hl || m.ul || next.hl || next.ul));
       return isMarked(next) || next.note ? { ...rest, [item.id]: next } : rest;
     });
   const copy = async () => {
@@ -45,7 +63,7 @@ export default function ReadPanel({ item, title, extra = [], picks, onAll, editi
 
   const tools = [
     ...extra,
-    { Icon: PenLine, label: '筆記', on: !!mark.note, act: () => { setNote(mark.note || ''); setNoting(true); } },
+    { Icon: PenLine, label: '筆記', on: shown.length > 0, act: () => write(shown.find((n) => !n.on === !picks) || null) },
     { Icon: Bookmark, label: '收藏', on: fav, act: () => notify(toggleFavorite({ id: favId, text: item.text, source: item.source, open: item.open }) ? '已收藏' : '已取消收藏') },
     { Icon: Copy, label: '複製', act: copy },
     { Icon: Share, label: '分享', act: () => setSharing(true) },
@@ -55,7 +73,7 @@ export default function ReadPanel({ item, title, extra = [], picks, onAll, editi
     <div className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
       <section aria-label="閱讀工具" className="glass glass-thick w-full max-w-md animate-fadeUp rounded-[30px] p-3">
         <div className="flex items-center gap-1 pl-3">
-          <h2 className="mr-auto text-t16">{noting ? '這段經文的筆記' : title}</h2>
+          <h2 className="mr-auto text-t16">{noting ? (picks ? '這句經文的筆記' : '這段經文的筆記') : title}</h2>
           {!noting && onAll && <button className="h-11 px-2 text-t15 font-medium" onClick={onAll}>整段</button>}
           {!noting && <button className="flex h-11 items-center gap-1 px-3 text-t15 font-medium" onClick={onHide}><ChevronDown size={18} /> 隱藏</button>}
           <button className="btn-icon" aria-label="關閉工具" onClick={noting ? () => setNoting(false) : onClose}><X size={20} /></button>
@@ -63,10 +81,15 @@ export default function ReadPanel({ item, title, extra = [], picks, onAll, editi
         {noting ? (
           <div className="p-1">
             <textarea autoFocus rows={4} className="field resize-none !bg-card" value={note} onChange={(e) => setNote(e.target.value)} placeholder="寫下你的體會" aria-label="筆記" />
-            <button className="btn-primary mt-2 w-full" onClick={() => { set({ note: note.trim() }); setNoting(false); notify(note.trim() ? '筆記已儲存' : '筆記已移除'); }}>儲存筆記</button>
+            <button className="btn-primary mt-2 w-full" onClick={saveNote}>儲存筆記</button>
           </div>
         ) : (
           <>
+          {shown.length > 0 && (
+            <div className="max-h-[30vh] space-y-2 overflow-y-auto px-1 pb-2">
+              {shown.map((n, i) => <NoteCard key={i} note={n.text} onEdit={() => write(n)} className="w-full" />)}
+            </div>
+          )}
           <div className="flex items-center justify-between px-1 pb-2" role="group" aria-label="標示">
             {HUES.map(([k, label]) => (
               <button key={k} className="flex h-11 w-11 items-center justify-center" aria-label={`螢光色：${label}`} aria-pressed={hue === k} onClick={() => paint({ hl: hue === k ? null : k })}>

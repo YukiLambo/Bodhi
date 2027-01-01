@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AArrowDown, AArrowUp, BookOpenText, ChevronLeft, ChevronRight, CircleQuestionMark, NotebookText, PenLine } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import ReadPanel, { useReading } from '../components/ReadPanel';
-import { keysOf, NoteCard, sentences, Sentences } from '../components/Marks';
+import { keysOf, NoteCard, notesOf, sentences, Sentences } from '../components/Marks';
 import Sheet from '../components/Sheet';
 import Canon from './Canon';
 import Knowledge from './Knowledge';
@@ -20,8 +20,7 @@ function Section({ s, index, picked, selected, mode, mark, onPick, onNotes, scal
           <Sentences text={mode === 'plain' ? s.plain : s.original} mark={mark} selected={picked ? selected : null} />
         </span>
       </button>
-      {mode === 'both' && <p className="ml-6 mt-1 whitespace-pre-line text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}><Sentences text={s.plain} mark={mark?.spans && { spans: mark.spans }} /></p>}
-      {mark?.note && <NoteCard note={mark.note} onEdit={() => onPick(index, true)} className="ml-6 mt-2 w-[calc(100%-24px)]" />}
+      {mode === 'both' && <p className="ml-6 mt-1 whitespace-pre-line text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}><Sentences text={s.plain} mark={mark && { spans: mark.spans, notes: notesOf(mark).filter((n) => n.on) }} /></p>}
       <button className="ml-3 flex min-h-[44px] items-center gap-1.5 px-3 text-t14 font-medium text-dai" onClick={() => onNotes(index)}><NotebookText size={16} /> 註釋與見解</button>
     </article>
   );
@@ -70,12 +69,12 @@ function Reader({ scripture, focusIndex }) {
       setSelected(next);
       return next.length ? undefined : close();
     }
-    setSelected(edit || k == null ? [] : [k]);
-    pick(i, edit);
+    setSelected(edit?.on ? keysOf(mode === 'plain' ? scripture.sections[i].plain : scripture.sections[i].original).flatMap((x, j) => (edit.on.includes(x) ? [j] : [])) : edit || k == null ? [] : [k]);
+    pick(i, !!edit);
   };
-  const writeNote = (i) => {
+  const writeNote = (i, note = true) => {
     setOpen(null);
-    onPick(i, true);
+    onPick(i, note);
   };
 
   return (
@@ -126,9 +125,8 @@ function Reader({ scripture, focusIndex }) {
         {n && (
           <div className="space-y-7 text-t16">
             <p className="sutra whitespace-pre-line text-t18"><Sentences text={n.original} mark={state.marks[idOf(open)]} /></p>
-            {state.marks[idOf(open)]?.note
-              ? <NoteCard note={state.marks[idOf(open)].note} onEdit={() => writeNote(open)} className="w-full" />
-              : <button className="btn-ghost" onClick={() => writeNote(open)}><PenLine size={17} /> 寫下我的筆記</button>}
+            {notesOf(state.marks[idOf(open)]).map((x, i) => <NoteCard key={i} note={x.text} onEdit={() => writeNote(open, x)} className="w-full" />)}
+            {!state.marks[idOf(open)]?.note && <button className="btn-ghost" onClick={() => writeNote(open)}><PenLine size={17} /> 寫下我的筆記</button>}
             <section>
               <h3 className="text-t17">白話</h3>
               <p className="mt-2 whitespace-pre-line leading-body">{n.plain}</p>

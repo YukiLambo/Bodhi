@@ -5,7 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Sheet from '../components/Sheet';
 import GlossarySheet from '../components/GlossarySheet';
 import ReadPanel, { useReading } from '../components/ReadPanel';
-import { markClass, NoteCard } from '../components/Marks';
+import { markClass } from '../components/Marks';
 import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
 import { introOf, relatedOf } from '../lib/intro';
 import { guideOf } from '../lib/guides';
@@ -62,8 +62,7 @@ const Block = memo(function Block({ block, labels, index, onNote, hl, w, onPick,
       onClick={() => onPick(index)}
       className={`sutra -mx-2 scroll-mt-28 cursor-pointer whitespace-pre-wrap break-words rounded-xl px-2 ${STYLE[kind] || ''} ${picked ? 'fill' : hl ? 'bg-gold/20' : ''}`}
     >
-      <span className={markClass(mark)}><Inline nodes={nodes} onNote={onNote} w={w} labels={labels} /></span>
-      {mark?.note && <NoteCard note={mark.note} onEdit={() => onPick(index, true)} className="my-2 w-full indent-0" />}
+      <span className={`${markClass(mark)} ${mark?.note ? 'mark-note' : ''}`}><Inline nodes={nodes} onNote={onNote} w={w} labels={labels} /></span>
     </p>
   );
 });
