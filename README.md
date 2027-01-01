@@ -39,7 +39,15 @@ npm run preview   # 預覽建置結果
 
 ## Firebase
 
-`src/data/firebase.json` 是公開的網頁設定。讚、分享用匿名登入，留言用 Google 登入；「同修」交流區的發表與回覆亦用 Google 登入，隨喜用匿名登入；權限由 `firestore.rules` 控制，修改後須在 Firebase 主控台重新發布。無法連線時，讚與留言只記在本機。舉報寫入 `reports` 集合，需在主控台查看。日記與筆記不會上傳。
+`src/data/firebase.json` 是公開的網頁設定。讚、分享用匿名登入，留言用 Google 登入；「同修」交流區的發表與回覆亦用 Google 登入，隨喜用匿名登入；權限由 `firestore.rules` 控制，修改後須在 Firebase 主控台重新發布。無法連線時，讚與留言只記在本機。日記與筆記不會上傳。
+
+### 管理「同修」與留言
+
+- 過濾：`src/data/blocked.json` 的字詞和連結不能發布。修改後執行 `node scripts/rules.mjs`，再發布 `firestore.rules`，App 和伺服器便會一致。
+- 檢舉：寫入 `reports`。管理員在「同修」頁會看見「檢舉待處理」，可保留、移除，或移除並停止該帳戶發表（`bans`）。三個登入帳戶檢舉同一則內容，會先行隱藏。
+- 管理員：在 Firebase 主控台的 `admins` 集合新增一份文件，文件編號為該帳戶的 uid（見 Authentication）。
+- 封鎖：存於本機及 `blocks/{本人}/to/{對方}`，被封鎖的人不能回覆其分享。
+- 公開聯絡電郵：填寫 `src/data/contact.json`，留空則不顯示。
 
 ## 專案結構
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Flag, Trash2 } from 'lucide-react';
+import { Heart, MessageCircle, Share, Bookmark, Bell, BellPlus, X, ChevronRight, ChevronLeft, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
@@ -18,6 +18,7 @@ import ShareSheet from '../components/ShareSheet';
 import { streak } from '../lib/progress';
 import { verseLines, verseOf } from '../lib/verse';
 import { askPermission } from '../lib/reminders';
+import { Held, MoreButton, useGuard, useVisible, whyFailed } from '../components/Moderate';
 import * as cloud from '../lib/cloud';
 
 function greeting() {
@@ -138,6 +139,8 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
   const [user, setUser] = useState(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [guard, pact] = useGuard();
+  const visible = useVisible(user);
   const local = state.verse[day]?.comments || [];
 
   useEffect(() => {
@@ -151,8 +154,12 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
   }, [open, online, day]);
 
   const setLocal = (fn) => patch('verse', (all) => ({ ...all, [day]: { ...all[day], comments: fn(all[day]?.comments || []) } }));
-  const send = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
+    if (online && text.trim()) guard([text, state.settings.name || ''], send);
+    else send();
+  };
+  const send = async () => {
     const t = text.trim();
     if (!t || busy) return;
     if (!online) {
@@ -166,12 +173,12 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
       onCount(1);
       setList(await cloud.comments(day));
     } catch {
-      notify('留言未能送出，請稍後再試');
+      notify(await whyFailed('留言未能送出，請稍後再試'));
     }
     setBusy(false);
   };
   const login = () => cloud.signInGoogle().then(setUser, () => notify('未能登入，請再試一次'));
-  const items = online ? list || [] : local.map((c, i) => ({ ...c, id: i, own: true, name: state.settings.name || '我' }));
+  const items = online ? (list || []).filter((m) => visible(m, `days~${day}~comments~${m.id}`)) : local.map((c, i) => ({ ...c, id: i, own: true, name: state.settings.name || '我' }));
   const remove = async (m) => {
     if (!online) return setLocal((c) => c.filter((_, i) => i !== m.id));
     try {
@@ -186,7 +193,7 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
   const footer = online && !user ? (
     <button className="btn-primary w-full" onClick={login}>以 Google 登入後留言</button>
   ) : (
-    <form onSubmit={send} className="flex gap-2">
+    <form onSubmit={submit} className="flex gap-2">
       <input className="field !rounded-full" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="寫下你的體會" aria-label="寫留言" />
       <button className="btn-primary shrink-0" disabled={busy}>送出</button>
     </form>
@@ -203,16 +210,18 @@ function Talk({ online, open, onClose, day, verse, onCount }) {
               <div className="min-w-0 flex-1">
                 <div className="text-t14 text-mute">{m.name}{m.at && `　${zhDate(dayKey(new Date(m.at)))}`}</div>
                 <p className="mt-0.5 break-words text-t16">{m.text}</p>
+                <Held x={m} />
               </div>
               {m.own || m.uid === user?.uid ? (
                 <button className="btn-icon text-mute" aria-label="刪除留言" onClick={() => remove(m)}><Trash2 size={17} /></button>
               ) : (
-                <button className="btn-icon text-mute" aria-label="舉報留言" onClick={() => cloud.report(day, m.id).then(() => notify('已收到舉報，會儘快處理'), () => notify('未能送出，請稍後再試'))}><Flag size={16} /></button>
+                <MoreButton item={m} k={`days~${day}~comments~${m.id}`} />
               )}
             </li>
           ))}
         </ul>
       )}
+      {pact}
     </Sheet>
   );
 }
