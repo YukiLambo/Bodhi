@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bookmark, Check, ChevronRight } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import PageHeader from '../components/PageHeader';
-import WeekPractice from '../components/WeekPractice';
+import WeekPractice, { practiceJoined } from '../components/WeekPractice';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
 import PLANS from '../data/plans';
@@ -112,7 +112,8 @@ export default function Plans() {
   const { state, nav } = useApp();
   const rec = (p) => state.plans[p.id];
   const mine = PLANS.filter((p) => rec(p) && !rec(p).ended && !planStatus(p, rec(p)).finished);
-  const [tab, setTab] = useState(nav.payload?.tab || (mine.length ? 'mine' : 'find'));
+  const practice = practiceJoined(state);
+  const [tab, setTab] = useState(nav.payload?.tab || (mine.length || practice ? 'mine' : 'find'));
   const [open, setOpen] = useState(nav.payload?.id || null);
   useEffect(() => setOpen(nav.payload?.id || null), [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const groups = [...new Set(PLANS.map((p) => p.g))];
@@ -127,14 +128,14 @@ export default function Plans() {
           <h2 className="mb-2.5 text-t19">{g}</h2>
           <PlanList list={PLANS.filter((p) => p.g === g)} onOpen={setOpen} />
         </section>
-      )) : lists[tab].length ? <PlanList list={lists[tab]} onOpen={setOpen} /> : (
+      )) : lists[tab].length ? <PlanList list={lists[tab]} onOpen={setOpen} /> : !(tab === 'mine' && practice) && (
         <div className="card py-10 text-center">
           <h2 className="text-t19">{empty[tab]}</h2>
           <p className="mt-1.5 text-t16 text-mute">選一個與自己相應的計劃，由今天的一小步開始。</p>
           <button className="btn-primary mt-5" onClick={() => setTab('find')}>尋找計劃</button>
         </div>
       )}
-      {(tab === 'mine' || tab === 'find') && <WeekPractice />}
+      {(tab === 'find' || (tab === 'mine' && practice)) && <WeekPractice />}
       <PlanSheet plan={PLANS.find((p) => p.id === open)} onClose={() => setOpen(null)} />
     </div>
   );
