@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, Bookmark, Camera, ChevronRight, Heart, Highlighter, Landmark, NotebookPen, PenLine, Send, Settings as Gear, Share, SquareCheckBig, Trash2, Zap } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import Avatar from '../components/Avatar';
@@ -33,7 +33,7 @@ const Link = ({ title, sub, onClick }) => (
 const Medals = ({ list }) => (
   <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 text-center">
     {list.map((b) => (
-      <li key={b.t}>
+      <li key={b.id}>
         <Badge {...b} className="mx-auto w-[88px]" />
         <p className="mt-1.5 text-t15 font-semibold">{b.t}</p>
         <p className="text-t12 leading-snug text-mute">{b.s}</p>
@@ -65,15 +65,16 @@ function timeline(state) {
 const TYPES = [['全部'], ['標示', Highlighter], ['筆記', NotebookPen], ['日記', PenLine], ['計劃', SquareCheckBig], ['收藏', Bookmark]];
 
 function Records() {
-  const { state, go } = useApp();
+  const { state, go, nav } = useApp();
   const [type, setType] = useState('全部');
   const [article, setArticle] = useState(null);
-  const [medals, setMedals] = useState(false);
+  const [medals, setMedals] = useState(!!nav.payload?.medals);
+  useEffect(() => setMedals(!!nav.payload?.medals), [nav.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   const all = useMemo(() => badges(state), [state]);
-  const got = all.filter((b) => b.on);
+  const got = all.filter((b) => b.on).sort((a, b) => b.at - a.at); // 最近獲得的在先
   // 卡片先列最近獲得的，再補上最接近完成的
   const near = all.filter((b) => !b.on).sort((a, b) => b.n / b.goal - a.n / a.goal);
-  const row = [...got.slice(-4).reverse(), ...near].slice(0, 4);
+  const row = [...got.slice(0, 4), ...near].slice(0, 4);
   const shared = Object.values(state.verse).filter((v) => v.shared).length;
   const today = dayKey();
   const days = useMemo(() => activeDays(state), [state]);
@@ -106,7 +107,7 @@ function Records() {
           <ChevronRight size={18} />
         </span>
         <span className="mt-3 grid grid-cols-4 gap-2 text-center">
-          {row.map((b) => <span key={b.t}><Badge {...b} className="mx-auto w-full max-w-[68px]" /><span className={`mt-1 block text-t12 ${b.on ? '' : 'text-mute'}`}>{b.t}</span></span>)}
+          {row.map((b) => <span key={b.id}><Badge {...b} className="mx-auto w-full max-w-[68px]" /><span className={`mt-1 block text-t12 ${b.on ? '' : 'text-mute'}`}>{b.t}</span></span>)}
         </span>
       </button>
       {top.length > 0 && (

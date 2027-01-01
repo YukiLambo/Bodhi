@@ -5,7 +5,7 @@ import Avatar from './Avatar';
 
 export const TABS = [
   { id: 'home', label: '今日', Icon: House, sub: ['journal'] },
-  { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge'] },
+  { id: 'scriptures', label: '經藏', Icon: BookOpen, sub: ['knowledge', 'quiz'] },
   { id: 'plans', label: '計劃', Icon: SquareCheckBig },
   { id: 'discover', label: '探索', Icon: Search },
   { id: 'mine', label: '我的', Icon: UserRound, sub: ['remind', 'give', 'settings', 'about'] },

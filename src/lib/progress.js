@@ -17,7 +17,7 @@ export function streak(state) {
 
 export function activeDays(state) {
   const plans = Object.values(state.plans).flatMap((p) => Object.keys(p.done || {}));
-  const keys = new Set([...Object.keys(state.entries), ...Object.keys(state.activity), ...Object.keys(state.moods), ...plans]);
+  const keys = new Set([...Object.keys(state.entries), ...Object.keys(state.activity), ...Object.keys(state.moods), ...Object.keys(state.tasks), ...plans]);
   return [...keys].filter((k) => isActiveDay(state, k)).sort();
 }
 

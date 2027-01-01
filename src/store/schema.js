@@ -48,6 +48,8 @@ export const defaultState = () => ({
   entries: {}, // [date]: Entry
   activity: {}, // [date]: { read: string[], practice: boolean, sos: string[], updatedAt }
   moods: {}, // [date]: { mood, dream }
+  tasks: {}, // [date]: 已完成的今日任務 id
+  earned: null, // [徽章 id]: 獲得時間；null 為尚未初始化（首次開啟時靜默補記，不彈出提示）
   marks: {}, // [段落 id]: { note（全部筆記的文字）, notes（[{ on: 句子 | null 整段, text }]）, hl（螢光色）, ul（底線）, spans（各句標示：{ 句: { hl, ul } }）, text, source, open, at }
   verse: {}, // [偈語 id]: { liked, comments: [{ text, at }] }，目前僅存於本機
   plans: {}, // [計劃 id]: { start, done: { [date]: true }, ended }
@@ -56,6 +58,7 @@ export const defaultState = () => ({
   reminders: { ...defaultReminders },
   reminded: {}, // [提醒 key]: date，避免同日重複提示
   gives: [], // 布施記錄
+  quiz: { right: {}, miss: {}, days: {}, rounds: 0, full: 0 }, // 佛學問答進度，見 lib/quiz.js
   lastRead: null, // { kind: 'guide' | 'canon', id, i, j, t }
   bookmarks: [], // 想讀的章節：{ id, title, place, text, open, savedAt }
   places: {}, // 各典籍讀到的位置：{ 導讀 id 或 cbeta-編號: { i（段）, r（該段已讀的比例）, j（卷） } }
@@ -115,4 +118,4 @@ export const isEntryMeaningful = (e) =>
   );
 
 export const isActiveDay = (state, k) =>
-  isEntryMeaningful(state.entries[k]) || !!state.activity[k]?.practice || !!state.activity[k]?.read?.length || !!state.moods?.[k]?.mood || Object.values(state.plans || {}).some((p) => p.done?.[k]);
+  isEntryMeaningful(state.entries[k]) || !!state.activity[k]?.practice || !!state.activity[k]?.read?.length || !!state.moods?.[k]?.mood || !!state.tasks?.[k]?.length || Object.values(state.plans || {}).some((p) => p.done?.[k]);
