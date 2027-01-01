@@ -51,6 +51,7 @@ export const defaultState = () => ({
   verse: {}, // [偈語 id]: { liked, comments: [{ text, at }] }，目前僅存於本機
   plans: {}, // [計劃 id]: { start, done: { [date]: true }, ended }
   savedPlans: [], // 計劃 id
+  weekPractice: null, // 用家選了哪一週的微練習（weekKey）；過了該週便不再顯示
   reminders: { ...defaultReminders },
   reminded: {}, // [提醒 key]: date，避免同日重複提示
   gives: [], // 布施記錄
