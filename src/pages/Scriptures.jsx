@@ -1,34 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
-import { AArrowDown, AArrowUp, BookOpenText, ChevronLeft, ChevronRight, CircleQuestionMark, Languages, NotebookText } from 'lucide-react';
+import { AArrowDown, AArrowUp, BookOpenText, ChevronLeft, ChevronRight, CircleQuestionMark, NotebookText } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import ReadPanel, { useReading } from '../components/ReadPanel';
 import Sheet from '../components/Sheet';
 import Canon from './Canon';
 import Knowledge from './Knowledge';
-import scriptures from '../data/scriptures.json';
+import { guides, useGuides } from '../lib/guides';
 import { glossaryByTerm } from '../lib/glossary';
 
 /* ───────── 附導讀的經典 ───────── */
-function Section({ s, index, picked, layer, mark, onPick, onNotes, scale }) {
+function Section({ s, index, picked, mode, mark, onPick, onNotes, scale }) {
   return (
     <article id={`sec-${index}`} className="scroll-mt-24">
       {s.title && <h2 className="mb-1 pt-4 text-t15 text-gold">{s.title}</h2>}
       <button onClick={() => onPick(index)} aria-pressed={picked} className={`-mx-3 flex w-[calc(100%+24px)] gap-3 rounded-2xl px-3 py-2 text-left ${picked ? 'fill' : ''}`}>
         <span className="num pt-[0.75em] text-t13 text-mute">{index + 1}</span>
         <span className="sutra flex-1 whitespace-pre-line" style={{ fontSize: `calc(${20 * scale}px * var(--fs))` }}>
-          <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}>{s.original}</span>
+          <span className={mark?.hl ? 'bg-gold/25 [box-decoration-break:clone]' : ''}>{mode === 'plain' ? s.plain : s.original}</span>
         </span>
       </button>
-      {layer.plain && <p className="ml-6 mt-1 whitespace-pre-line text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}>{s.plain}</p>}
+      {mode === 'both' && <p className="ml-6 mt-1 whitespace-pre-line text-mute" style={{ fontSize: `calc(${16 * scale}px * var(--fs))` }}>{s.plain}</p>}
       <button className="ml-3 flex min-h-[44px] items-center gap-1.5 px-3 text-t14 font-medium text-dai" onClick={() => onNotes(index)}><NotebookText size={16} /> 註釋與見解</button>
       {mark?.note && <p className="ml-6 mt-2 border-l-2 border-ink/30 pl-3 text-t15">{mark.note}</p>}
     </article>
   );
 }
 
+const MODES = [['original', '原文'], ['both', '對照'], ['plain', '白話']];
+
 function Reader({ scripture, focusIndex }) {
   const { state, updateSettings, logActivity, patch, back, go } = useApp();
   const { fontScale, showPlain } = state.settings;
+  const mode = state.settings.guideMode || (showPlain ? 'both' : 'original');
   const { picked, zen, pick, hide, close } = useReading();
   const [open, setOpen] = useState(null); // 正在看註釋的段落
   const logged = useRef(false);
@@ -61,6 +64,9 @@ function Reader({ scripture, focusIndex }) {
     <div className={picked != null && !zen ? 'pb-40' : ''}>
       <div className={`sticky top-0 z-30 -mx-1 flex items-center justify-between pb-2 pt-[calc(env(safe-area-inset-top)+12px)] transition-opacity duration-300 ${zen ? 'pointer-events-none opacity-0' : ''}`}>
         <button onClick={() => back('scriptures')} className="btn-icon glass" aria-label="返回"><ChevronLeft size={22} className="icon" /></button>
+        <div className="glass flex rounded-full p-1" role="group" aria-label="版本">
+          {MODES.map(([k, label]) => <button key={k} aria-pressed={mode === k} onClick={() => updateSettings({ guideMode: k })} className={`h-9 rounded-full px-3.5 text-t15 ${mode === k ? 'fill font-semibold' : 'text-mute'}`}>{label}</button>)}
+        </div>
         <div className="glass flex rounded-full">
           <button className="btn-icon" onClick={() => setScale(-0.1)} aria-label="縮小字體"><AArrowDown size={20} className="icon" /></button>
           <button className="btn-icon" onClick={() => setScale(0.1)} aria-label="放大字體"><AArrowUp size={20} className="icon" /></button>
@@ -70,10 +76,11 @@ function Reader({ scripture, focusIndex }) {
         <h1 className="text-t26 leading-tight">{scripture.title}</h1>
         <p className="mt-1.5 text-t15 text-mute">{scripture.translator}</p>
         <p className="mt-4 text-t15 text-mute">{scripture.intro}</p>
+        {mode !== 'original' && <p className="mt-3 text-t14 text-gold">白話由 AI 協助撰寫，請以原文為準。</p>}
       </header>
       <div className="space-y-4">
         {scripture.sections.map((x, i) => (
-          <Section key={i} s={x} index={i} picked={picked === i && !zen} layer={{ plain: showPlain }} mark={state.marks[idOf(i)]} onPick={onPick} onNotes={setOpen} scale={fontScale} />
+          <Section key={i} s={x} index={i} picked={picked === i && !zen} mode={mode} mark={state.marks[idOf(i)]} onPick={onPick} onNotes={setOpen} scale={fontScale} />
         ))}
       </div>
       <div className="space-y-2 py-10 text-t14 text-mute">
@@ -85,11 +92,10 @@ function Reader({ scripture, focusIndex }) {
       {s && !zen && (
         <ReadPanel
           title={`第 ${picked + 1} 段`}
-          item={{ id: idOf(picked), text: s.original, source: `《${scripture.title}》`, open: { scriptureId: scripture.id, sectionIndex: picked } }}
+          item={{ id: idOf(picked), text: mode === 'plain' ? s.plain : s.original, source: `《${scripture.title}》${mode === 'plain' ? '白話' : ''}`, open: { scriptureId: scripture.id, sectionIndex: picked } }}
           onHide={hide}
           onClose={close}
           extra={[
-            { Icon: Languages, label: '白話', on: showPlain, act: () => updateSettings({ showPlain: !showPlain }) },
             { Icon: NotebookText, label: '註釋', act: () => setOpen(picked) },
           ]}
         />
@@ -131,12 +137,26 @@ function Reader({ scripture, focusIndex }) {
   );
 }
 
+/** 打開時才載入該經的導讀 */
+function GuideLoader({ id, focusIndex }) {
+  const { back } = useApp();
+  const { list, error, retry } = useGuides([id]);
+  if (list) return <Reader scripture={list[0]} focusIndex={focusIndex} />;
+  return (
+    <div className="pt-[calc(env(safe-area-inset-top)+12px)]">
+      <button onClick={() => back('scriptures')} className="btn-icon glass" aria-label="返回"><ChevronLeft size={22} className="icon" /></button>
+      <div className="py-20 text-center text-t15 text-mute" role="status">
+        {error ? <><p>未能載入導讀，請連線後再試。</p><button className="btn-ghost mt-3" onClick={retry}>重試</button></> : '正在載入…'}
+      </div>
+    </div>
+  );
+}
+
 /** 經藏：導讀、大藏經與知識庫同在一處 */
 export default function Scriptures() {
   const { nav, back } = useApp();
   const p = nav.payload || {};
-  const open = scriptures.find((s) => s.id === p.scriptureId);
-  if (open) return <Reader key={nav.nonce} scripture={open} focusIndex={p.sectionIndex} />;
+  if (guides.some((s) => s.id === p.scriptureId)) return <GuideLoader key={nav.nonce} id={p.scriptureId} focusIndex={p.sectionIndex} />;
   if (p.canon) return <Canon key={nav.nonce} start={p.canon.w ? p.canon : null} onExit={() => back('scriptures')} />;
   return <Knowledge />;
 }

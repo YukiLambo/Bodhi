@@ -5,10 +5,10 @@
  *   3. 古德辭典 public/cbeta/concepts.bin：scripts/concepts/build.py 由大藏經整理的名目索引，解釋原文即時讀取該卷
  */
 import themes from '../data/concepts.json';
-import scriptures from '../data/scriptures.json';
 import glossary from '../data/glossary.json';
 import { glossaryByTerm } from './glossary';
 import { load, loadJuan, plain } from './cbeta';
+import { guideOf, loadGuide } from './guides';
 
 export { themes };
 export const nodes = themes.flatMap((t) => t.nodes.map((n) => ({ ...n, theme: t.name })));
@@ -47,8 +47,9 @@ export async function loadEntryText(dict, [book, j, from, to]) {
 
 const han = (s) => s.replace(/[\s\p{P}]/gu, '');
 /** 經文出處的閱讀位置：有白話導讀的經典開導讀，其餘開大藏經 */
-export function verseTarget(v) {
-  const guide = scriptures.find((s) => s.cbeta === v.w);
+export async function verseTarget(v) {
+  const g = guideOf(v.w);
+  const guide = g && (await loadGuide(g.id).catch(() => null));
   const i = guide ? guide.sections.findIndex((s) => han(s.original).includes(han(v.q))) : -1;
   return i >= 0 ? { scriptureId: guide.id, sectionIndex: i } : { canon: { w: v.w, j: v.j, line: v.l } };
 }

@@ -128,7 +128,7 @@ export default function ConceptSheet({ title, onClose, onArticle, onSource }) {
           <section>
             <h3 className="text-t17">經文出處</h3>
             <blockquote className="sutra mt-2 border-l-2 border-gold/60 pl-3 text-t18">{node.verse.q}</blockquote>
-            <button className="mt-1 flex min-h-[44px] items-center gap-1 text-left text-t14 text-dai" onClick={() => leave('scriptures', verseTarget(node.verse))}>
+            <button className="mt-1 flex min-h-[44px] items-center gap-1 text-left text-t14 text-dai" onClick={async () => leave('scriptures', await verseTarget(node.verse))}>
               《{node.verse.t}》卷 {node.verse.j} <ChevronRight size={16} className="shrink-0" />
             </button>
           </section>

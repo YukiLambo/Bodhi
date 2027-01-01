@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""產生 src/data/scriptures.json：經文與古德註疏逐字取自 CBETA，白話與見解取自本目錄。
+"""產生 src/data/guides/*.json（每部經典的導讀，打開時才載入）與 src/data/scriptures.json（目錄）：經文與古德註疏逐字取自 CBETA，白話與見解取自本目錄。
 用法：python3 scripts/guides/build.py <cbeta 資料夾>（即 npm run cbeta 產生的 public/cbeta）"""
 import gzip, json, os, re, sys
 from heart import HEART
@@ -11,15 +11,23 @@ from fortytwo import FORTYTWO
 from yijiao import YIJIAO
 from yaoshi import YAOSHI
 from dizang import DIZANG
+from guanjing import GUANJING
+from yuanjue import YUANJUE
+from wuliangshou import WULIANG
+from tanjing import TANJING
+from weimo import WEIMO
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-OUT = os.path.join(ROOT, 'src/data/scriptures.json')
+INDEX = os.path.join(ROOT, 'src/data/scriptures.json')
+OUT = os.path.join(ROOT, 'src/data/guides')
 CB = sys.argv[1]
 load = lambda p: json.loads(gzip.open(os.path.join(CB, p)).read())
 works = load('catalog.bin')['works']
 
+RARE = {'CB00595': '麨'}  # 有通用字可代的缺字
 def clean(s):
-    s = re.sub(r'⁅\d+⁆', '', s)
+    s = re.sub(r'⟦(\w+):[^⟧]*⟧', lambda m: RARE.get(m[1], m[0]), s)
+    s = re.sub(r'⁅\d+⁆', '', s).replace('⸨', '（').replace('⸩', '）')  # 夾註
     assert not re.search('[⟦⸨]', s), s
     return s
 
@@ -36,8 +44,7 @@ def quote(w, q):
                 return dict(text=q, by=works[w]['a'], title=works[w]['t'], open=dict(w=w, j=j, i=i))
     missing.append(f'{w} 找不到引文：{q}')
 
-guides = json.load(open(OUT))
-heart = next(g for g in guides if g['id'] == 'heart-sutra')
+heart = json.load(open(os.path.join(OUT, 'heart-sutra.json')))
 heart['cbeta'] = 'T0251'
 for s, (notes, (w, _, q)) in zip(heart['sections'], HEART, strict=True):
     s['notes'], s['ancient'] = notes, quote(w, q)
@@ -76,7 +83,9 @@ def make(g):
         out.append(s)
     return {**{k: v for k, v in g.items() if k not in ('comm', 'sections', 'blocks')}, 'sections': out}
 
-data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG)]
+data = [heart] + [make(g) for g in (VAJRA, AMITA, EIGHT, PUMEN, FORTYTWO, YIJIAO, YAOSHI, DIZANG, GUANJING, YUANJUE, WULIANG, TANJING, WEIMO)]
 if missing: raise SystemExit('\n'.join(missing))
-json.dump(data, open(OUT, 'w'), ensure_ascii=False, indent=1)
-print({g['shortTitle']: len(g['sections']) for g in data}, os.path.getsize(OUT))
+def save(p, x): json.dump(x, open(p, 'w'), ensure_ascii=False, indent=1)
+for g in data: save(os.path.join(OUT, g['id'] + '.json'), g)
+save(INDEX, [{**{k: v for k, v in g.items() if k != 'sections'}, 'count': len(g['sections'])} for g in data])
+print({g['shortTitle']: len(g['sections']) for g in data}, os.path.getsize(INDEX))

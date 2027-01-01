@@ -9,12 +9,12 @@ import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
 import articles from '../data/articles.json';
 import library from '../data/library.json';
-import scriptures from '../data/scriptures.json';
+import { guides as scriptures, useGuides } from '../lib/guides';
 import { loadCatalog, onlineUrl, searchCatalog } from '../lib/cbeta';
 import { addDoc, deleteDoc, getDoc, listDocs, readTextFile, searchDocs } from '../store/libraryDb';
 
 const libById = Object.fromEntries(library.map((l) => [l.id, l]));
-const POPULAR = ['T0262', 'T0475', 'T2008', 'T0945', 'T0210'];
+const POPULAR = ['T0262', 'T0945', 'T0353', 'T0670', 'T0210'];
 // 書目與大藏經原典的對應
 const ORIGINAL = { 'heart-sutra': ['T0251'], 'samdhinirmocana-lecture': ['T0676'], 'lankavatara-intro': ['T0670'], 'shurangama-overview': ['T0945'], 'shurangama-lecture': ['T0945'], 'shurangama-samadhi-paper': ['T0642', 'T0945'], 'nianfo-deep-entry': ['T0366', 'T0365'], 'amitabha-practice': ['T0366'], 'manjushri-nama': ['T1190'] };
 const ARTICLE_TAGS = [...new Set(articles.flatMap((a) => a.tags))];
@@ -42,7 +42,7 @@ function Classics() {
           {scriptures.map((x) => (
             <li key={x.id}>
               <button className="row" onClick={() => go('scriptures', { scriptureId: x.id })}>
-                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.title}</span><span className="text-t15 text-mute">{x.translator}，共 {x.sections.length} 段</span></span>
+                <span className="min-w-0 flex-1"><span className="block text-t17 font-semibold">{x.title}</span><span className="text-t15 text-mute">{x.translator}，共 {x.count} 段</span></span>
                 <ChevronRight size={18} className="shrink-0 text-mute" />
               </button>
             </li>
@@ -404,6 +404,8 @@ function DocHits({ results, q, onOpen }) {
 /* ───────── 知識庫整合搜尋 ───────── */
 const has = (q, ...fields) => fields.some((f) => (Array.isArray(f) ? f.join(' ') : f || '').toLowerCase().includes(q));
 
+const ALL_GUIDES = scriptures.map((x) => x.id);
+
 function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
   const { go } = useApp();
   const lower = q.trim().toLowerCase();
@@ -411,7 +413,8 @@ function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
   useEffect(() => {
     loadCatalog().then(setCat, () => setCat(null));
   }, []);
-  const passages = scriptures.flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.title, c.original, c.plain, c.coreInsight, ...(c.notes || []).flat()));
+  const { list, error } = useGuides(ALL_GUIDES);
+  const passages = (list || []).flatMap((x) => x.sections.map((c, i) => ({ x, c, i }))).filter(({ x, c }) => has(lower, x.title, c.title, c.original, c.plain, c.coreInsight, ...(c.notes || []).flat()));
   const works = useMemo(() => (cat ? searchCatalog(cat.works, q, 30) : []), [cat, q]);
   const [docHits, setDocHits] = useState(null);
   useEffect(() => {
@@ -459,7 +462,7 @@ function SearchResults({ q, docs, onConcept, onArticle, onLibrary, onDoc }) {
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {docHits !== null && cat !== undefined && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
+      {docHits !== null && cat !== undefined && (list || error) && total === 0 && <p className="py-10 text-center text-t15 text-mute">找不到與「{q}」相關的內容。</p>}
       <Group icon={Network} title="概念" count={concepts.length}>
         {concepts.slice(0, allConcepts ? 200 : 6).map((c) => <Row key={c.title} title={c.title} sub={c.sub} onClick={() => onConcept(c.open)} />)}
         {!allConcepts && concepts.length > 6 && <button className="btn-ghost w-full" onClick={() => setAllConcepts(true)}>顯示更多概念</button>}

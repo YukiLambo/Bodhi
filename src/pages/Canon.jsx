@@ -6,7 +6,8 @@ import Sheet from '../components/Sheet';
 import GlossarySheet from '../components/GlossarySheet';
 import ReadPanel, { useReading } from '../components/ReadPanel';
 import { countWorks, loadCatalog, loadHeader, loadJuan, loadToc, onlineUrl, parseInline, plain, searchCatalog, searchWork, splitLabel } from '../lib/cbeta';
-import { guideOf, introOf, relatedOf } from '../lib/intro';
+import { introOf, relatedOf } from '../lib/intro';
+import { guideOf } from '../lib/guides';
 import { termsIn } from '../lib/glossary';
 import { SIGLA } from '../lib/sigla';
 
