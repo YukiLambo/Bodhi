@@ -210,6 +210,22 @@
   .scrollbar-none { scrollbar-width: none; }
 }
 
+/* ───────── 封面輪播：頁頂光暈取自當前封面，圓點以動畫顯示剩餘時間 ───────── */
+.hero-glow {
+  position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 500px;
+  transform: translateX(-50%); overflow: hidden; pointer-events: none; opacity: 0.85;
+  isolation: isolate; background: #f0d9ac; /* 淺色只取封面的色相，明度跟暖紙，深色封面也不會變灰 */
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+}
+.hero-glow img {
+  position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); max-width: none;
+  object-fit: cover; filter: blur(44px) sepia(0.3) saturate(2); mix-blend-mode: color; transition: opacity 900ms ease;
+}
+.dark .hero-glow { opacity: 0.5; background: none; }
+.dark .hero-glow img { filter: blur(44px) saturate(1.2) brightness(0.72); mix-blend-mode: normal; }
+.hero-fill { transform-origin: left; animation: hero-fill 3.5s linear both; }
+@keyframes hero-fill { from { transform: translateX(-100%); } to { transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   .splash, .splash * { animation-duration: 600ms !important; transition-duration: 600ms !important; }
