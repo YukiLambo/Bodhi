@@ -3,6 +3,7 @@ import { Heart, MessageCircle, Share, Star, Bell, BellPlus, X, ChevronRight, Che
 import { useApp } from '../store/AppStore';
 import Sheet from '../components/Sheet';
 import Seal from '../components/Seal';
+import TodayTasks from '../components/TodayTasks';
 import Care from '../components/Care';
 import CalmSheet from '../components/CalmSheet';
 import Community from '../components/Community';
@@ -337,6 +338,7 @@ export default function Home() {
             {day > today ? <p className="px-2 py-2 text-t15 text-mute">日子未到，屆時再看當日偈語和寫日記。</p> : (
               <>
                 <DailyVerse day={day} setDay={pick} />
+                <TodayTasks date={day} />
                 <Care date={day} />
                 <div ref={write} className="space-y-3.5">
                   <div data-ask className="scroll-mt-6"><Question key={`q${formKey}`} date={day} incoming={incoming} onReview={() => setPast(true)} /></div>

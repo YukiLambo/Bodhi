@@ -1,6 +1,7 @@
 import { AppProvider, useApp } from './store/AppStore';
 import BottomNav from './components/BottomNav';
 import Toast from './components/Toast';
+import Award from './components/Award';
 import Home from './pages/Home';
 import Scriptures from './pages/Scriptures';
 import Discover from './pages/Discover';
@@ -26,6 +27,7 @@ function Shell() {
       </main>
       <BottomNav />
       <Toast />
+      <Award />
     </>
   );
 }
