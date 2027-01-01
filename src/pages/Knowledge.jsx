@@ -8,6 +8,7 @@ import PageHeader from '../components/PageHeader';
 import ArticleSheet from '../components/ArticleSheet';
 import Segmented from '../components/Segmented';
 import Sheet from '../components/Sheet';
+import Bookmarks from '../components/Bookmarks';
 import articles from '../data/articles.json';
 import library from '../data/library.json';
 import { guides as scriptures, useGuides } from '../lib/guides';
@@ -31,7 +32,7 @@ function Classics() {
   return (
     <div className="space-y-4">
       {last && (last.kind === 'canon' || guide) && (
-        <button className="card flex w-full items-center gap-3 text-left" onClick={() => go('scriptures', last.kind === 'canon' ? { canon: { w: last.id, j: last.j } } : { scriptureId: guide.id, sectionIndex: last.i })}>
+        <button className="card flex w-full items-center gap-3 text-left" onClick={() => go('scriptures', last.kind === 'canon' ? { canon: { w: last.id } } : { scriptureId: guide.id })}>
           <span className="min-w-0 flex-1"><span className="eyebrow block">繼續閱讀</span><span className="block truncate text-t18 font-bold">{last.kind === 'canon' ? `${last.t}　卷 ${last.j}` : `${guide.title}　第 ${last.i + 1} 段`}</span></span>
           <ChevronRight size={20} className="shrink-0 text-mute" />
         </button>
@@ -468,7 +469,7 @@ export default function Knowledge() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="經藏" />
+      <PageHeader title="經藏" right={<Bookmarks />} />
 
       <div className="relative">
         <Search size={16} className="icon absolute left-4 top-1/2 -translate-y-1/2 text-mute" />

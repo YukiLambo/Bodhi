@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Check, ChevronDown, ChevronUp, Copy, PenLine, Share, Underline, X } from 'lucide-react';
+import { Star, Check, ChevronDown, ChevronUp, Copy, PenLine, Share, Underline, X } from 'lucide-react';
 import { useApp } from '../store/AppStore';
 import ShareSheet from './ShareSheet';
 import { HUES, hueOf, isMarked, NoteCard, notesOf } from './Marks';
@@ -64,7 +64,7 @@ export default function ReadPanel({ item, title, extra = [], picks, onAll, editi
   const tools = [
     ...extra,
     { Icon: PenLine, label: '筆記', on: shown.length > 0, act: () => write(shown.find((n) => !n.on === !picks) || null) },
-    { Icon: Bookmark, label: '收藏', on: fav, act: () => notify(toggleFavorite({ id: favId, text: item.text, source: item.source, open: item.open }) ? '已收藏' : '已取消收藏') },
+    { Icon: Star, label: '收藏', on: fav, act: () => notify(toggleFavorite({ id: favId, text: item.text, source: item.source, open: item.open }) ? '已收藏' : '已取消收藏') },
     { Icon: Copy, label: '複製', act: copy },
     { Icon: Share, label: '分享', act: () => setSharing(true) },
   ];
