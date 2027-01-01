@@ -1,12 +1,21 @@
 import { isMarked } from '../components/Marks';
 import PLANS from '../data/plans';
+import TASKS, { tasksOf } from '../data/tasks';
 import { activeDays, longest, planStatus } from './progress';
 import { dayInfo } from './calendar';
 import { isEntryMeaningful } from '../store/schema';
 
-export const GROUPS = [['days', '日日精進'], ['read', '深入經藏'], ['heart', '觀照自心'], ['work', '修持功課'], ['feast', '佛日殊勝'], ['give', '廣結善緣']];
+export const GROUPS = [['days', '日日精進'], ['task', '今日任務'], ['plan', '修行計劃'], ['read', '深入經藏'], ['heart', '觀照自心'], ['work', '修持功課'], ['feast', '佛日殊勝'], ['give', '廣結善緣']];
 
-/** 修行徽章：全部由本機記錄計算，不另行儲存。每項為 [類別, 圖案, 名稱, 條件, 目前, 目標] */
+/** 修行計劃的專屬圖案；未有專屬圖案的新計劃用通用的「幡」 */
+const PLAN_ART = { vow5: 'pvow5', veg: 'pveg', six: 'psix', diamond: 'pdiamond', heart: 'pheart', buddha: 'pbuddha', breath: 'pbreath', bow: 'pbow', metta: 'pmetta' };
+const planBadge = (p, rec) => {
+  const s = planStatus(p, rec);
+  const goal = p.kind === 'days' ? p.n : { half: 2, six: 6 }[p.on] || 1; // 全年計劃沒有完結日，修滿一個月的次數便算
+  return ['plan', PLAN_ART[p.id] || 'plan', p.t, p.kind === 'days' ? '圓滿這個計劃' : `修持 ${goal} 次`, s.count, goal, `plan-${p.id}`];
+};
+
+/** 修行徽章：由本機記錄計算；曾經獲得的記在 state.earned，不會因記錄改動而失去。每項為 [類別, 圖案, 名稱, 條件, 目前, 目標, 識別碼（預設為圖案）] */
 export function badges(state) {
   const days = activeDays(state);
   const best = longest(days);
@@ -24,6 +33,9 @@ export function badges(state) {
   const holy = days.map(dayInfo);
   const feast = (name) => holy.filter((d) => d.items.some((x) => x.kind === 'feast' && x.t.includes(name))).length;
   const texts = new Set(reads.flatMap((a) => a.read)).size;
+  const tasks = Object.entries(state.tasks).filter(([, ids]) => ids.length);
+  const did = tasks.flatMap(([, ids]) => ids);
+  const kinds = TASKS.filter((x) => did.includes(x.id));
   const sum = (list, f) => list.reduce((n, x) => n + (Number(f(x)) || 0), 0);
   return [
     ['days', 'sprout', '初發心', '完成第一日修持', best, 1],
@@ -35,6 +47,15 @@ export function badges(state) {
     ['days', 'months', '月月常新', '在 12 個不同月份修持', new Set(days.map((k) => k.slice(0, 7))).size, 12],
     ['days', 'stupa', '積沙成塔', '累積修持 365 日', days.length, 365],
     ['days', 'thousand', '千日不退', '累積修持 1,000 日', days.length, 1000],
+
+    ...TASKS.map((x) => ['task', x.id, x.t, x.s, did.filter((i) => i === x.id).length, 1]),
+    ['task', 'trio', '三事圓滿', '完成同一日的三項任務', tasks.filter(([k, ids]) => tasksOf(k).every((x) => ids.includes(x.id))).length, 1],
+    ['task', 'sixways', '六度齊修', '六度各完成一項任務', new Set(kinds.map((x) => x.way)).size, 6],
+    ['task', 'orchard', '積善成林', '累積完成 49 項任務', did.length, 49],
+    ['task', 'wreath', '百八善行', '累積完成 108 項任務', did.length, 108],
+    ['task', 'solar', '萬行莊嚴', '做過全部 24 項任務', kinds.length, TASKS.length],
+
+    ...PLANS.map((p) => planBadge(p, state.plans[p.id])),
 
     ['read', 'book', '開卷', '第一次讀經', reads.length, 1],
     ['read', 'week', '七日聞經', '連續讀經 7 日', longest(Object.keys(state.activity).filter((k) => state.activity[k].read?.length).sort()), 7],
@@ -88,5 +109,5 @@ export function badges(state) {
     ['give', 'life', '愛護生靈', '記下護生 7 日', merit('護生'), 7],
     ['give', 'offer', '歡喜布施', '記下布施 7 日', merit('布施'), 7],
     ['give', 'merit', '普皆迴向', '記下誦經迴向 21 日', merit('誦經迴向'), 21],
-  ].map(([kind, glyph, t, s, n, goal]) => ({ kind, glyph, t, s, n: Math.min(n, goal), goal, on: n >= goal }));
+  ].map(([kind, glyph, t, s, n, goal, id = glyph]) => ({ id, kind, glyph, t, s, n: Math.min(n, goal), goal, on: n >= goal || !!state.earned?.[id], at: state.earned?.[id] || 0 }));
 }

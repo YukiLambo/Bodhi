@@ -45,6 +45,8 @@ export const defaultState = () => ({
   entries: {}, // [date]: Entry
   activity: {}, // [date]: { read: string[], practice: boolean, sos: string[], updatedAt }
   moods: {}, // [date]: { mood, dream }
+  tasks: {}, // [date]: 已完成的今日任務 id
+  earned: null, // [徽章 id]: 獲得時間；null 為尚未初始化（首次開啟時靜默補記，不彈出提示）
   marks: {}, // [段落 id]: { note（全部筆記的文字）, notes（[{ on: 句子 | null 整段, text }]）, hl（螢光色）, ul（底線）, spans（各句標示：{ 句: { hl, ul } }）, text, source, open, at }
   verse: {}, // [偈語 id]: { liked, comments: [{ text, at }] }，目前僅存於本機
   plans: {}, // [計劃 id]: { start, done: { [date]: true }, ended }
@@ -109,4 +111,4 @@ export const isEntryMeaningful = (e) =>
   );
 
 export const isActiveDay = (state, k) =>
-  isEntryMeaningful(state.entries[k]) || !!state.activity[k]?.practice || !!state.activity[k]?.read?.length || !!state.moods?.[k]?.mood || Object.values(state.plans || {}).some((p) => p.done?.[k]);
+  isEntryMeaningful(state.entries[k]) || !!state.activity[k]?.practice || !!state.activity[k]?.read?.length || !!state.moods?.[k]?.mood || !!state.tasks?.[k]?.length || Object.values(state.plans || {}).some((p) => p.done?.[k]);
