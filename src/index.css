@@ -242,3 +242,17 @@
 .splash-motto { margin-top: 12px; opacity: 0; transition: opacity 2.2s 0.8s ease-in-out; }
 .splash-text-on .splash-motto { opacity: 0.92; }
 @keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ───────── 螢光色與底線：柔和，不蓋過文字 ───────── */
+:root { --hl-gold: #f5e0a0; --hl-peach: #f8d2b8; --hl-rose: #f4cbd1; --hl-lilac: #dcd1ec; --hl-sky: #c8deeb; --hl-sage: #cfe2c4; }
+.dark { --hl-gold: #6b5217; --hl-peach: #744526; --hl-rose: #6d3a42; --hl-lilac: #524566; --hl-sky: #33526a; --hl-sage: #3f5a37; }
+.hl { border-radius: 4px; padding: 0.12em 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hl-gold, .swatch-gold { background: var(--hl-gold); }
+.hl-peach, .swatch-peach { background: var(--hl-peach); }
+.hl-rose, .swatch-rose { background: var(--hl-rose); }
+.hl-lilac, .swatch-lilac { background: var(--hl-lilac); }
+.hl-sky, .swatch-sky { background: var(--hl-sky); }
+.hl-sage, .swatch-sage { background: var(--hl-sage); }
+.swatch { display: flex; height: 30px; width: 30px; align-items: center; justify-content: center; border-radius: 999px; }
+.mark-ul { text-decoration: underline; text-decoration-color: rgb(var(--gold) / 0.75); text-decoration-thickness: 1.5px; text-underline-offset: 0.38em; }
+.mark-sel { text-decoration: underline dotted rgb(var(--ink) / 0.7); text-decoration-thickness: 2px; text-underline-offset: 0.38em; }

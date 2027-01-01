@@ -1,3 +1,4 @@
+import { isMarked } from '../components/Marks';
 import PLANS from '../data/plans';
 import { activeDays, longest, planStatus } from './progress';
 import { dayInfo } from './calendar';
@@ -27,7 +28,7 @@ export function badges(state) {
     ['read', 'book', '開卷', '第一次讀經', reads.length, 1],
     ['read', 'scroll', '讀誦受持', '讀經 30 日', reads.length, 30],
     ['read', 'shelf', '遍覽典籍', '讀過 10 部典籍', new Set(reads.flatMap((a) => a.read)).size, 10],
-    ['read', 'leaf', '法語在心', '標示 10 段經文', marks.filter((m) => m.hl).length, 10],
+    ['read', 'leaf', '法語在心', '標示 10 段經文', marks.filter((m) => isMarked(m)).length, 10],
     ['read', 'brush', '筆下生慧', '寫下 10 則筆記', marks.filter((m) => m.note?.trim()).length, 10],
     ['read', 'jewel', '珍藏法寶', '收藏 10 則法語', state.favorites.length, 10],
 

@@ -45,7 +45,7 @@ export const defaultState = () => ({
   entries: {}, // [date]: Entry
   activity: {}, // [date]: { read: string[], practice: boolean, sos: string[], updatedAt }
   moods: {}, // [date]: { mood, dream }
-  marks: {}, // [段落 id]: { note, hl, text, source, open, at }
+  marks: {}, // [段落 id]: { note, hl（螢光色）, ul（底線）, spans（各句標示：{ 句: { hl, ul } }）, text, source, open, at }
   verse: {}, // [偈語 id]: { liked, comments: [{ text, at }] }，目前僅存於本機
   plans: {}, // [計劃 id]: { start, done: { [date]: true }, ended }
   savedPlans: [], // 計劃 id
